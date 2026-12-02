@@ -143,7 +143,7 @@ class Gen:
         name = self.fresh("O")
         self.aux[key] = name
         fields = [self.prop_decl(f, defs) for f in t["object"]]
-        enc = ", ".join(f'({swift_string(f["name"])}, cenc({ident(f["name"])}))' for f in t["object"])
+        enc = ", ".join(f'({swift_string(f["name"])}, cenc({ident(f["name"])} as Any))' for f in t["object"])
         attrs = f'@OpenUIName({swift_string(t["name"])})\n' if "name" in t else ""
         self.decls.append(f"""{attrs}@OpenUIModel(.inline)
 struct {name}: CEncodable, CDrawable {{
@@ -226,7 +226,7 @@ enum {name}: CEncodable, CDrawable {{
         defs_self[c["name"]] = name
         props = [self.prop_decl(p, defs) for p in c["props"]]
         pnames = [p["name"] for p in c["props"]]
-        enc = ", ".join(f'({swift_string(n)}, cenc({self.read(p)}))' for n, p in zip(pnames, c["props"]))
+        enc = ", ".join(f'({swift_string(n)}, cenc({self.read(p)} as Any))' for n, p in zip(pnames, c["props"]))
         wire = swift_string(c["name"])
         doc = f"/// {c.get('description') or c['name']}"
         if c["name"] in MODELS:

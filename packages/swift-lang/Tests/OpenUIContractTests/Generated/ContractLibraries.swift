@@ -15,11 +15,11 @@ struct K1_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("count", cenc(count)), ("on", cenc(on))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("count", cenc(count as Any)), ("on", cenc(on as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("count", cenc(count)), ("on", cenc(on))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("count", cenc(count as Any)), ("on", cenc(on as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("count", cenc(count)), ("on", cenc(on))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("count", cenc(count as Any)), ("on", cenc(on as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("count") { cdrawAny(count) }
@@ -37,11 +37,11 @@ struct K2_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("subtitle", cenc(subtitle))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("subtitle", cenc(subtitle as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("subtitle", cenc(subtitle))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("subtitle", cenc(subtitle as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("subtitle", cenc(subtitle))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("subtitle", cenc(subtitle as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("subtitle") { cdrawAny(subtitle) }
@@ -59,11 +59,11 @@ struct K3_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("subtitle", cenc(subtitle)), ("count", cenc(count))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("subtitle", cenc(subtitle as Any)), ("count", cenc(count as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("subtitle", cenc(subtitle)), ("count", cenc(count))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("subtitle", cenc(subtitle as Any)), ("count", cenc(count as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("subtitle", cenc(subtitle)), ("count", cenc(count))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("subtitle", cenc(subtitle as Any)), ("count", cenc(count as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("subtitle") { cdrawAny(subtitle) }
@@ -90,11 +90,11 @@ struct K4_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("count", cenc(count)), ("size", cenc(size))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("count", cenc(count as Any)), ("size", cenc(size as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("count", cenc(count)), ("size", cenc(size))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("count", cenc(count as Any)), ("size", cenc(size as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("count", cenc(count)), ("size", cenc(size))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("count", cenc(count as Any)), ("size", cenc(size as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("count") { cdrawAny(count) }
@@ -112,11 +112,11 @@ struct K6_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("count", cenc(count))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("count", cenc(count as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("count", cenc(count))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("count", cenc(count as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("count", cenc(count))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("count", cenc(count as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("count") { cdrawAny(count) }
@@ -141,11 +141,11 @@ struct K7_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("cabin", cenc(cabin))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("cabin", cenc(cabin as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("cabin", cenc(cabin))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("cabin", cenc(cabin as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("cabin", cenc(cabin))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("cabin", cenc(cabin as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("cabin") { cdrawAny(cabin) }
@@ -161,11 +161,11 @@ struct K9_Stack: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Stack", [("children", cenc(children))]) }
+    var cjson: Any { ccomponent("Stack", [("children", cenc(children as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("children", cenc(children))] }
+    var cprops: [(String, Any)] { [("children", cenc(children as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("children", cenc(children))], handles: CHandles())
+        let _t = CRec.register(props: [("children", cenc(children as Any))], handles: CHandles())
         CShell(_t, "Stack", _sid) {
             CSlot("children") { cdrawAny(children) }
         }
@@ -188,11 +188,11 @@ struct K10_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("cabin", cenc(cabin))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("cabin", cenc(cabin as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("cabin", cenc(cabin))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("cabin", cenc(cabin as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("cabin", cenc(cabin))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("cabin", cenc(cabin as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("cabin") { cdrawAny(cabin) }
@@ -208,11 +208,11 @@ struct K12_Text: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Text", [("text", cenc(text))]) }
+    var cjson: Any { ccomponent("Text", [("text", cenc(text as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("text", cenc(text))] }
+    var cprops: [(String, Any)] { [("text", cenc(text as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("text", cenc(text))], handles: CHandles())
+        let _t = CRec.register(props: [("text", cenc(text as Any))], handles: CHandles())
         CShell(_t, "Text", _sid) {
             CSlot("text") { cdrawAny(text) }
         }
@@ -234,11 +234,11 @@ struct K13_Badge: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Badge", [("tone", cenc(tone))]) }
+    var cjson: Any { ccomponent("Badge", [("tone", cenc(tone as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("tone", cenc(tone))] }
+    var cprops: [(String, Any)] { [("tone", cenc(tone as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("tone", cenc(tone))], handles: CHandles())
+        let _t = CRec.register(props: [("tone", cenc(tone as Any))], handles: CHandles())
         CShell(_t, "Badge", _sid) {
             CSlot("tone") { cdrawAny(tone) }
         }
@@ -263,11 +263,11 @@ struct K15_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("tone", cenc(tone))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("tone", cenc(tone as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("tone", cenc(tone))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("tone", cenc(tone as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("tone", cenc(tone))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("tone", cenc(tone as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("tone") { cdrawAny(tone) }
@@ -284,11 +284,11 @@ struct K17_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("count", cenc(count))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("count", cenc(count as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("count", cenc(count))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("count", cenc(count as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("count", cenc(count))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("count", cenc(count as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("count") { cdrawAny(count) }
@@ -305,11 +305,11 @@ struct K18_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("stars", cenc(stars))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("stars", cenc(stars as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("stars", cenc(stars))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("stars", cenc(stars as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("stars", cenc(stars))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("stars", cenc(stars as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("stars") { cdrawAny(stars) }
@@ -326,11 +326,11 @@ struct K19_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("note", cenc(note))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("note", cenc(note as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("note", cenc(note))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("note", cenc(note as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("note", cenc(note))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("note", cenc(note as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("note") { cdrawAny(note) }
@@ -347,11 +347,11 @@ struct K20_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("count", cenc(count))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("count", cenc(count as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("count", cenc(count))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("count", cenc(count as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("count", cenc(count))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("count", cenc(count as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("count") { cdrawAny(count) }
@@ -367,11 +367,11 @@ struct K21_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
         }
@@ -387,11 +387,11 @@ struct K22_Odd: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Odd", [("default", cenc(`default`)), ("constructor", cenc(constructor))]) }
+    var cjson: Any { ccomponent("Odd", [("default", cenc(`default` as Any)), ("constructor", cenc(constructor as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("default", cenc(`default`)), ("constructor", cenc(constructor))] }
+    var cprops: [(String, Any)] { [("default", cenc(`default` as Any)), ("constructor", cenc(constructor as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("default", cenc(`default`)), ("constructor", cenc(constructor))], handles: CHandles())
+        let _t = CRec.register(props: [("default", cenc(`default` as Any)), ("constructor", cenc(constructor as Any))], handles: CHandles())
         CShell(_t, "Odd", _sid) {
             CSlot("default") { cdrawAny(`default`) }
             CSlot("constructor") { cdrawAny(constructor) }
@@ -408,11 +408,11 @@ struct K23_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("flags", cenc(flags))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("flags", cenc(flags as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("flags", cenc(flags))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("flags", cenc(flags as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("flags", cenc(flags))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("flags", cenc(flags as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("flags") { cdrawAny(flags) }
@@ -424,7 +424,7 @@ struct K23_Card: View, CEncodable, CDrawable {
 struct O25: CEncodable, CDrawable {
     var src: String
     var alt: String?
-    var cjson: Any { cobject([("src", cenc(src)), ("alt", cenc(alt))]) }
+    var cjson: Any { cobject([("src", cenc(src as Any)), ("alt", cenc(alt as Any))]) }
     var cdraw: AnyView { AnyView(EmptyView()) }
 }
 
@@ -437,11 +437,11 @@ struct K24_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("image", cenc(image))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("image", cenc(image as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("image", cenc(image))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("image", cenc(image as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("image", cenc(image))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("image", cenc(image as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("image") { cdrawAny(image) }
@@ -457,11 +457,11 @@ struct K26_Chart: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Chart", [("values", cenc(values))]) }
+    var cjson: Any { ccomponent("Chart", [("values", cenc(values as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("values", cenc(values))] }
+    var cprops: [(String, Any)] { [("values", cenc(values as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("values", cenc(values))], handles: CHandles())
+        let _t = CRec.register(props: [("values", cenc(values as Any))], handles: CHandles())
         CShell(_t, "Chart", _sid) {
             CSlot("values") { cdrawAny(values) }
         }
@@ -477,11 +477,11 @@ struct K27_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("id", cenc(id))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("id", cenc(id as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("id", cenc(id))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("id", cenc(id as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("id", cenc(id))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("id", cenc(id as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("id") { cdrawAny(id) }
@@ -497,11 +497,11 @@ struct K28_Icon: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Icon", [("name", cenc(name))]) }
+    var cjson: Any { ccomponent("Icon", [("name", cenc(name as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("name", cenc(name))] }
+    var cprops: [(String, Any)] { [("name", cenc(name as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("name", cenc(name))], handles: CHandles())
+        let _t = CRec.register(props: [("name", cenc(name as Any))], handles: CHandles())
         CShell(_t, "Icon", _sid) {
             CSlot("name") { cdrawAny(name) }
         }
@@ -536,11 +536,11 @@ struct K29_Row: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Row", [("leading", cenc(leading)), ("tone", cenc(tone))]) }
+    var cjson: Any { ccomponent("Row", [("leading", cenc(leading as Any)), ("tone", cenc(tone as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("leading", cenc(leading)), ("tone", cenc(tone))] }
+    var cprops: [(String, Any)] { [("leading", cenc(leading as Any)), ("tone", cenc(tone as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("leading", cenc(leading)), ("tone", cenc(tone))], handles: CHandles())
+        let _t = CRec.register(props: [("leading", cenc(leading as Any)), ("tone", cenc(tone as Any))], handles: CHandles())
         CShell(_t, "Row", _sid) {
             CSlot("leading") { cdrawAny(leading) }
             CSlot("tone") { cdrawAny(tone) }
@@ -552,7 +552,7 @@ struct K29_Row: View, CEncodable, CDrawable {
 @OpenUIModel(.inline)
 struct O32: CEncodable, CDrawable {
     var src: String
-    var cjson: Any { cobject([("src", cenc(src))]) }
+    var cjson: Any { cobject([("src", cenc(src as Any))]) }
     var cdraw: AnyView { AnyView(EmptyView()) }
 }
 
@@ -574,11 +574,11 @@ struct K31_Pic: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Pic", [("image", cenc(image)), ("tone", cenc(tone))]) }
+    var cjson: Any { ccomponent("Pic", [("image", cenc(image as Any)), ("tone", cenc(tone as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("image", cenc(image)), ("tone", cenc(tone))] }
+    var cprops: [(String, Any)] { [("image", cenc(image as Any)), ("tone", cenc(tone as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("image", cenc(image)), ("tone", cenc(tone))], handles: CHandles())
+        let _t = CRec.register(props: [("image", cenc(image as Any)), ("tone", cenc(tone as Any))], handles: CHandles())
         CShell(_t, "Pic", _sid) {
             CSlot("image") { cdrawAny(image) }
             CSlot("tone") { cdrawAny(tone) }
@@ -595,11 +595,11 @@ struct K34_Page: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Page", [("rows", cenc(rows)), ("pic", cenc(pic))]) }
+    var cjson: Any { ccomponent("Page", [("rows", cenc(rows as Any)), ("pic", cenc(pic as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("rows", cenc(rows)), ("pic", cenc(pic))] }
+    var cprops: [(String, Any)] { [("rows", cenc(rows as Any)), ("pic", cenc(pic as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("rows", cenc(rows)), ("pic", cenc(pic))], handles: CHandles())
+        let _t = CRec.register(props: [("rows", cenc(rows as Any)), ("pic", cenc(pic as Any))], handles: CHandles())
         CShell(_t, "Page", _sid) {
             CSlot("rows") { cdrawAny(rows) }
             CSlot("pic") { cdrawAny(pic) }
@@ -620,11 +620,11 @@ struct K35_FlightCard: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("FlightCard", [("from", cenc(from)), ("to", cenc(to)), ("price", cenc(price)), ("cabin", cenc(cabin)), ("onBook", cenc(onBook))]) }
+    var cjson: Any { ccomponent("FlightCard", [("from", cenc(from as Any)), ("to", cenc(to as Any)), ("price", cenc(price as Any)), ("cabin", cenc(cabin as Any)), ("onBook", cenc(onBook as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("from", cenc(from)), ("to", cenc(to)), ("price", cenc(price)), ("cabin", cenc(cabin)), ("onBook", cenc(onBook))] }
+    var cprops: [(String, Any)] { [("from", cenc(from as Any)), ("to", cenc(to as Any)), ("price", cenc(price as Any)), ("cabin", cenc(cabin as Any)), ("onBook", cenc(onBook as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("from", cenc(from)), ("to", cenc(to)), ("price", cenc(price)), ("cabin", cenc(cabin)), ("onBook", cenc(onBook))], handles: CHandles())
+        let _t = CRec.register(props: [("from", cenc(from as Any)), ("to", cenc(to as Any)), ("price", cenc(price as Any)), ("cabin", cenc(cabin as Any)), ("onBook", cenc(onBook as Any))], handles: CHandles())
         CShell(_t, "FlightCard", _sid) {
             CSlot("from") { cdrawAny(from) }
             CSlot("to") { cdrawAny(to) }
@@ -643,11 +643,11 @@ struct K36_Item: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Item", [("label", cenc(label))]) }
+    var cjson: Any { ccomponent("Item", [("label", cenc(label as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("label", cenc(label))] }
+    var cprops: [(String, Any)] { [("label", cenc(label as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("label", cenc(label))], handles: CHandles())
+        let _t = CRec.register(props: [("label", cenc(label as Any))], handles: CHandles())
         CShell(_t, "Item", _sid) {
             CSlot("label") { cdrawAny(label) }
         }
@@ -662,11 +662,11 @@ struct K37_List: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("List", [("items", cenc(items))]) }
+    var cjson: Any { ccomponent("List", [("items", cenc(items as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("items", cenc(items))] }
+    var cprops: [(String, Any)] { [("items", cenc(items as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("items", cenc(items))], handles: CHandles())
+        let _t = CRec.register(props: [("items", cenc(items as Any))], handles: CHandles())
         CShell(_t, "List", _sid) {
             CSlot("items") { cdrawAny(items) }
         }
@@ -681,11 +681,11 @@ struct K38_Other: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Other", [("x", cenc(x))]) }
+    var cjson: Any { ccomponent("Other", [("x", cenc(x as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("x", cenc(x))] }
+    var cprops: [(String, Any)] { [("x", cenc(x as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("x", cenc(x))], handles: CHandles())
+        let _t = CRec.register(props: [("x", cenc(x as Any))], handles: CHandles())
         CShell(_t, "Other", _sid) {
             CSlot("x") { cdrawAny(x) }
         }
@@ -700,11 +700,11 @@ struct K39_Grid: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Grid", [("rows", cenc(rows))]) }
+    var cjson: Any { ccomponent("Grid", [("rows", cenc(rows as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("rows", cenc(rows))] }
+    var cprops: [(String, Any)] { [("rows", cenc(rows as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("rows", cenc(rows))], handles: CHandles())
+        let _t = CRec.register(props: [("rows", cenc(rows as Any))], handles: CHandles())
         CShell(_t, "Grid", _sid) {
             CSlot("rows") { cdrawAny(rows) }
         }
@@ -721,12 +721,12 @@ struct K40_Field: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Field", [("name", cenc(name)), ("rules", cenc(rules)), ("value", cenc(value))]) }
+    var cjson: Any { ccomponent("Field", [("name", cenc(name as Any)), ("rules", cenc(rules as Any)), ("value", cenc(value as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("name", cenc(name)), ("rules", cenc(rules)), ("value", cenc(value))] }
+    var cprops: [(String, Any)] { [("name", cenc(name as Any)), ("rules", cenc(rules as Any)), ("value", cenc(value as Any))] }
     var body: some View {
         OpenUIFormField(name, value: $value, rules: rules) { field in
-            let _t = CRec.register(props: [("name", cenc(name)), ("rules", cenc(rules)), ("value", cenc(value))], handles: CHandles(type: { text in if !field.enabled { return "ignored: disabled while streaming" }; return cassign(field.$value, text, as: String?.self) }, focus: { if !field.enabled { return "ignored: disabled while streaming" }; field.focusChanged(true); return nil }, blur: { if !field.enabled { return "ignored: disabled while streaming" }; field.focusChanged(false); return nil }))
+            let _t = CRec.register(props: [("name", cenc(name as Any)), ("rules", cenc(rules as Any)), ("value", cenc(value as Any))], handles: CHandles(type: { text in if !field.enabled { return "ignored: disabled while streaming" }; return cassign(field.$value, text, as: String?.self) }, focus: { if !field.enabled { return "ignored: disabled while streaming" }; field.focusChanged(true); return nil }, blur: { if !field.enabled { return "ignored: disabled while streaming" }; field.focusChanged(false); return nil }))
             CShell(_t, "Field", _sid) {
                 CMeta("name", name)
                 CMeta("value", cjsonText(field.value))
@@ -747,11 +747,11 @@ struct K41_Tab: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Tab", [("label", cenc(label)), ("badge", cenc(badge))]) }
+    var cjson: Any { ccomponent("Tab", [("label", cenc(label as Any)), ("badge", cenc(badge as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("label", cenc(label)), ("badge", cenc(badge))] }
+    var cprops: [(String, Any)] { [("label", cenc(label as Any)), ("badge", cenc(badge as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("label", cenc(label)), ("badge", cenc(badge))], handles: CHandles())
+        let _t = CRec.register(props: [("label", cenc(label as Any)), ("badge", cenc(badge as Any))], handles: CHandles())
         CShell(_t, "Tab", _sid) {
             CSlot("label") { cdrawAny(label) }
             CSlot("badge") { cdrawAny(badge) }
@@ -767,11 +767,11 @@ struct K42_Parent: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Parent", [("children", cenc(children))]) }
+    var cjson: Any { ccomponent("Parent", [("children", cenc(children as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("children", cenc(children))] }
+    var cprops: [(String, Any)] { [("children", cenc(children as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("children", cenc(children))], handles: CHandles())
+        let _t = CRec.register(props: [("children", cenc(children as Any))], handles: CHandles())
         CShell(_t, "Parent", _sid) {
             CSlot("inspect") { CText(cinspect(children)) }
         }
@@ -786,11 +786,11 @@ struct K43_Parent: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Parent", [("children", cenc(children))]) }
+    var cjson: Any { ccomponent("Parent", [("children", cenc(children as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("children", cenc(children))] }
+    var cprops: [(String, Any)] { [("children", cenc(children as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("children", cenc(children))], handles: CHandles())
+        let _t = CRec.register(props: [("children", cenc(children as Any))], handles: CHandles())
         CShell(_t, "Parent", _sid) {
             CSlot("inspect") { CText(cinspect(children)) }
         }
@@ -805,11 +805,11 @@ struct K44_Header: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Header", [("title", cenc(title))]) }
+    var cjson: Any { ccomponent("Header", [("title", cenc(title as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any))], handles: CHandles())
         CShell(_t, "Header", _sid) {
             CSlot("title") { cdrawAny(title) }
         }
@@ -825,11 +825,11 @@ struct K45_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("header", cenc(header)), ("body", cenc(p_body))]) }
+    var cjson: Any { ccomponent("Card", [("header", cenc(header as Any)), ("body", cenc(p_body as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("header", cenc(header)), ("body", cenc(p_body))] }
+    var cprops: [(String, Any)] { [("header", cenc(header as Any)), ("body", cenc(p_body as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("header", cenc(header)), ("body", cenc(p_body))], handles: CHandles())
+        let _t = CRec.register(props: [("header", cenc(header as Any)), ("body", cenc(p_body as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("header") { cdrawAny(header) }
             CSlot("body") { cdrawAny(p_body) }
@@ -841,7 +841,7 @@ struct K45_Card: View, CEncodable, CDrawable {
 struct O47: CEncodable, CDrawable {
     var leading: K28_Icon
     var note: String?
-    var cjson: Any { cobject([("leading", cenc(leading)), ("note", cenc(note))]) }
+    var cjson: Any { cobject([("leading", cenc(leading as Any)), ("note", cenc(note as Any))]) }
     var cdraw: AnyView { AnyView(EmptyView()) }
 }
 
@@ -854,11 +854,11 @@ struct K46_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("meta", cenc(meta))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("meta", cenc(meta as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("meta", cenc(meta))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("meta", cenc(meta as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("meta", cenc(meta))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("meta", cenc(meta as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("meta") { cdrawAny(meta) }
@@ -874,11 +874,11 @@ struct K48_Show: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Show", [("value", cenc(value))]) }
+    var cjson: Any { ccomponent("Show", [("value", cenc(value as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("value", cenc(value))] }
+    var cprops: [(String, Any)] { [("value", cenc(value as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("value", cenc(value))], handles: CHandles())
+        let _t = CRec.register(props: [("value", cenc(value as Any))], handles: CHandles())
         CShell(_t, "Show", _sid) {
             CSlot("value") { cdrawAny(value) }
         }
@@ -903,11 +903,11 @@ struct K49_Button: View, CEncodable, CDrawable {
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
     @Environment(\.openUITrigger) private var _trigger
-    var cjson: Any { ccomponent("Button", [("label", cenc(label)), ("action", cenc(action)), ("variant", cenc(variant))]) }
+    var cjson: Any { ccomponent("Button", [("label", cenc(label as Any)), ("action", cenc(action as Any)), ("variant", cenc(variant as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("label", cenc(label)), ("action", cenc(action)), ("variant", cenc(variant))] }
+    var cprops: [(String, Any)] { [("label", cenc(label as Any)), ("action", cenc(action as Any)), ("variant", cenc(variant as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("label", cenc(label)), ("action", cenc(action)), ("variant", cenc(variant))], handles: CHandles(press: { if _streaming { return "ignored: disabled while streaming" }; _trigger(label, action, validateForm: ((variant?.rawValue ?? "primary") == "primary")); return "plan started" }, forcePress: { _trigger(label, action, validateForm: ((variant?.rawValue ?? "primary") == "primary")); return "plan started" }))
+        let _t = CRec.register(props: [("label", cenc(label as Any)), ("action", cenc(action as Any)), ("variant", cenc(variant as Any))], handles: CHandles(press: { if _streaming { return "ignored: disabled while streaming" }; _trigger(label, action, validateForm: ((variant?.rawValue ?? "primary") == "primary")); return "plan started" }, forcePress: { _trigger(label, action, validateForm: ((variant?.rawValue ?? "primary") == "primary")); return "plan started" }))
         CShell(_t, "Button", _sid) {
             CSlot("label") { cdrawAny(label) }
             CMeta("disabled", "\(_streaming)")
@@ -942,11 +942,11 @@ struct K51_Row: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Row", [("leading", cenc(leading))]) }
+    var cjson: Any { ccomponent("Row", [("leading", cenc(leading as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("leading", cenc(leading))] }
+    var cprops: [(String, Any)] { [("leading", cenc(leading as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("leading", cenc(leading))], handles: CHandles())
+        let _t = CRec.register(props: [("leading", cenc(leading as Any))], handles: CHandles())
         CShell(_t, "Row", _sid) {
             CSlot("leading") { cdrawAny(leading) }
         }
@@ -979,11 +979,11 @@ struct K53_Avatar: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Avatar", [("image", cenc(image))]) }
+    var cjson: Any { ccomponent("Avatar", [("image", cenc(image as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("image", cenc(image))] }
+    var cprops: [(String, Any)] { [("image", cenc(image as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("image", cenc(image))], handles: CHandles())
+        let _t = CRec.register(props: [("image", cenc(image as Any))], handles: CHandles())
         CShell(_t, "Avatar", _sid) {
             CSlot("image") { cdrawAny(image) }
         }
@@ -1016,11 +1016,11 @@ struct K55_Bar: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Bar", [("items", cenc(items))]) }
+    var cjson: Any { ccomponent("Bar", [("items", cenc(items as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("items", cenc(items))] }
+    var cprops: [(String, Any)] { [("items", cenc(items as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("items", cenc(items))], handles: CHandles())
+        let _t = CRec.register(props: [("items", cenc(items as Any))], handles: CHandles())
         CShell(_t, "Bar", _sid) {
             CSlot("items") { cdrawAny(items) }
         }
@@ -1053,11 +1053,11 @@ struct K57_Val: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Val", [("v", cenc(v))]) }
+    var cjson: Any { ccomponent("Val", [("v", cenc(v as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("v", cenc(v))] }
+    var cprops: [(String, Any)] { [("v", cenc(v as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("v", cenc(v))], handles: CHandles())
+        let _t = CRec.register(props: [("v", cenc(v as Any))], handles: CHandles())
         CShell(_t, "Val", _sid) {
             CSlot("v") { cdrawAny(v) }
         }
@@ -1067,7 +1067,7 @@ struct K57_Val: View, CEncodable, CDrawable {
 @OpenUIModel(.inline)
 struct O61: CEncodable, CDrawable {
     var a: String
-    var cjson: Any { cobject([("a", cenc(a))]) }
+    var cjson: Any { cobject([("a", cenc(a as Any))]) }
     var cdraw: AnyView { AnyView(EmptyView()) }
 }
 
@@ -1075,7 +1075,7 @@ struct O61: CEncodable, CDrawable {
 struct O62: CEncodable, CDrawable {
     var a: String
     var b: Double
-    var cjson: Any { cobject([("a", cenc(a)), ("b", cenc(b))]) }
+    var cjson: Any { cobject([("a", cenc(a as Any)), ("b", cenc(b as Any))]) }
     var cdraw: AnyView { AnyView(EmptyView()) }
 }
 
@@ -1105,11 +1105,11 @@ struct K59_Val: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Val", [("v", cenc(v))]) }
+    var cjson: Any { ccomponent("Val", [("v", cenc(v as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("v", cenc(v))] }
+    var cprops: [(String, Any)] { [("v", cenc(v as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("v", cenc(v))], handles: CHandles())
+        let _t = CRec.register(props: [("v", cenc(v as Any))], handles: CHandles())
         CShell(_t, "Val", _sid) {
             CSlot("v") { cdrawAny(v) }
         }
@@ -1148,11 +1148,11 @@ struct K63_Width: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Width", [("w", cenc(w))]) }
+    var cjson: Any { ccomponent("Width", [("w", cenc(w as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("w", cenc(w))] }
+    var cprops: [(String, Any)] { [("w", cenc(w as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("w", cenc(w))], handles: CHandles())
+        let _t = CRec.register(props: [("w", cenc(w as Any))], handles: CHandles())
         CShell(_t, "Width", _sid) {
             CSlot("w") { cdrawAny(w) }
         }
@@ -1167,11 +1167,11 @@ struct K66_Row: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Row", [("leading", cenc(leading))]) }
+    var cjson: Any { ccomponent("Row", [("leading", cenc(leading as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("leading", cenc(leading))] }
+    var cprops: [(String, Any)] { [("leading", cenc(leading as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("leading", cenc(leading))], handles: CHandles())
+        let _t = CRec.register(props: [("leading", cenc(leading as Any))], handles: CHandles())
         CShell(_t, "Row", _sid) {
             CSlot("leading") { cdrawAny(leading) }
         }
@@ -1204,11 +1204,11 @@ struct K67_Cell: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Cell", [("content", cenc(content))]) }
+    var cjson: Any { ccomponent("Cell", [("content", cenc(content as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("content", cenc(content))] }
+    var cprops: [(String, Any)] { [("content", cenc(content as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("content", cenc(content))], handles: CHandles())
+        let _t = CRec.register(props: [("content", cenc(content as Any))], handles: CHandles())
         CShell(_t, "Cell", _sid) {
             CSlot("content") { cdrawAny(content) }
         }
@@ -1221,7 +1221,7 @@ struct K67_Cell: View, CEncodable, CDrawable {
 struct K69_Series: CEncodable, CDrawable {
     var name: String
     var values: [Double]
-    var cjson: Any { ccomponent("Series", [("name", cenc(name)), ("values", cenc(values))]) }
+    var cjson: Any { ccomponent("Series", [("name", cenc(name as Any)), ("values", cenc(values as Any))]) }
     var cdraw: AnyView { AnyView(EmptyView()) }
 }
 
@@ -1234,11 +1234,11 @@ struct K70_Chart: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Chart", [("title", cenc(title)), ("series", cenc(series))]) }
+    var cjson: Any { ccomponent("Chart", [("title", cenc(title as Any)), ("series", cenc(series as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("series", cenc(series))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("series", cenc(series as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("series", cenc(series))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("series", cenc(series as Any))], handles: CHandles())
         CShell(_t, "Chart", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("series") { cdrawAny(series) }
@@ -1252,7 +1252,7 @@ struct K70_Chart: View, CEncodable, CDrawable {
 struct K71_Point: CEncodable, CDrawable {
     var x: Double
     var y: Double
-    var cjson: Any { ccomponent("Point", [("x", cenc(x)), ("y", cenc(y))]) }
+    var cjson: Any { ccomponent("Point", [("x", cenc(x as Any)), ("y", cenc(y as Any))]) }
     var cdraw: AnyView { AnyView(EmptyView()) }
 }
 
@@ -1262,7 +1262,7 @@ struct K71_Point: CEncodable, CDrawable {
 struct K72_Line: CEncodable, CDrawable {
     var name: String
     var points: [K71_Point]
-    var cjson: Any { ccomponent("Line", [("name", cenc(name)), ("points", cenc(points))]) }
+    var cjson: Any { ccomponent("Line", [("name", cenc(name as Any)), ("points", cenc(points as Any))]) }
     var cdraw: AnyView { AnyView(EmptyView()) }
 }
 
@@ -1274,11 +1274,11 @@ struct K73_Plot: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Plot", [("lines", cenc(lines))]) }
+    var cjson: Any { ccomponent("Plot", [("lines", cenc(lines as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("lines", cenc(lines))] }
+    var cprops: [(String, Any)] { [("lines", cenc(lines as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("lines", cenc(lines))], handles: CHandles())
+        let _t = CRec.register(props: [("lines", cenc(lines as Any))], handles: CHandles())
         CShell(_t, "Plot", _sid) {
             CSlot("lines") { cdrawAny(lines) }
         }
@@ -1293,11 +1293,11 @@ struct K74_Stepper: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Stepper", [("count", cenc(count))]) }
+    var cjson: Any { ccomponent("Stepper", [("count", cenc(count as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("count", cenc(count))] }
+    var cprops: [(String, Any)] { [("count", cenc(count as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("count", cenc(count))], handles: CHandles(set: { v in cset($count, v, as: Double.self) }))
+        let _t = CRec.register(props: [("count", cenc(count as Any))], handles: CHandles(set: { v in cset($count, v, as: Double.self) }))
         CShell(_t, "Stepper", _sid) {
             CMeta("value", cjsonText(count))
             CMeta("disabled", "\(_streaming)")
@@ -1314,11 +1314,11 @@ struct K75_Stepper: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Stepper", [("count", cenc(count))]) }
+    var cjson: Any { ccomponent("Stepper", [("count", cenc(count as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("count", cenc(count))] }
+    var cprops: [(String, Any)] { [("count", cenc(count as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("count", cenc(count))], handles: CHandles(set: { v in cset($count, v, as: Double?.self) }))
+        let _t = CRec.register(props: [("count", cenc(count as Any))], handles: CHandles(set: { v in cset($count, v, as: Double?.self) }))
         CShell(_t, "Stepper", _sid) {
             CMeta("value", cjsonText(count))
             CMeta("disabled", "\(_streaming)")
@@ -1353,11 +1353,11 @@ struct K76_Picker: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Picker", [("value", cenc(value))]) }
+    var cjson: Any { ccomponent("Picker", [("value", cenc(value as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("value", cenc(value))] }
+    var cprops: [(String, Any)] { [("value", cenc(value as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("value", cenc(value))], handles: CHandles(set: { v in cset($value, v, as: U77.self) }))
+        let _t = CRec.register(props: [("value", cenc(value as Any))], handles: CHandles(set: { v in cset($value, v, as: U77.self) }))
         CShell(_t, "Picker", _sid) {
             CMeta("value", cjsonText(value))
             CMeta("disabled", "\(_streaming)")
@@ -1376,11 +1376,11 @@ struct K78_Form: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Form", [("name", cenc(name)), ("fields", cenc(fields)), ("buttons", cenc(buttons))]) }
+    var cjson: Any { ccomponent("Form", [("name", cenc(name as Any)), ("fields", cenc(fields as Any)), ("buttons", cenc(buttons as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("name", cenc(name)), ("fields", cenc(fields)), ("buttons", cenc(buttons))] }
+    var cprops: [(String, Any)] { [("name", cenc(name as Any)), ("fields", cenc(fields as Any)), ("buttons", cenc(buttons as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("name", cenc(name)), ("fields", cenc(fields)), ("buttons", cenc(buttons))], handles: CHandles())
+        let _t = CRec.register(props: [("name", cenc(name as Any)), ("fields", cenc(fields as Any)), ("buttons", cenc(buttons as Any))], handles: CHandles())
         OpenUIForm(name) { _ in
         CShell(_t, "Form", _sid) {
             CSlot("fields") { cdrawAny(fields) }
@@ -1400,12 +1400,12 @@ struct K79_Select: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Select", [("name", cenc(name)), ("rules", cenc(rules)), ("value", cenc(value))]) }
+    var cjson: Any { ccomponent("Select", [("name", cenc(name as Any)), ("rules", cenc(rules as Any)), ("value", cenc(value as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("name", cenc(name)), ("rules", cenc(rules)), ("value", cenc(value))] }
+    var cprops: [(String, Any)] { [("name", cenc(name as Any)), ("rules", cenc(rules as Any)), ("value", cenc(value as Any))] }
     var body: some View {
         OpenUIFormField(name, value: $value, rules: rules) { field in
-            let _t = CRec.register(props: [("name", cenc(name)), ("rules", cenc(rules)), ("value", cenc(value))], handles: CHandles(type: { text in if !field.enabled { return "ignored: disabled while streaming" }; return cassign(field.$value, text, as: String?.self) }, focus: { if !field.enabled { return "ignored: disabled while streaming" }; field.focusChanged(true); return nil }, blur: { if !field.enabled { return "ignored: disabled while streaming" }; field.focusChanged(false); return nil }))
+            let _t = CRec.register(props: [("name", cenc(name as Any)), ("rules", cenc(rules as Any)), ("value", cenc(value as Any))], handles: CHandles(type: { text in if !field.enabled { return "ignored: disabled while streaming" }; return cassign(field.$value, text, as: String?.self) }, focus: { if !field.enabled { return "ignored: disabled while streaming" }; field.focusChanged(true); return nil }, blur: { if !field.enabled { return "ignored: disabled while streaming" }; field.focusChanged(false); return nil }))
             CShell(_t, "Select", _sid) {
                 CMeta("name", name)
                 CMeta("value", cjsonText(field.value))
@@ -1425,12 +1425,12 @@ struct K80_Toggle: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Toggle", [("on", cenc(on))]) }
+    var cjson: Any { ccomponent("Toggle", [("on", cenc(on as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("on", cenc(on))] }
+    var cprops: [(String, Any)] { [("on", cenc(on as Any))] }
     var body: some View {
         OpenUIFormField((_sid ?? "Toggle"), value: $on, rules: nil) { field in
-            let _t = CRec.register(props: [("on", cenc(on))], handles: CHandles(type: { text in if !field.enabled { return "ignored: disabled while streaming" }; return cassign(field.$value, text, as: Bool?.self) }, focus: { if !field.enabled { return "ignored: disabled while streaming" }; field.focusChanged(true); return nil }, blur: { if !field.enabled { return "ignored: disabled while streaming" }; field.focusChanged(false); return nil }))
+            let _t = CRec.register(props: [("on", cenc(on as Any))], handles: CHandles(type: { text in if !field.enabled { return "ignored: disabled while streaming" }; return cassign(field.$value, text, as: Bool?.self) }, focus: { if !field.enabled { return "ignored: disabled while streaming" }; field.focusChanged(true); return nil }, blur: { if !field.enabled { return "ignored: disabled while streaming" }; field.focusChanged(false); return nil }))
             CShell(_t, "Toggle", _sid) {
                 CMeta("name", (_sid ?? "Toggle"))
                 CMeta("value", cjsonText(field.value))
@@ -1452,11 +1452,11 @@ struct K81_Trigger: View, CEncodable, CDrawable {
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
     @Environment(\.openUITrigger) private var _trigger
-    var cjson: Any { ccomponent("Trigger", [("label", cenc(label)), ("action", cenc(action))]) }
+    var cjson: Any { ccomponent("Trigger", [("label", cenc(label as Any)), ("action", cenc(action as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("label", cenc(label)), ("action", cenc(action))] }
+    var cprops: [(String, Any)] { [("label", cenc(label as Any)), ("action", cenc(action as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("label", cenc(label)), ("action", cenc(action))], handles: CHandles(press: { if _streaming { return "ignored: disabled while streaming" }; _trigger(label, action, validateForm: false); return "plan started" }, forcePress: { _trigger(label, action, validateForm: false); return "plan started" }))
+        let _t = CRec.register(props: [("label", cenc(label as Any)), ("action", cenc(action as Any))], handles: CHandles(press: { if _streaming { return "ignored: disabled while streaming" }; _trigger(label, action, validateForm: false); return "plan started" }, forcePress: { _trigger(label, action, validateForm: false); return "plan started" }))
         CShell(_t, "Trigger", _sid) {
             CSlot("label") { cdrawAny(label) }
             CMeta("disabled", "\(_streaming)")
@@ -1476,11 +1476,11 @@ struct K82_ItemButton: View, CEncodable, CDrawable {
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
     @Environment(\.openUITrigger) private var _trigger
-    var cjson: Any { ccomponent("ItemButton", [("label", cenc(label)), ("index", cenc(index)), ("action", cenc(action))]) }
+    var cjson: Any { ccomponent("ItemButton", [("label", cenc(label as Any)), ("index", cenc(index as Any)), ("action", cenc(action as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("label", cenc(label)), ("index", cenc(index)), ("action", cenc(action))] }
+    var cprops: [(String, Any)] { [("label", cenc(label as Any)), ("index", cenc(index as Any)), ("action", cenc(action as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("label", cenc(label)), ("index", cenc(index)), ("action", cenc(action))], handles: CHandles(press: { if _streaming { return "ignored: disabled while streaming" }; _trigger(label, action, validateForm: false, itemContext: .record([("itemIndex", .number(Double(index))), ("itemTitle", .string(label))])); return "plan started" }, forcePress: { _trigger(label, action, validateForm: false, itemContext: .record([("itemIndex", .number(Double(index))), ("itemTitle", .string(label))])); return "plan started" }))
+        let _t = CRec.register(props: [("label", cenc(label as Any)), ("index", cenc(index as Any)), ("action", cenc(action as Any))], handles: CHandles(press: { if _streaming { return "ignored: disabled while streaming" }; _trigger(label, action, validateForm: false, itemContext: .record([("itemIndex", .number(Double(index))), ("itemTitle", .string(label))])); return "plan started" }, forcePress: { _trigger(label, action, validateForm: false, itemContext: .record([("itemIndex", .number(Double(index))), ("itemTitle", .string(label))])); return "plan started" }))
         CShell(_t, "ItemButton", _sid) {
             CSlot("label") { cdrawAny(label) }
             CMeta("disabled", "\(_streaming)")
@@ -1498,11 +1498,11 @@ struct K83_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("sub", cenc(sub))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("sub", cenc(sub as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("sub", cenc(sub))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("sub", cenc(sub as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("sub", cenc(sub))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("sub", cenc(sub as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("sub") { cdrawAny(sub) }
@@ -1519,11 +1519,11 @@ struct K84_Probe: View, CEncodable, CDrawable {
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
     @Environment(\.openUIQueryLoading) private var _loading
-    var cjson: Any { ccomponent("Probe", [("label", cenc(label))]) }
+    var cjson: Any { ccomponent("Probe", [("label", cenc(label as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("label", cenc(label))] }
+    var cprops: [(String, Any)] { [("label", cenc(label as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("label", cenc(label))], handles: CHandles())
+        let _t = CRec.register(props: [("label", cenc(label as Any))], handles: CHandles())
         let _ = CRec.probe(_t, _sid ?? "Probe", loading: _loading, streaming: _streaming)
         CShell(_t, "Probe", _sid) {
             CMeta("loading", "\(_loading)")
@@ -1542,11 +1542,11 @@ struct K85_Card: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Card", [("title", cenc(title)), ("data", cenc(data))]) }
+    var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("data", cenc(data as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("title", cenc(title)), ("data", cenc(data))] }
+    var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("data", cenc(data as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("title", cenc(title)), ("data", cenc(data))], handles: CHandles())
+        let _t = CRec.register(props: [("title", cenc(title as Any)), ("data", cenc(data as Any))], handles: CHandles())
         CShell(_t, "Card", _sid) {
             CSlot("title") { cdrawAny(title) }
             CSlot("data") { cdrawAny(data) }
@@ -1563,11 +1563,11 @@ struct K86_Thrower: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Thrower", [("fail", cenc(fail)), ("message", cenc(message))]) }
+    var cjson: Any { ccomponent("Thrower", [("fail", cenc(fail as Any)), ("message", cenc(message as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("fail", cenc(fail)), ("message", cenc(message))] }
+    var cprops: [(String, Any)] { [("fail", cenc(fail as Any)), ("message", cenc(message as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("fail", cenc(fail)), ("message", cenc(message))], handles: CHandles())
+        let _t = CRec.register(props: [("fail", cenc(fail as Any)), ("message", cenc(message as Any))], handles: CHandles())
         CShell(_t, "Thrower", _sid) {
             CSlot("fail") { cdrawAny(fail) }
             CSlot("message") { cdrawAny(message) }
@@ -1594,11 +1594,11 @@ struct K87_Controls: View, CEncodable, CDrawable {
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
     @Environment(\.openUIFormScope) private var _form
-    var cjson: Any { ccomponent("Controls", [("count", cenc(count)), ("name", cenc(name)), ("tags", cenc(tags)), ("mode", cenc(mode)), ("val", cenc(val))]) }
+    var cjson: Any { ccomponent("Controls", [("count", cenc(count as Any)), ("name", cenc(name as Any)), ("tags", cenc(tags as Any)), ("mode", cenc(mode as Any)), ("val", cenc(val as Any))]) }
     var cdraw: AnyView { AnyView(self) }
-    var cprops: [(String, Any)] { [("count", cenc(count)), ("name", cenc(name)), ("tags", cenc(tags)), ("mode", cenc(mode)), ("val", cenc(val))] }
+    var cprops: [(String, Any)] { [("count", cenc(count as Any)), ("name", cenc(name as Any)), ("tags", cenc(tags as Any)), ("mode", cenc(mode as Any)), ("val", cenc(val as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("count", cenc(count)), ("name", cenc(name)), ("tags", cenc(tags)), ("mode", cenc(mode)), ("val", cenc(val))], handles: CHandles(set: { v in cset($count, v, as: Double.self) }))
+        let _t = CRec.register(props: [("count", cenc(count as Any)), ("name", cenc(name as Any)), ("tags", cenc(tags as Any)), ("mode", cenc(mode as Any)), ("val", cenc(val as Any))], handles: CHandles(set: { v in cset($count, v, as: Double.self) }))
         CShell(_t, "Controls", _sid) {
             CMeta("value", cjsonText(count))
             CMeta("disabled", "\(_streaming)")

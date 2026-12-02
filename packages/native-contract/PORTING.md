@@ -1,10 +1,10 @@
 # Porting the contract suite to Swift and Kotlin
 
 Input: `scenarios.json` (one entry per scenario). Reference: `react/<id>.json` (what react-lang 1.2.0 did).
-Each native test builds the scenario's library, renders the program in `OpenUIView`, runs the steps, and compares
-its observations with the react capture. Every mismatch gets one of three verdicts: equal, documented deviation
-(name it in the README's deviation list), or bug. Keep that verdict in the test as an explicit
-`expectDeviation("reason")`, not a silently loosened assert.
+Each native test builds the scenario's library, renders the program in `OpenUIView`, runs the steps, writes its
+observations in the capture's shapes (section 4) and has `scripts/compare.mjs` judge them against the react capture.
+A difference is a bug unless `intended-diffs.json` pins it: there it is the native value of that observation,
+the same for every platform, with the owner verdict that keeps it.
 
 ## 1. The library
 
@@ -80,43 +80,40 @@ one drawn for statement `id` (`\.openUIStatementId` / `LocalOpenUIStatementId`).
 
 After every step, let the runtime settle (tasks, query fetches, recomposition), then snapshot.
 
-## 4. Observations (`observationKeys`)
+## 4. Observations
 
-`react/<id>.json` has `steps[]`, each with `tree`, `text`, `events` (in order), plus a `summary`.
+`react/<id>.json` has `steps[]`, each with `tree`, `text`, `events` (in order) and `result`, plus `signatures`,
+`functionSignatures`, `actionSignatures`, `jsonSchemaDefsOrder` and a `summary`. A native suite writes the same
+shapes (`steps[]` with `step`, `result`, `tree`, `text`, `events`; its library's exported `spec`), and
+`scripts/compare.mjs` compares them. Every scenario compares every observation:
 
-- **`text`**: the visible text of the content slots, whitespace collapsed. The first thing to compare.
+- **`text`**: the visible text of the content slots, whitespace collapsed.
 - **`tree`**: components in document order, `{type, statementId?, props, rendered: {slot: …}}`. `rendered` has the
-  content slots (each prop drawn with `OpenUIRender`) and meta slots the role adds (`value`, `error`, `reactive`,
-  `form`, `disabled`, `loading`, `streaming`).
+  content slots (each prop drawn into a named slot) and the meta slots the role adds (`name`, `value`, `reactive`,
+  `form`, `error`, `disabled`, `loading`, `streaming`; an empty one is no slot). The shape (types, statement ids,
+  nesting, slots and meta slots) is compared as a whole; then each component's `value` and props.
 - **`props`**: what the component received at its last render in that step. Natively: the stored properties
-  of the Swift struct when `body` runs, and the parameters of the Kotlin composable (equal to the `XComponent`
-  fields). Encodings: a child component is `{$component, statementId?, partial?, props}` (one level deep; the
-  child's own node has its full props); a plan is `{$action: [steps]}` (natively compare the step list a plan holds,
-  or the events it produces); a bound `$var` is `{$binding: "$name"}`; `{$undefined: true}` is a present key holding
-  `undefined`; `{$number: "NaN"}` for non-finite numbers. Natively, absent, `undefined` and `null` all read as
-  nil/null: compare them as equal unless the scenario is about that difference
-  (`props-optional-*`, `props-default-*`). `partial` is informational.
-- **`onError`**: every call with its list (`codes` and full `errors`) and the step it happened in, `streaming`
-  telling whether the message was streaming then. Compare the sequence of code lists; then `message`, `hint`,
-  `path`, `statementId`, `component`, `toolName`, `severity`. Native `source` and `code` use the same wire strings.
-- **`onAction`**: `{type, params, humanFriendlyMessage, formName, formState}`. Native mapping:
-  `continue_conversation` = `ContinueConversation` / `.continueConversation`; a library action = `Custom(name,
-params)` / `.custom` (or the typed handler); `open_url` = Kotlin `OpenUrl(url)`, while Swift sends links to the
-  `openURL` environment value (install one in the test and record its URLs as the open_url events).
-- **`onStateUpdate`**: each payload. Natively compare `state.toJson()`; react's `componentType` key (undefined or a
-  component name) has no native counterpart. Call counts differ by design (react: twice per field edit); compare
-  the last payload and whether a call happened at all.
-- **`toolCalls` / `toolResults`**: `{tool, call, args}` and `{ok, value|error}` in order. Native: record inside the
-  tool handler.
-- **`functionCalls`**: arguments each library function received, per evaluation. Counts are implementation detail;
-  compare the argument values.
-- **`probe`**: transitions of `{loading, isStreaming}` seen by the probe (`\.openUIQueryLoading`,
-  `LocalOpenUIQueryLoading.current`, `\.openUIIsStreaming`, `LocalOpenUIIsStreaming.current`).
-- **`signatures`, `jsonSchemaDefsOrder`**: the prompt signature per component and the key order of the library
-  JSON Schema `$defs` (natively: the exported spec).
-- **`result`** on a step: what the handle returned (`blocked: form invalid`, `ignored: disabled while streaming`,
-  `plan started`, `target not found`).
-- `planDone` / `planThrew` events mark when a pressed plan finished.
+  of the Swift struct when `body` runs, and the parameters of the Kotlin composable. Encodings: a child component is
+  `{$component, statementId?, partial?, props}` (one level deep); a plan is `{$action: [steps]}`; rules are the
+  rules object; a bound `$var` is `{$binding: "$name"}`; `{$undefined: true}` is a present key holding `undefined`;
+  `{$number: "NaN"}` for non-finite numbers.
+- **`events`** of each step, in order, with their `streaming` flag: `onError` (`codes` and every error field by
+  field), `onAction` (`{event: {type, params, humanFriendlyMessage, formName, formState}}`), `onStateUpdate`
+  (`{state}`), `toolCall` (`{tool, call, args}`) and `toolResult` (`{tool, call, ok, value|error}`). A step's events
+  are the ones recorded until its snapshot. Native mapping of actions: `continue_conversation` =
+  `ContinueConversation` / `.continueConversation`; a library action = `Custom(name, params)` / `.custom`;
+  `open_url` = Kotlin `OpenUrl(url)`, while Swift sends links to the `openURL` environment value (record its URLs).
+- **`result`** of each step: what the handle returned (`blocked: form invalid`, `plan started`, `ignored: disabled
+while streaming`, `target not found: …`; the merged text of an edit), null when nothing.
+- **`probe`** (`{loading, isStreaming}` transitions) and **`functionCall`** (`{name, args}`) events.
+- **Signatures and `$defs`**: the prompt signature of every component, function and action, and the key order of
+  the library JSON Schema `$defs` (natively: the exported spec); lang-core must build a prompt from the spec.
+
+`compare.mjs` lists its normalisations by name (`RULES`): absent = undefined = null, no `componentType`, child
+references one level deep without their drawn parts, models as data, the loading wrapper, meta `value` as a value
+(react's null equals the type's empty value), `reactive` and two-way props through `value`, react's doubled
+`onStateUpdate` per edit counted once (owner verdict f), open_url form fields, react's console and plan-completion
+events, probe transitions, function calls as a set, and typed Boolean fields.
 
 ## 5. mergeStatements scenarios
 
@@ -128,8 +125,12 @@ Scenarios with a `merge` field (`existing`, `patch`, optional `rootId`) render n
 
 `CATALOG.md` opens with the react behaviours that look accidental (unions not validated, tool data drawn as
 components, runtime values never coerced, writes accepted while streaming, the doubled `onStateUpdate`, `onError([])`
-at mount). The natives already document several opposite choices; such a test asserts the native behaviour and
-names the react value as the deviation. `errors-render-error` is not applicable natively.
+at mount). Where the owner decided the natives keep their own behaviour, `intended-diffs.json` pins it: per
+scenario the verdict, the reason and `native`, the native value of each observation that differs (keys as
+`compare.mjs` prints them: `step 2 tree`, `step 1 Card#3 props.image`, `step 4 events`, `output`, …). The
+scenario passes as INTENDED-DIFF only when the native observations equal react's with exactly those values
+replaced; a pin that equals react's value, or one no longer seen, fails. `notApplicable` lists the scenarios a
+native cannot run (`errors-render-error`).
 
 ## 7. Regenerating
 

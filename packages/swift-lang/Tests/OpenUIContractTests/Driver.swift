@@ -14,22 +14,24 @@ import SwiftUI
 struct NativeRun {
     struct Step {
         let label: String
-        let isStreaming: Bool
         let tree: [Any]
         let text: String
         let result: String?
+        /// The events of this step until its snapshot (capture.mjs: events after a step's snapshot are not kept).
+        let events: [[String: Any]]
     }
     var steps: [Step] = []
-    var events: [[String: Any]] = []
     var functionCalls: [(String, Any)] = []
 }
 
 /// The mount's settle (ms, before scaling) where react's capture holds what happened during its
 /// first render's own time (act() plus jsdom's first render took longer than the step's 15 ms):
-/// a 20 ms failure inside react's mount step; an immediate refresh-interval fetch at scale 1.
+/// a 40 ms failure inside react's mount step; an immediate refresh-interval fetch at scale 1; an instant
+/// query's result, which under load lands after the default settle.
 let mountSettle: [String: Double] = [
     "loading-failed-query": 30,
     "tools-refresh-interval": 40,
+    "actions-run-query-refetch": 30,
 ]
 
 @MainActor
@@ -231,11 +233,15 @@ final class ScenarioRunner {
                 print("  native step \(label): \(jsonText(cplain(snapshotPlain(snapshot(CRec.tree)))))")
             }
             let tree = snapshot(CRec.tree)
-            out.steps.append(.init(label: label, isStreaming: streaming, tree: tree, text: textOf(tree), result: result))
+            let events = CRec.events.filter { $0["step"] as? String == label }.map { e -> [String: Any] in
+                var e = e
+                e["step"] = nil
+                return e
+            }
+            out.steps.append(.init(label: label, tree: tree, text: textOf(tree), result: result, events: events))
         }
         unmount()
         settle(5)
-        out.events = CRec.events
         out.functionCalls = CFunctions.take()
         return out
     }

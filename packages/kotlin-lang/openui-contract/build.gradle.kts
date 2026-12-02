@@ -1,8 +1,10 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// The DevX contract suite (:openui-contract, test only, not published): the scenarios of the contract
-// folder (scenarios.json, react/<id>.json; PORTING.md) run against this renderer. The folder is read at
-// test time from -Popenui.contractDir=<dir> or OPENUI_CONTRACT_DIR; without one every test is skipped.
+// The DevX contract suite (:openui-contract, test only, not published): the scenarios of
+// packages/native-contract (scenarios.json, react/<id>.json; PORTING.md) run against this renderer. The
+// contract folder is written at test time by that package's capture.mjs (node, this repository's built
+// react-lang) into build/openui-contract, or read from -Popenui.contractDir=<dir> / OPENUI_CONTRACT_DIR;
+// every test is skipped when node or the installed and built packages are missing.
 //   src/main      the driver and the role helpers (shared)
 //   src/b01..     one bucket of typed test components each, written by scripts/gen.py; openui-ksp names
 //                 are unique per compilation, so each bucket is its own compilation (its own KSP run)
@@ -41,6 +43,8 @@ val contractDir: String? = providers.gradleProperty("openui.contractDir").orElse
 val reactLang: String = providers.gradleProperty("openui.reactLang").orElse(providers.environmentVariable("OPENUI_REACT_LANG"))
     .orElse(rootDir.resolve("../react-lang").canonicalPath).get()
 val resultsDir = layout.buildDirectory.dir("contract-results").get().asFile
+val nativeContract: String = rootDir.resolve("../native-contract").canonicalPath
+val captureDir = layout.buildDirectory.dir("openui-contract").get().asFile
 
 val buckets = file("buckets.txt").takeIf { it.isFile }?.readLines()?.filter { it.isNotBlank() } ?: emptyList()
 val bucketSets = buckets.map { b ->
@@ -63,6 +67,8 @@ tasks.withType<Test>().configureEach {
     contractDir?.let { systemProperty("openui.contractDir", it) }
     systemProperty("openui.reactLang", reactLang)
     systemProperty("openui.contractResults", resultsDir.path)
+    systemProperty("openui.nativeContract", nativeContract)
+    systemProperty("openui.contractCapture", captureDir.path)
     outputs.upToDateWhen { false }
     maxHeapSize = "1g"
 }

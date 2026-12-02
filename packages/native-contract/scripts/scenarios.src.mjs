@@ -4,7 +4,7 @@
 // suites match them.
 import {
   S, N, INT, B, ANY, CHILDREN, ACTION, RULES,
-  arr, rec, obj, en, lit, ref, uni, bind, p, o, comp,
+  arr, rec, obj, en, lit, ref, uni, nul, bind, p, o, comp,
   Text, Stack, Field, Form, Button, Probe,
 } from "./dsl.mjs";
 
@@ -918,7 +918,7 @@ const FUNCTIONS = [
     id: "functions-nullable-return",
     title: "function returning null",
     components: [Text, Card([p("title", S), o("sub", S)])],
-    functions: [fn("Maybe", [p("x", N)], uni([S, { literal: null }]), ({ x }) => (x > 0 ? "pos" : null))],
+    functions: [fn("Maybe", [p("x", N)], nul(S), ({ x }) => (x > 0 ? "pos" : null))],
     program: prog(`root = Card("A", @Maybe(-1))`),
     observe: "sub null, no error.",
   },

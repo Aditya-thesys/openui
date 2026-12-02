@@ -104,12 +104,6 @@
         "step 1 text": "",
         "step 1 events": [
           {
-            "codes": [],
-            "errors": [],
-            "kind": "onError",
-            "streaming": false
-          },
-          {
             "args": {},
             "call": 1,
             "kind": "toolCall",
@@ -132,6 +126,12 @@
                 "typeName": "Text"
               }
             }
+          },
+          {
+            "codes": [],
+            "errors": [],
+            "kind": "onError",
+            "streaming": false
           }
         ],
         "step 1 Stack#1 props.children": [
@@ -436,7 +436,13 @@
       "native": {
         "step 1 text": "",
         "step 1 tree": "Stack@root{}",
-        "step 1 Badge#1 props.tone": null
+        "step 1 Badge#1 props.tone": null,
+        "step 1 Stack#1 props.children": [
+          {
+            "$component": "Badge",
+            "props": {}
+          }
+        ]
       }
     },
     "tools-not-run-while-streaming": {

@@ -6,7 +6,10 @@
 //   (FIX-ROUND-1.md; `intendedDiffs` pins each difference exactly, Compare.swift tags verdict f).
 //   A pinned difference that is no longer seen fails, so a pin never outlives the behaviour.
 // - N/A: cannot apply natively (`notApplicable` says why).
-// The contract is read from OPENUI_CONTRACT_DIR (default below); the suite skips when it is missing.
+// The contract (scenarios.json, react/<id>.json) is written at test time by packages/native-contract
+// (`node scripts/capture.mjs --out .build/openui-contract`) from this repository's built react-lang; the
+// suite skips when node or the installed and built packages are missing. OPENUI_CONTRACT_DIR names an
+// existing contract folder instead.
 // A JSON report of every verdict goes to OPENUI_CONTRACT_REPORT (default: a temporary file).
 #if os(macOS)
 import AppKit
@@ -14,9 +17,6 @@ import Foundation
 @testable import OpenUI
 @testable import OpenUILang
 import XCTest
-
-let defaultContractDir =
-    "/private/tmp/claude-501/-Users-andhakanoon-thesys-managed-openui/cc697a54-1ac4-421b-946f-f65b313e19cc/scratchpad/contract"
 
 /// Scenarios that cannot apply natively.
 let notApplicable: [String: String] = [
@@ -140,12 +140,50 @@ final class Contract {
     static let shared = Contract()
     let dir: String
     let scenarios: [[String: Any]]
+    /// Why there is no contract: (true, reason) skips the suite, (false, reason) fails it.
+    let missing: (skip: Bool, reason: String)?
     var report: [[String: Any]] = []
 
     private init() {
-        dir = ProcessInfo.processInfo.environment["OPENUI_CONTRACT_DIR"] ?? defaultContractDir
+        var missing: (skip: Bool, reason: String)?
+        if let given = ProcessInfo.processInfo.environment["OPENUI_CONTRACT_DIR"] {
+            dir = given
+        } else {
+            dir = URL(fileURLWithPath: #filePath).appendingPathComponent("../../../.build/openui-contract").standardized.path
+            missing = Contract.capture(into: dir)
+        }
         let data = FileManager.default.contents(atPath: dir + "/scenarios.json")
         scenarios = data.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }?["scenarios"] as? [[String: Any]] ?? []
+        if missing == nil, scenarios.isEmpty { missing = (false, "no scenarios.json at \(dir)") }
+        self.missing = missing
+    }
+
+    /// Runs packages/native-contract's capture.mjs into `dir` (its output goes to `dir`.log).
+    static func capture(into dir: String) -> (skip: Bool, reason: String)? {
+        let fm = FileManager.default
+        let packages = URL(fileURLWithPath: #filePath).appendingPathComponent("../../../..").standardized.path
+        let script = packages + "/native-contract/scripts/capture.mjs"
+        let needed = [packages + "/native-contract/node_modules", packages + "/react-lang/dist/index.mjs", packages + "/lang-core/dist"]
+        if let absent = needed.first(where: { !fm.fileExists(atPath: $0) }) {
+            return (true, "\(absent) is missing: install and build the contract packages (pnpm install --filter \"@openuidev/native-contract...\", then pnpm --filter \"@openuidev/native-contract^...\" build), or set OPENUI_CONTRACT_DIR")
+        }
+        let paths = (ProcessInfo.processInfo.environment["PATH"] ?? "").split(separator: ":").map(String.init) + ["/opt/homebrew/bin", "/usr/local/bin"]
+        guard let node = paths.map({ $0 + "/node" }).first(where: { fm.isExecutableFile(atPath: $0) }) else {
+            return (true, "node is not installed (or set OPENUI_CONTRACT_DIR)")
+        }
+        try? fm.removeItem(atPath: dir)
+        try? fm.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        let log = dir + ".log"
+        fm.createFile(atPath: log, contents: nil)
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: node)
+        process.arguments = [script, "--out", dir]
+        process.standardOutput = FileHandle(forWritingAtPath: log)
+        process.standardError = process.standardOutput
+        do { try process.run() } catch { return (false, "could not run node: \(error)") }
+        process.waitUntilExit()
+        if process.terminationStatus != 0 { return (false, "native-contract capture.mjs failed, see \(log)") }
+        return nil
     }
 
     func react(_ id: String) -> [String: Any]? {
@@ -167,7 +205,10 @@ final class Contract {
 final class ContractTests: XCTestCase {
     func run(area: String) throws {
         let contract = Contract.shared
-        guard !contract.scenarios.isEmpty else { throw XCTSkip("no contract at \(contract.dir) (set OPENUI_CONTRACT_DIR)") }
+        if let missing = contract.missing {
+            if missing.skip { throw XCTSkip(missing.reason) }
+            return XCTFail(missing.reason)
+        }
         let only = ProcessInfo.processInfo.environment["OPENUI_CONTRACT_ONLY"]
         var counts: [String: Int] = [:]
         for scn in contract.scenarios where scn["area"] as? String == area {

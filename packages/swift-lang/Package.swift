@@ -38,8 +38,8 @@ let package = Package(
         // with the typed API; its spec and lang-core prompt must equal the reference's.
         .testTarget(name: "SharedFixtureTests", dependencies: ["OpenUI"],
                     resources: [.copy("Fixtures")]),
-        // The DevX contract suite: scenarios.json and react-lang's captures (react/<id>.json), read from
-        // OPENUI_CONTRACT_DIR, run through OpenUIView with typed test components (Generated/).
+        // The DevX contract suite: packages/native-contract's scenarios and react-lang's captures, written
+        // at test time (or read from OPENUI_CONTRACT_DIR), run through OpenUIView with typed test components (Generated/).
         .testTarget(name: "OpenUIContractTests", dependencies: ["OpenUI"], exclude: ["codegen"]),
         // Expansion and diagnostics of the macros (golden tests).
         .testTarget(name: "OpenUIMacrosTests", dependencies: [

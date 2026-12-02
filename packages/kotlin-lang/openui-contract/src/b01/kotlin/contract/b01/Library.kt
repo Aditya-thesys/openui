@@ -10,6 +10,7 @@ import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIFunction
 import com.openui.annotations.OpenUIModel
 import com.openui.annotations.OpenUIName
+import com.openui.compose.LocalOpenUIFormName
 import com.openui.compose.LocalOpenUIIsStreaming
 import com.openui.compose.LocalOpenUIQueryLoading
 import com.openui.compose.LocalOpenUIStatementId
@@ -30,9 +31,9 @@ import com.openui.compose.rememberOpenUIField
 @Composable
 fun UCard(title: String, count: Double, on: Boolean) {
     Node("Card", jo("title" to j(title), "count" to j(count), "on" to j(on))) {
-        T(title)
-        T(count)
-        T(on)
+        Slot("title") { T(title) }
+        Slot("count") { T(count) }
+        Slot("on") { T(on) }
     }
 }
 
@@ -42,7 +43,7 @@ fun UCard(title: String, count: Double, on: Boolean) {
 @Composable
 fun UText(text: String) {
     Node("Text", jo("text" to j(text))) {
-        T(text)
+        Slot("text") { T(text) }
     }
 }
 
@@ -54,7 +55,7 @@ enum class BadgeTone { @OpenUIName("info") E0, @OpenUIName("warn") E1 }
 @Composable
 fun UBadge(tone: BadgeTone) {
     Node("Badge", jo("tone" to j(tone?.wire()))) {
-        T(tone?.wire())
+        Slot("tone") { T(tone?.wire()) }
     }
 }
 
@@ -64,7 +65,7 @@ fun UBadge(tone: BadgeTone) {
 @Composable
 fun UStack(children: OpenUIChildren) {
     Node("Stack", jo("children" to jKids(children, ::encHandle))) {
-        children?.invoke()
+        Slot("children") { children?.invoke() }
     }
 }
 
@@ -74,8 +75,8 @@ fun UStack(children: OpenUIChildren) {
 @Composable
 fun UOdd(default: String, constructor: String? = null) {
     Node("Odd", jo("default" to j(default), "constructor" to j(constructor))) {
-        T(default)
-        T(constructor)
+        Slot("default") { T(default) }
+        Slot("constructor") { T(constructor) }
     }
 }
 
@@ -85,7 +86,7 @@ fun UOdd(default: String, constructor: String? = null) {
 @Composable
 fun UChart(values: List<Double>) {
     Node("Chart", jo("values" to jl(values) { j(it) })) {
-        values?.forEach { T(it) }
+        Slot("values") { values?.forEach { T(it) } }
     }
 }
 
@@ -95,7 +96,7 @@ fun UChart(values: List<Double>) {
 @Composable
 fun UIcon(name: String) {
     Node("Icon", jo("name" to j(name))) {
-        T(name)
+        Slot("name") { T(name) }
     }
 }
 
@@ -114,8 +115,8 @@ enum class Tone { @OpenUIName("info") E0, @OpenUIName("warn") E1 }
 @Composable
 fun URow(leading: Leading, tone: Tone? = null) {
     Node("Row", jo("leading" to encLeading(leading), "tone" to j(tone?.wire()))) {
-        drawLeading(leading)
-        T(tone?.wire())
+        Slot("leading") { drawLeading(leading) }
+        Slot("tone") { T(tone?.wire()) }
     }
 }
 
@@ -131,7 +132,7 @@ enum class Tone2 { @OpenUIName("info") E0, @OpenUIName("warn") E1 }
 @Composable
 fun UPic(image: ImageRef, tone: Tone2? = null) {
     Node("Pic", jo("image" to encImageRef(image), "tone" to j(tone?.wire()))) {
-        T(tone?.wire())
+        Slot("tone") { T(tone?.wire()) }
     }
 }
 
@@ -141,8 +142,8 @@ fun UPic(image: ImageRef, tone: Tone2? = null) {
 @Composable
 fun UPage(rows: List<URowComponent>, pic: UPicComponent? = null) {
     Node("Page", jo("rows" to jl(rows) { encHRow(it) }, "pic" to encHPic(pic))) {
-        rows?.forEach { it?.invoke() }
-        pic?.invoke()
+        Slot("rows") { rows?.forEach { it?.invoke() } }
+        Slot("pic") { pic?.invoke() }
     }
 }
 
@@ -158,10 +159,10 @@ enum class FlightCardCabin { @OpenUIName("economy") E0, @OpenUIName("business") 
 @Composable
 fun UFlightCard(from: String, to: String, price: Double? = null, cabin: FlightCardCabin? = null, onBook: OpenUIActionPlan? = null) {
     Node("FlightCard", jo("from" to j(from), "to" to j(to), "price" to j(price), "cabin" to j(cabin?.wire()), "onBook" to jPlan(onBook))) {
-        T(from)
-        T(to)
-        T(price)
-        T(cabin?.wire())
+        Slot("from") { T(from) }
+        Slot("to") { T(to) }
+        Slot("price") { T(price) }
+        Slot("cabin") { T(cabin?.wire()) }
     }
 }
 
@@ -171,7 +172,7 @@ fun UFlightCard(from: String, to: String, price: Double? = null, cabin: FlightCa
 @Composable
 fun UItem(label: String) {
     Node("Item", jo("label" to j(label))) {
-        T(label)
+        Slot("label") { T(label) }
     }
 }
 
@@ -181,7 +182,7 @@ fun UItem(label: String) {
 @Composable
 fun UList(items: List<UItemComponent>) {
     Node("List", jo("items" to jl(items) { encHItem(it) })) {
-        items?.forEach { it?.invoke() }
+        Slot("items") { items?.forEach { it?.invoke() } }
     }
 }
 
@@ -191,7 +192,7 @@ fun UList(items: List<UItemComponent>) {
 @Composable
 fun UOther(x: String) {
     Node("Other", jo("x" to j(x))) {
-        T(x)
+        Slot("x") { T(x) }
     }
 }
 
@@ -201,7 +202,7 @@ fun UOther(x: String) {
 @Composable
 fun UGrid(rows: List<List<UItemComponent>>) {
     Node("Grid", jo("rows" to jl(rows) { jl(it) { encHItem(it) } })) {
-        rows?.forEach { it?.forEach { it?.invoke() } }
+        Slot("rows") { rows?.forEach { it?.forEach { it?.invoke() } } }
     }
 }
 
@@ -216,7 +217,8 @@ fun UField(name: String, rules: OpenUIRules? = null, value: OpenUIBinding<String
         "focus" to h@{ _ -> if (!f.enabled) return@h "ignored: disabled while streaming"; f.focusChanged(true); null },
         "blur" to h@{ _ -> if (!f.enabled) return@h "ignored: disabled while streaming"; f.focusChanged(false); null },
     )
-    Node("Field", jo("name" to j(name), "rules" to jRules(rules), "value" to jb(j(value.value))), meta = jo("value" to j(f.value), "error" to j(f.error ?: "")), handles = handles) {}
+    val form = LocalOpenUIFormName.current
+    Node("Field", jo("name" to j(name), "rules" to jRules(rules), "value" to jb(j(value.value))), meta = mapOf("name" to name, "value" to j(f.value).toJson(), "form" to (form ?: "(none)"), "error" to (f.error ?: ""), "disabled" to "${!f.enabled}"), handles = handles, form = form, errorNow = { f.error }) {}
 }
 
 /** Tab test component */
@@ -225,8 +227,8 @@ fun UField(name: String, rules: OpenUIRules? = null, value: OpenUIBinding<String
 @Composable
 fun UTab(label: String, badge: Double? = null) {
     Node("Tab", jo("label" to j(label), "badge" to j(badge))) {
-        T(label)
-        T(badge)
+        Slot("label") { T(label) }
+        Slot("badge") { T(badge) }
     }
 }
 
@@ -236,7 +238,7 @@ fun UTab(label: String, badge: Double? = null) {
 @Composable
 fun UParent(children: List<UTabComponent>) {
     Node("Parent", jo("children" to jl(children) { encHTab(it) })) {
-        T(children.joinToString(" | ") { inspectLine(encHTab(it)) })
+        Slot("inspect") { T(children.joinToString(" | ") { inspectLine(encHTab(it)) }) }
     }
 }
 
@@ -246,7 +248,7 @@ fun UParent(children: List<UTabComponent>) {
 @Composable
 fun UShow(value: OpenUIValue? = null) {
     Node("Show", jo("value" to jAny(value))) {
-        R(value)
+        Slot("value") { R(value) }
     }
 }
 
@@ -259,9 +261,10 @@ enum class ButtonVariant { @OpenUIName("primary") E0, @OpenUIName("secondary") E
 fun UButton(label: String, action: OpenUIActionPlan? = null, variant: ButtonVariant? = null) {
     val trigger = LocalOpenUITrigger.current
     val streaming = LocalOpenUIIsStreaming.current
-    val press: (Boolean) -> String = { force -> if (streaming && !force) "ignored: disabled while streaming" else { trigger(label, action, variant?.wire() != "secondary", null); "plan started" } }
-    Node("Button", jo("label" to j(label), "action" to jPlan(action), "variant" to j(variant?.wire())), handles = mapOf("press" to { _ -> press(false) }, "forcePress" to { _ -> press(true) })) {
-        T(label)
+    val form = LocalOpenUIFormName.current
+    val press: (Boolean) -> String = { force -> if (streaming && !force) "ignored: disabled while streaming" else pressResult(form, variant?.wire() != "secondary", action) { trigger(label, action, variant?.wire() != "secondary", null) } }
+    Node("Button", jo("label" to j(label), "action" to jPlan(action), "variant" to j(variant?.wire())), meta = mapOf("disabled" to "$streaming", "form" to (form ?: "(none)")), handles = mapOf("press" to { _ -> press(false) }, "forcePress" to { _ -> press(true) })) {
+        Slot("label") { T(label) }
     }
 }
 
@@ -276,7 +279,7 @@ sealed interface AvatarImage {
 @Composable
 fun UAvatar(image: AvatarImage) {
     Node("Avatar", jo("image" to encAvatarImage(image))) {
-        drawAvatarImage(image)
+        Slot("image") { drawAvatarImage(image) }
     }
 }
 
@@ -291,7 +294,7 @@ sealed interface BarItemsItem {
 @Composable
 fun UBar(items: List<BarItemsItem>) {
     Node("Bar", jo("items" to jl(items) { encBarItemsItem(it) })) {
-        items?.forEach { drawBarItemsItem(it) }
+        Slot("items") { items?.forEach { drawBarItemsItem(it) } }
     }
 }
 
@@ -306,7 +309,7 @@ sealed interface ValV {
 @Composable
 fun UVal(v: ValV) {
     Node("Val", jo("v" to encValV(v))) {
-        drawValV(v)
+        Slot("v") { drawValV(v) }
     }
 }
 
@@ -321,7 +324,7 @@ sealed interface WidthW {
 @Composable
 fun UWidth(w: WidthW) {
     Node("Width", jo("w" to encWidthW(w))) {
-        drawWidthW(w)
+        Slot("w") { drawWidthW(w) }
     }
 }
 
@@ -336,7 +339,7 @@ sealed interface CellContent {
 @Composable
 fun UCell(content: CellContent) {
     Node("Cell", jo("content" to encCellContent(content))) {
-        drawCellContent(content)
+        Slot("content") { drawCellContent(content) }
     }
 }
 
@@ -356,7 +359,7 @@ data class ULine(val name: String, val points: List<UPoint>)
 @Composable
 fun UPlot(lines: List<ULine>) {
     Node("Plot", jo("lines" to jl(lines) { encMLine(it) })) {
-        lines?.forEach { drawMLine(it) }
+        Slot("lines") { lines?.forEach { drawMLine(it) } }
     }
 }
 
@@ -366,7 +369,8 @@ fun UPlot(lines: List<ULine>) {
 @Composable
 fun UStepper(count: OpenUIBinding<Double>) {
     val handles = mapOf<String, Handle>("set" to h@{ v -> count.value = (jsNumber(v)) ?: return@h "native: cannot write $v"; null })
-    Node("Stepper", jo("count" to jb(j(count.value))), meta = jo("value" to j(count.value)), handles = handles) {
+    val streaming = LocalOpenUIIsStreaming.current
+    Node("Stepper", jo("count" to jb(j(count.value))), meta = mapOf("value" to j(count.value).toJson(), "disabled" to "$streaming"), handles = handles) {
 
     }
 }
@@ -382,7 +386,8 @@ sealed interface PickerValue {
 @Composable
 fun UPicker(value: OpenUIBinding<PickerValue>) {
     val handles = mapOf<String, Handle>("set" to h@{ v -> value.value = (fromPickerValue(v)) ?: return@h "native: cannot write $v"; null })
-    Node("Picker", jo("value" to jb(encPickerValue(value.value))), meta = jo("value" to encPickerValue(value.value)), handles = handles) {
+    val streaming = LocalOpenUIIsStreaming.current
+    Node("Picker", jo("value" to jb(encPickerValue(value.value))), meta = mapOf("value" to encPickerValue(value.value).toJson(), "disabled" to "$streaming"), handles = handles) {
 
     }
 }
@@ -394,8 +399,8 @@ fun UPicker(value: OpenUIBinding<PickerValue>) {
 fun UForm(name: String, fields: OpenUIChildren, buttons: OpenUIChildren? = null) {
     Node("Form", jo("name" to j(name), "fields" to jKids(fields, ::encHandle), "buttons" to jKids(buttons, ::encHandle))) {
         OpenUIForm(name) {
-            fields?.invoke()
-            buttons?.invoke()
+            Slot("fields") { fields?.invoke() }
+            Slot("buttons") { buttons?.invoke() }
         }
     }
 }
@@ -411,7 +416,8 @@ fun USelect(name: String, rules: OpenUIRules? = null, value: OpenUIBinding<Strin
         "focus" to h@{ _ -> if (!f.enabled) return@h "ignored: disabled while streaming"; f.focusChanged(true); null },
         "blur" to h@{ _ -> if (!f.enabled) return@h "ignored: disabled while streaming"; f.focusChanged(false); null },
     )
-    Node("Select", jo("name" to j(name), "rules" to jRules(rules), "value" to jb(j(value.value))), meta = jo("value" to j(f.value), "error" to j(f.error ?: "")), handles = handles) {}
+    val form = LocalOpenUIFormName.current
+    Node("Select", jo("name" to j(name), "rules" to jRules(rules), "value" to jb(j(value.value))), meta = mapOf("name" to name, "value" to j(f.value).toJson(), "form" to (form ?: "(none)"), "error" to (f.error ?: ""), "disabled" to "${!f.enabled}"), handles = handles, form = form, errorNow = { f.error }) {}
 }
 
 /** Toggle test component */
@@ -425,7 +431,8 @@ fun UToggle(on: OpenUIBinding<Boolean?>) {
         "focus" to h@{ _ -> if (!f.enabled) return@h "ignored: disabled while streaming"; f.focusChanged(true); null },
         "blur" to h@{ _ -> if (!f.enabled) return@h "ignored: disabled while streaming"; f.focusChanged(false); null },
     )
-    Node("Toggle", jo("on" to jb(j(on.value))), meta = jo("value" to j(f.value), "error" to j(f.error ?: "")), handles = handles) {}
+    val form = LocalOpenUIFormName.current
+    Node("Toggle", jo("on" to jb(j(on.value))), meta = mapOf("name" to (LocalOpenUIStatementId.current ?: "Toggle"), "value" to j(f.value).toJson(), "form" to (form ?: "(none)"), "error" to (f.error ?: ""), "disabled" to "${!f.enabled}"), handles = handles, form = form, errorNow = { f.error }) {}
 }
 
 /** Calls triggerAction(label, formName, action) with no form validation */
@@ -435,9 +442,10 @@ fun UToggle(on: OpenUIBinding<Boolean?>) {
 fun UTrigger(label: String, action: OpenUIActionPlan? = null) {
     val trigger = LocalOpenUITrigger.current
     val streaming = LocalOpenUIIsStreaming.current
-    val press: (Boolean) -> String = { force -> if (streaming && !force) "ignored: disabled while streaming" else { trigger(label, action, false, null); "plan started" } }
-    Node("Trigger", jo("label" to j(label), "action" to jPlan(action)), handles = mapOf("press" to { _ -> press(false) }, "forcePress" to { _ -> press(true) })) {
-        T(label)
+    val form = LocalOpenUIFormName.current
+    val press: (Boolean) -> String = { force -> if (streaming && !force) "ignored: disabled while streaming" else pressResult(form, false, action) { trigger(label, action, false, null) } }
+    Node("Trigger", jo("label" to j(label), "action" to jPlan(action)), meta = mapOf("disabled" to "$streaming", "form" to (form ?: "(none)")), handles = mapOf("press" to { _ -> press(false) }, "forcePress" to { _ -> press(true) })) {
+        Slot("label") { T(label) }
     }
 }
 
@@ -448,9 +456,10 @@ fun UTrigger(label: String, action: OpenUIActionPlan? = null) {
 fun UItemButton(label: String, index: Double, action: OpenUIActionPlan? = null) {
     val trigger = LocalOpenUITrigger.current
     val streaming = LocalOpenUIIsStreaming.current
-    val press: (Boolean) -> String = { force -> if (streaming && !force) "ignored: disabled while streaming" else { trigger(label, action, false, jo("itemIndex" to j(index), "itemTitle" to j(label))); "plan started" } }
-    Node("ItemButton", jo("label" to j(label), "index" to j(index), "action" to jPlan(action)), handles = mapOf("press" to { _ -> press(false) }, "forcePress" to { _ -> press(true) })) {
-        T(label)
+    val form = LocalOpenUIFormName.current
+    val press: (Boolean) -> String = { force -> if (streaming && !force) "ignored: disabled while streaming" else pressResult(form, false, action) { trigger(label, action, false, jo("itemIndex" to j(index), "itemTitle" to j(label))) } }
+    Node("ItemButton", jo("label" to j(label), "index" to j(index), "action" to jPlan(action)), meta = mapOf("disabled" to "$streaming", "form" to (form ?: "(none)")), handles = mapOf("press" to { _ -> press(false) }, "forcePress" to { _ -> press(true) })) {
+        Slot("label") { T(label) }
     }
 }
 
@@ -462,8 +471,8 @@ fun UProbe(label: String? = null) {
     val loading = LocalOpenUIQueryLoading.current
     val streaming = LocalOpenUIIsStreaming.current
     probe(loading, streaming)
-    Node("Probe", jo("label" to j(label)), meta = jo("loading" to j(loading), "streaming" to j(streaming))) {
-        T(label)
+    Node("Probe", jo("label" to j(label)), meta = mapOf("loading" to "$loading", "streaming" to "$streaming")) {
+        Slot("label") { T(label) }
     }
 }
 
@@ -480,11 +489,12 @@ sealed interface ControlsVal {
 @Composable
 fun UControls(count: OpenUIBinding<Double>, name: OpenUIBinding<String?>, tags: OpenUIBinding<List<String>?>, mode: OpenUIBinding<ControlsMode?>, `val`: OpenUIBinding<ControlsVal?>) {
     val handles = mapOf<String, Handle>("set" to h@{ v -> count.value = (jsNumber(v)) ?: return@h "native: cannot write $v"; null })
-    Node("Controls", jo("count" to jb(j(count.value)), "name" to jb(j(name.value)), "tags" to jb(jl(tags.value) { j(it) }), "mode" to jb(j(mode.value?.wire())), "val" to jb(encControlsVal(`val`.value))), meta = jo("value" to j(count.value)), handles = handles) {
-        T(name.value)
-        tags.value?.forEach { T(it) }
-        T(mode.value?.wire())
-        drawControlsVal(`val`.value)
+    val streaming = LocalOpenUIIsStreaming.current
+    Node("Controls", jo("count" to jb(j(count.value)), "name" to jb(j(name.value)), "tags" to jb(jl(tags.value) { j(it) }), "mode" to jb(j(mode.value?.wire())), "val" to jb(encControlsVal(`val`.value))), meta = mapOf("value" to j(count.value).toJson(), "disabled" to "$streaming"), handles = handles) {
+        Slot("name") { T(name.value) }
+        Slot("tags") { tags.value?.forEach { T(it) } }
+        Slot("mode") { T(mode.value?.wire()) }
+        Slot("val") { drawControlsVal(`val`.value) }
     }
 }
 
@@ -664,23 +674,11 @@ fun encHCell(x: UCellComponent?): OpenUIValue = if (x == null) OpenUIValue.NULL 
 
 fun encMPoint(x: UPoint?): OpenUIValue = if (x == null) OpenUIValue.NULL else jc("Point", jo("x" to j(x.x), "y" to j(x.y)))
 
-@Composable fun drawMPoint(x: UPoint?) {
-    if (x == null) return
-    Node("Point", encMPoint(x)) {
-        T(x.x)
-        T(x.y)
-    }
-}
+@Composable fun drawMPoint(x: UPoint?) {}
 
 fun encMLine(x: ULine?): OpenUIValue = if (x == null) OpenUIValue.NULL else jc("Line", jo("name" to j(x.name), "points" to jl(x.points) { encMPoint(it) }))
 
-@Composable fun drawMLine(x: ULine?) {
-    if (x == null) return
-    Node("Line", encMLine(x)) {
-        T(x.name)
-        x.points?.forEach { drawMPoint(it) }
-    }
-}
+@Composable fun drawMLine(x: ULine?) {}
 
 fun encHPlot(x: UPlotComponent?): OpenUIValue = if (x == null) OpenUIValue.NULL else jc("Plot", jo("lines" to jl(x.lines) { encMLine(it) }))
 

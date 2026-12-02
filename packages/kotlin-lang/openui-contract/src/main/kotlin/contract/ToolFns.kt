@@ -4,9 +4,6 @@ package contract
 import com.openui.compose.OpenUIArray
 import com.openui.compose.OpenUIObject
 import com.openui.compose.OpenUIValue
-import java.io.File
-import java.nio.file.Files
-import java.util.concurrent.TimeUnit
 
 object ToolFns {
     private fun a(args: OpenUIValue, vararg path: String): OpenUIValue? {
@@ -36,37 +33,5 @@ object ToolFns {
             OpenUIObject(listOfNotNull("n" to n(if (a(args, "filter", "status")?.stringOrNull() == "open") 3 else 7), a(args, "page")?.let { "page" to it }))
         "(a, c) => ({ v: `k\${a.k}c\${c}` })" -> jo("v" to j("k${t(a(args, "k"))}c$call"))
         else -> error("no port of tool body: $src")
-    }
-}
-
-/** lang-core's prompt of a spec, built in Node through a built react-lang 1.2 (-Dopenui.reactLang / OPENUI_REACT_LANG). */
-object Prompt {
-    private val reactLang: File? by lazy {
-        (System.getProperty("openui.reactLang")?.takeIf { it.isNotEmpty() } ?: System.getenv("OPENUI_REACT_LANG"))
-            ?.let(::File)?.takeIf { File(it, "dist").isDirectory && File(it, "node_modules").isDirectory }
-    }
-
-    fun of(specJson: String): String? {
-        val dir = reactLang ?: return null
-        val tmp = Files.createTempDirectory("openui-contract").toFile()
-        try {
-            val spec = File(tmp, "spec.json").apply { writeText(specJson) }
-            val script = File(tmp, "prompt.cjs").apply {
-                writeText(
-                    """
-                    const r = require("node:module").createRequire(require("node:path").join(process.argv[2], "package.json"));
-                    const { generateSystemPrompt } = r("@openuidev/react-lang");
-                    const spec = JSON.parse(require("node:fs").readFileSync(process.argv[3], "utf8"));
-                    process.stdout.write(generateSystemPrompt({ library: spec, promptOptions: { tools: spec.tools } }));
-                    """.trimIndent()
-                )
-            }
-            val out = File(tmp, "out.txt")
-            val p = ProcessBuilder("node", script.path, dir.absolutePath, spec.path).redirectOutput(out).redirectErrorStream(false).start()
-            if (!p.waitFor(60, TimeUnit.SECONDS) || p.exitValue() != 0) return null
-            return out.readText()
-        } finally {
-            tmp.deleteRecursively()
-        }
     }
 }

@@ -10,6 +10,7 @@ import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIFunction
 import com.openui.annotations.OpenUIModel
 import com.openui.annotations.OpenUIName
+import com.openui.compose.LocalOpenUIFormName
 import com.openui.compose.LocalOpenUIIsStreaming
 import com.openui.compose.LocalOpenUIQueryLoading
 import com.openui.compose.LocalOpenUIStatementId
@@ -30,9 +31,9 @@ import com.openui.compose.rememberOpenUIField
 @Composable
 fun UCard(title: String, subtitle: String? = null, count: Double? = null) {
     Node("Card", jo("title" to j(title), "subtitle" to j(subtitle), "count" to j(count))) {
-        T(title)
-        T(subtitle)
-        T(count)
+        Slot("title") { T(title) }
+        Slot("subtitle") { T(subtitle) }
+        Slot("count") { T(count) }
     }
 }
 
@@ -42,7 +43,7 @@ fun UCard(title: String, subtitle: String? = null, count: Double? = null) {
 @Composable
 fun UIcon(name: String) {
     Node("Icon", jo("name" to j(name))) {
-        T(name)
+        Slot("name") { T(name) }
     }
 }
 
@@ -58,7 +59,7 @@ sealed interface Leading {
 @Composable
 fun URow(leading: Leading) {
     Node("Row", jo("leading" to encLeading(leading))) {
-        drawLeading(leading)
+        Slot("leading") { drawLeading(leading) }
     }
 }
 

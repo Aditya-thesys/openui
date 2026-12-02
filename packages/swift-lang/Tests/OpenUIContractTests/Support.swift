@@ -146,6 +146,8 @@ extension OpenUIEntry: CEncodable {
         switch self {
         case .scalar(let v): return cvalue(v)
         case .child(let c):
+            // What the parent can read of it: its typed component (as the Kotlin suite reads a child).
+            for decode in CRec.childDecoders { if let typed = decode(c) { return typed } }
             var pairs: [(String, Any)] = [("$component", c.typeName)]
             if let sid = c.node.element.statementId { pairs.append(("statementId", sid)) }
             pairs.append(("props", c.cprops))
@@ -292,6 +294,8 @@ struct CHandles {
     static var stepLabel = "mount"
     static var isStreaming = false
     static var probeLast: [String: String] = [:]
+    /// The running library's typed child decoders (ContractLibraries.childDecoders).
+    static var childDecoders: [@MainActor (OpenUIChild) -> Any?] = []
 
     static func reset() {
         renders = [:]; tree = []; events = []; stepLabel = "mount"; isStreaming = false; probeLast = [:]
@@ -337,6 +341,20 @@ enum CFunctions {
     static func reset() { _ = take() }
 }
 
+// MARK: Presses
+
+/// A button role's press (capture.mjs `onClick`): the component's trigger, then what react's handle
+/// returns: "blocked: form invalid" when the press validated its form (react-ui Button's rule) and a field
+/// failed, else "plan started". The form's messages after the press tell: validation replaces them all.
+@MainActor func cpress(_ trigger: OpenUITrigger, _ label: String, _ action: OpenUIActionPlan?, validateForm: Bool,
+                       itemContext: OpenUIValue? = nil) -> String {
+    trigger(label, action, validateForm: validateForm, itemContext: itemContext)
+    guard validateForm, action.map({ $0.action.needsFormValidation }) ?? true,
+          let form = trigger.form, let forms = trigger.owner?.session.forms else { return "plan started" }
+    let failed = forms.fields(in: form).contains { forms.error(scope: form, field: $0.name) != nil }
+    return failed ? "blocked: form invalid" : "plan started"
+}
+
 // MARK: Writes
 
 /// A binding role's `set`: the step's value decoded as the binding's type.
@@ -350,7 +368,7 @@ enum CFunctions {
 /// A field's `type`: the text as the field's value type.
 @MainActor func cassign<T: OpenUIBindable>(_ b: Binding<T>, _ text: String, as: T.Type) -> String? {
     // A Bool field cannot hold text: typing into it is a check (react stores the text as typed;
-    // the scenario's capture is read with that text as `true`, see `reactRewrites`).
+    // compare.mjs reads that capture with the text as `true`: rule typed-bool-field).
     if T.self == Bool?.self || T.self == Bool.self, let x = T(_openUIValue: .bool(true)) {
         b.wrappedValue = x
         return nil

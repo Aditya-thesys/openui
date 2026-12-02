@@ -43,7 +43,7 @@ final class ScenarioRunner {
     var state = OpenUIState([:])
     var lastState: OpenUIState?
     var toolSpec: [String: Any]?
-    var tools: OpenUITools?
+    var tools: ContractTools?
     var window: NSWindow?
     var host: NSHostingView<AnyView>?
 
@@ -81,7 +81,13 @@ final class ScenarioRunner {
                 .onOpenUIError { errors in
                     CRec.record("onError", ["codes": errors.map(\.code.rawValue), "errors": errors.map(errorJSON)])
                 })
-        if let tools { view = AnyView(view.openUITools(tools)) }
+        // The tools answer as `.openUITool` handlers; an empty set is still a provider (a call is tool-not-found).
+        if let handlers = tools?.handlers {
+            view = AnyView(view.transformEnvironment(\.openUISetupTools) { setup in
+                setup.named = handlers
+                if handlers.isEmpty { setup.provider = OpenUITools([:]) }
+            })
+        }
         return AnyView(
             view
                 .environment(\.openURL, OpenURLAction { url in

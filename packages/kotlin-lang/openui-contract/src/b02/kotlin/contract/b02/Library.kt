@@ -10,6 +10,7 @@ import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIFunction
 import com.openui.annotations.OpenUIModel
 import com.openui.annotations.OpenUIName
+import com.openui.compose.LocalOpenUIFormName
 import com.openui.compose.LocalOpenUIIsStreaming
 import com.openui.compose.LocalOpenUIQueryLoading
 import com.openui.compose.LocalOpenUIStatementId
@@ -30,8 +31,8 @@ import com.openui.compose.rememberOpenUIField
 @Composable
 fun UCard(title: String, subtitle: String? = null) {
     Node("Card", jo("title" to j(title), "subtitle" to j(subtitle))) {
-        T(title)
-        T(subtitle)
+        Slot("title") { T(title) }
+        Slot("subtitle") { T(subtitle) }
     }
 }
 
@@ -41,7 +42,7 @@ fun UCard(title: String, subtitle: String? = null) {
 @Composable
 fun UText(text: String) {
     Node("Text", jo("text" to j(text))) {
-        T(text)
+        Slot("text") { T(text) }
     }
 }
 
@@ -51,7 +52,7 @@ fun UText(text: String) {
 @Composable
 fun UItem(label: String) {
     Node("Item", jo("label" to j(label))) {
-        T(label)
+        Slot("label") { T(label) }
     }
 }
 
@@ -61,7 +62,7 @@ fun UItem(label: String) {
 @Composable
 fun UParent(children: OpenUIChildren) {
     Node("Parent", jo("children" to jKids(children, ::encHandle))) {
-        T(inspectKids(children, ::encHandle))
+        Slot("inspect") { T(inspectKids(children, ::encHandle)) }
     }
 }
 
@@ -71,7 +72,7 @@ fun UParent(children: OpenUIChildren) {
 @Composable
 fun UIcon(name: String) {
     Node("Icon", jo("name" to j(name))) {
-        T(name)
+        Slot("name") { T(name) }
     }
 }
 
@@ -86,7 +87,7 @@ sealed interface RowLeading {
 @Composable
 fun URow(leading: RowLeading) {
     Node("Row", jo("leading" to encRowLeading(leading))) {
-        drawRowLeading(leading)
+        Slot("leading") { drawRowLeading(leading) }
     }
 }
 
@@ -96,7 +97,7 @@ fun URow(leading: RowLeading) {
 @Composable
 fun UStack(children: OpenUIChildren) {
     Node("Stack", jo("children" to jKids(children, ::encHandle))) {
-        children?.invoke()
+        Slot("children") { children?.invoke() }
     }
 }
 
@@ -111,7 +112,7 @@ sealed interface ValV {
 @Composable
 fun UVal(v: ValV) {
     Node("Val", jo("v" to encValV(v))) {
-        drawValV(v)
+        Slot("v") { drawValV(v) }
     }
 }
 
@@ -126,8 +127,8 @@ data class USeries(val name: String, val values: List<Double>)
 @Composable
 fun UChart(title: String, series: List<USeries>) {
     Node("Chart", jo("title" to j(title), "series" to jl(series) { encMSeries(it) })) {
-        T(title)
-        series?.forEach { drawMSeries(it) }
+        Slot("title") { T(title) }
+        Slot("series") { series?.forEach { drawMSeries(it) } }
     }
 }
 
@@ -137,7 +138,8 @@ fun UChart(title: String, series: List<USeries>) {
 @Composable
 fun UStepper(count: OpenUIBinding<Double?>) {
     val handles = mapOf<String, Handle>("set" to h@{ v -> count.value = jsNumber(v); null })
-    Node("Stepper", jo("count" to jb(j(count.value))), meta = jo("value" to j(count.value)), handles = handles) {
+    val streaming = LocalOpenUIIsStreaming.current
+    Node("Stepper", jo("count" to jb(j(count.value))), meta = mapOf("value" to j(count.value).toJson(), "disabled" to "$streaming"), handles = handles) {
 
     }
 }
@@ -151,9 +153,10 @@ enum class ButtonVariant { @OpenUIName("primary") E0, @OpenUIName("secondary") E
 fun UButton(label: String, action: OpenUIActionPlan? = null, variant: ButtonVariant? = null) {
     val trigger = LocalOpenUITrigger.current
     val streaming = LocalOpenUIIsStreaming.current
-    val press: (Boolean) -> String = { force -> if (streaming && !force) "ignored: disabled while streaming" else { trigger(label, action, variant?.wire() != "secondary", null); "plan started" } }
-    Node("Button", jo("label" to j(label), "action" to jPlan(action), "variant" to j(variant?.wire())), handles = mapOf("press" to { _ -> press(false) }, "forcePress" to { _ -> press(true) })) {
-        T(label)
+    val form = LocalOpenUIFormName.current
+    val press: (Boolean) -> String = { force -> if (streaming && !force) "ignored: disabled while streaming" else pressResult(form, variant?.wire() != "secondary", action) { trigger(label, action, variant?.wire() != "secondary", null) } }
+    Node("Button", jo("label" to j(label), "action" to jPlan(action), "variant" to j(variant?.wire())), meta = mapOf("disabled" to "$streaming", "form" to (form ?: "(none)")), handles = mapOf("press" to { _ -> press(false) }, "forcePress" to { _ -> press(true) })) {
+        Slot("label") { T(label) }
     }
 }
 
@@ -193,13 +196,7 @@ fun encHVal(x: UValComponent?): OpenUIValue = if (x == null) OpenUIValue.NULL el
 
 fun encMSeries(x: USeries?): OpenUIValue = if (x == null) OpenUIValue.NULL else jc("Series", jo("name" to j(x.name), "values" to jl(x.values) { j(it) }))
 
-@Composable fun drawMSeries(x: USeries?) {
-    if (x == null) return
-    Node("Series", encMSeries(x)) {
-        T(x.name)
-        x.values?.forEach { T(it) }
-    }
-}
+@Composable fun drawMSeries(x: USeries?) {}
 
 fun encHChart(x: UChartComponent?): OpenUIValue = if (x == null) OpenUIValue.NULL else jc("Chart", jo("title" to j(x.title), "series" to jl(x.series) { encMSeries(it) }))
 

@@ -10,6 +10,7 @@ import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIFunction
 import com.openui.annotations.OpenUIModel
 import com.openui.annotations.OpenUIName
+import com.openui.compose.LocalOpenUIFormName
 import com.openui.compose.LocalOpenUIIsStreaming
 import com.openui.compose.LocalOpenUIQueryLoading
 import com.openui.compose.LocalOpenUIStatementId
@@ -30,7 +31,7 @@ import com.openui.compose.rememberOpenUIField
 @Composable
 fun UText(text: String) {
     Node("Text", jo("text" to j(text))) {
-        T(text)
+        Slot("text") { T(text) }
     }
 }
 
@@ -40,8 +41,8 @@ fun UText(text: String) {
 @Composable
 fun UCard(title: String, data: OpenUIValue? = null) {
     Node("Card", jo("title" to j(title), "data" to jAny(data))) {
-        T(title)
-        R(data)
+        Slot("title") { T(title) }
+        Slot("data") { R(data) }
     }
 }
 

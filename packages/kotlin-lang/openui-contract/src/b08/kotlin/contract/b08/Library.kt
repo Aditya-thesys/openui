@@ -10,6 +10,7 @@ import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIFunction
 import com.openui.annotations.OpenUIModel
 import com.openui.annotations.OpenUIName
+import com.openui.compose.LocalOpenUIFormName
 import com.openui.compose.LocalOpenUIIsStreaming
 import com.openui.compose.LocalOpenUIQueryLoading
 import com.openui.compose.LocalOpenUIStatementId
@@ -33,8 +34,8 @@ enum class Tone { @OpenUIName("info") E0, @OpenUIName("warn") E1 }
 @Composable
 fun UCard(title: String, tone: Tone? = null) {
     Node("Card", jo("title" to j(title), "tone" to j(tone?.wire()))) {
-        T(title)
-        T(tone?.wire())
+        Slot("title") { T(title) }
+        Slot("tone") { T(tone?.wire()) }
     }
 }
 

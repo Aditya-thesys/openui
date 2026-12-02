@@ -10,6 +10,7 @@ import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIFunction
 import com.openui.annotations.OpenUIModel
 import com.openui.annotations.OpenUIName
+import com.openui.compose.LocalOpenUIFormName
 import com.openui.compose.LocalOpenUIIsStreaming
 import com.openui.compose.LocalOpenUIQueryLoading
 import com.openui.compose.LocalOpenUIStatementId
@@ -32,8 +33,8 @@ enum class CardCabin { @OpenUIName("economy") E0, @OpenUIName("business") E1 }
 @Composable
 fun UCard(title: String, cabin: CardCabin? = null) {
     Node("Card", jo("title" to j(title), "cabin" to j(cabin?.wire()))) {
-        T(title)
-        T(cabin?.wire())
+        Slot("title") { T(title) }
+        Slot("cabin") { T(cabin?.wire()) }
     }
 }
 

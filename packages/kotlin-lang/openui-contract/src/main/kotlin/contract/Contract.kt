@@ -1,6 +1,8 @@
 // The generic driver of the DevX contract suite: runs one scenario of scenarios.json against the Kotlin
 // renderer (OpenUIView in a desktop ImageComposeScene) the way packages/native-contract/scripts/capture.mjs ran it against
-// react-lang, and compares the observations with react/<id>.json (PORTING.md sections 3 and 4).
+// react-lang, writes what it observed in capture.mjs's shapes, and has packages/native-contract/scripts/compare.mjs
+// (the comparison the Swift suite uses too) judge it against react/<id>.json with the shared pins of
+// packages/native-contract/intended-diffs.json (PORTING.md sections 3 and 4).
 package contract
 
 import androidx.compose.runtime.CompositionLocalProvider
@@ -10,8 +12,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import com.openui.compose.OpenUIActionEvent
@@ -23,14 +25,15 @@ import com.openui.compose.OpenUIToolProvider
 import com.openui.compose.OpenUIValue
 import com.openui.compose.OpenUIView
 import com.openui.compose.rememberOpenUIState
-import com.openui.lang.mergeStatements
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.TestFactory
+import java.io.BufferedReader
 import java.io.File
+import java.io.Writer
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
@@ -48,45 +51,44 @@ abstract class ContractSuite(private val bucket: ContractBucket) {
     }
 }
 
-/** What the Kotlin side observed in one scenario. */
-class Observed(val steps: List<StepObs>, val events: List<Ev>, val signatures: String?, val defsOrder: List<String>)
-class StepObs(val label: String, val text: String, val nodes: List<Inst>, val result: String?)
-
 object Contract {
-    /** Why [dir] is null; [captureFailed] when the capture ran and failed (a failure, not a skip). */
+    /** Why [dir] is null. */
     private var missing = ""
-    private var captureFailed = false
 
     /**
      * The contract folder (scenarios.json, react/<id>.json, CATALOG.md): -Dopenui.contractDir or
      * OPENUI_CONTRACT_DIR when given, otherwise written now by packages/native-contract's capture.mjs
      * from this repository's built react-lang (-Dopenui.nativeContract, into -Dopenui.contractCapture).
+     * Null when node or the installed and built packages are missing, or the capture failed.
      */
     val dir: File? by lazy {
+        val pkg = File(System.getProperty("openui.nativeContract").orEmpty()).absoluteFile
+        listOf(File(pkg, "node_modules"), File(pkg, "../react-lang/dist/index.mjs"), File(pkg, "../lang-core/dist")).firstOrNull { !it.exists() }?.let {
+            missing = "${it.canonicalPath} is missing: install and build the contract packages (pnpm install --filter \"@openuidev/native-contract...\", " +
+                "then pnpm --filter \"@openuidev/native-contract^...\" build)"
+            return@lazy null
+        }
+        if (!runCatching { ProcessBuilder("node", "--version").start().waitFor() == 0 }.getOrDefault(false)) {
+            missing = "node is not installed"
+            return@lazy null
+        }
         val given = System.getProperty("openui.contractDir")?.takeIf { it.isNotEmpty() } ?: System.getenv("OPENUI_CONTRACT_DIR")
-        if (given == null) return@lazy capture()
+        if (given == null) return@lazy capture(pkg)
         File(given).takeIf { File(it, "scenarios.json").isFile }.also { if (it == null) missing = "$given has no scenarios.json (OPENUI_CONTRACT_DIR / -Popenui.contractDir)" }
     }
 
-    /** Skips the calling test when there is no contract folder, or fails it when the capture failed. */
+    /** OPENUI_CONTRACT_SKIP=1: skip the suite when the contract cannot be made, instead of failing it. */
+    private val skip: Boolean get() = (System.getProperty("openui.contractSkip") ?: System.getenv("OPENUI_CONTRACT_SKIP")) == "1"
+
+    /** Fails the calling test when there is no contract folder (skips it with OPENUI_CONTRACT_SKIP=1). */
     fun requireDir() {
         if (dir != null) return
-        if (captureFailed) throw AssertionError(missing)
-        assumeTrue(false, missing)
+        if (skip) assumeTrue(false, "$missing (skipped: OPENUI_CONTRACT_SKIP=1)")
+        throw AssertionError("$missing; OPENUI_CONTRACT_SKIP=1 skips the suite")
     }
 
-    private fun capture(): File? {
-        val pkg = File(System.getProperty("openui.nativeContract").orEmpty()).absoluteFile
+    private fun capture(pkg: File): File? {
         val out = File(System.getProperty("openui.contractCapture") ?: "build/openui-contract").absoluteFile
-        listOf(File(pkg, "node_modules"), File(pkg, "../react-lang/dist/index.mjs"), File(pkg, "../lang-core/dist")).firstOrNull { !it.exists() }?.let {
-            missing = "${it.canonicalPath} is missing: install and build the contract packages (pnpm install --filter \"@openuidev/native-contract...\", " +
-                "then pnpm --filter \"@openuidev/native-contract^...\" build), or set OPENUI_CONTRACT_DIR"
-            return null
-        }
-        if (!runCatching { ProcessBuilder("node", "--version").start().waitFor() == 0 }.getOrDefault(false)) {
-            missing = "node is not installed (or set OPENUI_CONTRACT_DIR)"
-            return null
-        }
         out.deleteRecursively()
         out.mkdirs()
         val log = File(out.path + ".log")
@@ -94,128 +96,93 @@ object Contract {
             .redirectErrorStream(true).redirectOutput(log).start()
         if (!p.waitFor(600, TimeUnit.SECONDS) || p.exitValue() != 0) {
             p.destroy()
-            captureFailed = true
             missing = "native-contract capture.mjs failed, see $log"
             return null
         }
         return out
     }
+
     private val resultsDir: File by lazy {
-        File(System.getProperty("openui.contractResults") ?: "build/contract-results").also { it.mkdirs() }
+        File(System.getProperty("openui.contractResults") ?: "build/contract-results").also { it.deleteRecursively(); it.mkdirs() }
     }
+    private val nativeDir: File by lazy { File(resultsDir, "native").also { it.mkdirs() } }
+
     val scenarios: Map<String, OpenUIObject> by lazy {
         val all = OpenUIValue.fromJson(File(dir, "scenarios.json").readText()) as OpenUIObject
         (all["scenarios"] as OpenUIArray).items.associate { (it as OpenUIObject)["id"]!!.stringOrNull()!! to it as OpenUIObject }
     }
 
-    /** CATALOG.md "What react-lang 1.2 actually does that a port might not expect": the scenario ids it names. */
-    val quirks: Set<String> by lazy {
-        val cat = File(dir, "CATALOG.md").takeIf { it.isFile }?.readText() ?: return@lazy emptySet()
-        val start = cat.indexOf("## What react-lang")
-        val end = cat.indexOf("\n## ", start + 5)
-        if (start < 0) return@lazy emptySet()
-        Regex("`([a-z0-9]+(?:-[a-z0-9]+)+)`").findAll(cat.substring(start, end)).map { it.groupValues[1] }.filter { it in scenarios }.toSet()
-    }
+    /** What scripts/gen.py generated the buckets from (src/main/resources/generated-libraries.json). */
+    class Generated(val hashes: Map<String, String>, val notGenerated: Set<String>)
 
-    /**
-     * Scenarios where this renderer differs from react on purpose (the owner's verdicts on react's quirks,
-     * FIX-ROUND-1.md): the native expectation is react's capture with exactly these diffs, and `differs`
-     * says why ("differs from react on purpose: <verdict>"). Any other outcome, matching react included,
-     * is a FAIL, so a pin cannot go stale. src/main/resources/intended-diffs.json.
-     */
-    class Intended(val differs: String, val diffs: List<String>)
-
-    val intended: Map<String, Intended> by lazy {
-        val text = Contract::class.java.getResourceAsStream("/intended-diffs.json")?.readBytes()?.decodeToString() ?: return@lazy emptyMap()
+    val generated: Generated by lazy {
+        val text = Contract::class.java.getResourceAsStream("/generated-libraries.json")?.readBytes()?.decodeToString()
+            ?: return@lazy Generated(emptyMap(), emptySet())
         val o = OpenUIValue.fromJson(text) as OpenUIObject
-        o.keys.associateWith { id ->
-            val e = o[id] as OpenUIObject
-            Intended(e["differs"]!!.stringOrNull()!!, (e["diffs"] as OpenUIArray).items.map { it.stringOrNull()!! })
-        }
-    }
-
-    /** The marker of a difference the comparison itself keeps on purpose (verdict f: one onStateUpdate per edit). */
-    const val ON_PURPOSE = "differs from react on purpose: "
-
-    /**
-     * The verdict for [diffs]: PASS, INTENDED-DIFF (the other diffs exactly the pinned ones, or only
-     * marked [ON_PURPOSE]) or FAIL; N/A first.
-     */
-    fun verdict(id: String, diffs: List<String>, notes: MutableList<String>): String {
-        if (id in notApplicable) return "N/A"
-        val got = diffs.distinct().filter { !it.startsWith(ON_PURPOSE) }
-        val marked = diffs.distinct().filter { it.startsWith(ON_PURPOSE) }
-        val pin = intended[id]
-        if (pin != null) {
-            notes.add(pin.differs)
-            if (got == pin.diffs) return "INTENDED-DIFF"
-            notes.add("pinned diffs no longer match: expected ${pin.diffs}")
-            return "FAIL"
-        }
-        if (got.isNotEmpty()) return "FAIL"
-        if (marked.isNotEmpty()) {
-            notes.add(ON_PURPOSE + marked.map { it.removePrefix(ON_PURPOSE).substringBefore(":") }.distinct().sorted().joinToString(", "))
-            return "INTENDED-DIFF"
-        }
-        if (id in quirks) notes.add("react quirk (CATALOG.md): native matches react")
-        return "PASS"
-    }
-
-    /** Not applicable natively, with the reason. */
-    val notApplicable = mapOf(
-        "errors-render-error" to "role thrower: Compose has no error boundary (README v1 gaps)",
-        "functions-wrong-return-type" to "a typed @OpenUIFunction declared String cannot return the number 42",
-    )
-
-    /**
-     * Values a typed native component cannot hold, read in react's capture as the native test writes
-     * them: a Boolean field (Toggle) typed "yes" in react is checked natively (gen.py: typing into a
-     * Boolean field writes true).
-     */
-    val reactRewrites = mapOf("forms-own-form-statement-id-field" to listOf("\\\"yes\\\"" to "true", "\"yes\"" to "true"))
-
-    fun react(id: String): OpenUIObject {
-        var text = File(dir, "react/$id.json").readText()
-        for ((from, to) in reactRewrites[id] ?: emptyList()) text = text.replace(from, to)
-        return OpenUIValue.fromJson(text) as OpenUIObject
+        val h = o["hashes"] as OpenUIObject
+        Generated(h.keys.associateWith { h[it]!!.stringOrNull()!! }, (o["notGenerated"] as OpenUIArray).items.map { it.stringOrNull()!! }.toSet())
     }
 
     // ------------------------------------------------------------------ verdicts
 
-    fun judge(id: String, lib: () -> OpenUILibrary) {
-        val scn = scenarios[id] ?: error("no scenario $id")
-        val notes = ArrayList<String>()
-        val diffs = ArrayList<String>()
-        var observed: OpenUIValue = OpenUIValue.NULL
-        try {
-            val library = lib()
-            val obs = run(id, library)
-            observed = jo("steps" to OpenUIArray(obs.steps.map { jo("step" to j(it.label), "text" to j(it.text), "result" to j(it.result)) }),
-                "events" to OpenUIArray(obs.events.map { jo("step" to j(it.step), "streaming" to j(it.streaming), "kind" to j(it.kind), "data" to it.data) }))
-            val react = react(id)
-            compare(scn, react, obs, diffs, notes)
-            val keys = (scn["observationKeys"] as OpenUIArray).items.mapNotNull { it.stringOrNull() }
-            if ("signatures" in keys) {
-                val p = Prompt.of(library.specJson)
-                if (p == null) notes.add("signatures not compared: no built react-lang (-Dopenui.reactLang)") else compareSignatures(react, p, diffs)
+    /** `node compare.mjs --serve`: one request line in, one verdict line out. */
+    private object Compare {
+        private var writer: Writer? = null
+        private var reader: BufferedReader? = null
+
+        @Synchronized
+        fun ask(id: String, native: File): OpenUIObject {
+            if (writer == null) {
+                val script = File(System.getProperty("openui.nativeContract"), "scripts/compare.mjs").absolutePath
+                val p = ProcessBuilder("node", script, "--contract", dir!!.absolutePath, "--serve")
+                    .redirectError(ProcessBuilder.Redirect.INHERIT).start()
+                writer = p.outputStream.bufferedWriter()
+                reader = p.inputStream.bufferedReader()
             }
-        } catch (t: Throwable) {
-            diffs.add("threw: ${t::class.simpleName}: ${t.message?.take(300)}")
+            writer!!.write(jo("id" to j(id), "native" to j(native.absolutePath)).toJson() + "\n")
+            writer!!.flush()
+            val line = reader!!.readLine() ?: throw AssertionError("compare.mjs ended without a verdict for $id")
+            return OpenUIValue.fromJson(line) as OpenUIObject
         }
-        val verdict = verdict(id, diffs, notes)
-        write(id, scn["area"]?.stringOrNull() ?: "", verdict, diffs, notes + listOfNotNull(notApplicable[id]), observed)
-        if (verdict == "FAIL") throw AssertionError("$id: " + diffs.joinToString("\n  ", "\n  "))
     }
 
-    fun write(id: String, area: String, verdict: String, diffs: List<String>, notes: List<String>, observed: OpenUIValue = OpenUIValue.NULL) {
-        val o = jo("id" to j(id), "area" to j(area), "verdict" to j(verdict),
-            "diffs" to OpenUIArray(diffs.distinct().map { j(it) }), "notes" to OpenUIArray(notes.distinct().map { j(it) }), "kotlin" to observed)
-        File(resultsDir, "$id.json").writeText(o.toJson())
+    /** Writes [native] (the observations) and returns compare.mjs's verdict, recorded in the results folder. */
+    fun verdict(id: String, native: OpenUIValue): OpenUIObject {
+        val file = File(nativeDir, "$id.json").apply { writeText(native.toJson()) }
+        val v = Compare.ask(id, file)
+        File(resultsDir, "$id.json").writeText(v.toJson())
+        return v
+    }
+
+    private fun fail(v: OpenUIObject) {
+        if (v["verdict"]?.stringOrNull() != "FAIL") return
+        val diffs = (v["diffs"] as? OpenUIArray)?.items?.mapNotNull { it.stringOrNull() } ?: emptyList()
+        throw AssertionError("${v["id"]?.stringOrNull()}: " + diffs.joinToString("\n  ", "\n  "))
+    }
+
+    fun judge(id: String, lib: () -> OpenUILibrary) {
+        val scn = scenarios[id] ?: throw AssertionError("$id is no longer in scenarios.json: re-run scripts/gen.py")
+        if (generated.hashes[id] != scn["libraryHash"]?.stringOrNull())
+            throw AssertionError("the library of $id changed since scripts/gen.py ran: re-run gen.py")
+        val native = try {
+            val library = lib()
+            val obs = run(id, library)
+            jo("id" to j(id), "platform" to j("kotlin"), "spec" to OpenUIValue.fromJson(library.specJson), "steps" to OpenUIArray(obs))
+        } catch (t: Throwable) {
+            throw AssertionError("$id: threw ${t::class.simpleName}: ${t.message?.take(300)}", t)
+        }
+        fail(verdict(id, native))
+    }
+
+    /** A mergeStatements scenario: [output] is the native merge (or what it threw). */
+    fun judgeMerge(id: String, output: Result<String>) {
+        val native = output.fold({ jo("id" to j(id), "output" to j(it)) }, { jo("id" to j(id), "threw" to j(it.toString())) })
+        fail(verdict(id, native))
     }
 
     // ------------------------------------------------------------------ running
 
-    fun run(id: String, library: OpenUILibrary): Observed {
+    fun run(id: String, library: OpenUILibrary): List<OpenUIValue> {
         val scn = scenarios[id]!!
         val exec = Executors.newSingleThreadExecutor { r -> Thread(r, "contract-$id").apply { isDaemon = true } }
         val ctx = exec.asCoroutineDispatcher()
@@ -242,16 +209,14 @@ object Contract {
         fun buildTools(): OpenUIToolProvider? {
             if (scn.keys.contains("toolProvider") && scn["toolProvider"]!!.isNull) return null
             val specs = (scn["tools"] as? OpenUIObject) ?: OpenUIObject.EMPTY
-            val counters = HashMap<String, Int>()
-            return ToolCaller(specs, counters)
+            return ToolCaller(specs, HashMap())
         }
 
         inner class ToolCaller(val specs: OpenUIObject, val counters: HashMap<String, Int>) : OpenUIToolProvider {
             override suspend fun call(name: String, arguments: OpenUIValue): OpenUIValue {
-                val args = arguments
                 val t = specs[name] as? OpenUIObject ?: throw OpenUIToolNotFound(name, specs.keys)
                 val call = counters.merge(name, 1, Int::plus)!!
-                rec.add("toolCall", jo("tool" to j(name), "call" to j(call), "args" to args))
+                rec.add("toolCall", jo("tool" to j(name), "call" to j(call), "args" to arguments))
                 val delays = t["delays"] as? OpenUIArray
                 val ms = (delays?.getOrNull(call - 1)?.numberOrNull() ?: if (delays != null) 0.0 else t["delayMs"]?.numberOrNull() ?: 0.0).toLong()
                 if (ms > 0) delay(ms)
@@ -263,7 +228,7 @@ object Contract {
                     throw RuntimeException(msg)
                 }
                 val r = t["returns"]
-                val value = (r as? OpenUIObject)?.get("fnSource")?.stringOrNull()?.let { ToolFns.run(it, args, call) } ?: r ?: OpenUIValue.NULL
+                val value = (r as? OpenUIObject)?.get("fnSource")?.stringOrNull()?.let { ToolFns.run(it, arguments, call) } ?: r ?: OpenUIValue.NULL
                 rec.add("toolResult", jo("tool" to j(name), "call" to j(call), "ok" to j(true), "value" to value))
                 return value
             }
@@ -279,18 +244,74 @@ object Contract {
             } while (System.nanoTime() < end || frames < 3)
         }
 
-        fun snapshot(label: String, result: String?): StepObs {
-            val nodes = scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(mergingEnabled = false, skipDeactivatedNodes = true) }
-            val text = StringBuilder()
-            val insts = ArrayList<Inst>()
-            for (n in nodes) {
-                n.config.getOrNull(SemanticsProperties.Text)?.forEach { text.append(it.text) }
+        private val roots: List<SemanticsNode> get() = scene.semanticsOwners.map { it.unmergedRootSemanticsNode }
+
+        /** The drawn instances in document order (step targets). */
+        fun instances(): List<Inst> {
+            val out = ArrayList<Inst>()
+            fun visit(n: SemanticsNode) {
                 val tag = n.config.getOrNull(SemanticsProperties.TestTag)
-                if (tag != null && tag.startsWith("oui:")) rec.live[tag.removePrefix("oui:").toLong()]?.let { i ->
-                    insts.add(Inst(i.uid, i.type).also { c -> c.sid = i.sid; c.props = i.props; c.meta = i.meta; c.handles = i.handles })
+                if (tag != null && tag.startsWith("oui:")) rec.live[tag.removePrefix("oui:").toLong()]?.let(out::add)
+                n.children.forEach(::visit)
+            }
+            roots.forEach(::visit)
+            return out
+        }
+
+        /** capture.mjs `snapNode`: adjacent text joined, components with their props and slots. */
+        private class SlotItem(val name: String, val items: List<OpenUIValue>)
+
+        private fun items(nodes: List<SemanticsNode>): List<Any> {
+            val out = ArrayList<Any>()
+            val text = StringBuilder()
+            fun flush() {
+                if (text.isNotEmpty()) out.add(j(text.toString()))
+                text.setLength(0)
+            }
+            fun visit(n: SemanticsNode) {
+                val tag = n.config.getOrNull(SemanticsProperties.TestTag)
+                when {
+                    tag != null && tag.startsWith("oui:") -> { flush(); component(n, tag.removePrefix("oui:").toLong())?.let(out::add) }
+                    tag != null && tag.startsWith("slot:") -> { flush(); out.add(SlotItem(tag.removePrefix("slot:"), values(items(n.children)))) }
+                    else -> {
+                        n.config.getOrNull(SemanticsProperties.Text)?.forEach { text.append(it.text) }
+                        n.children.forEach(::visit)
+                    }
                 }
             }
-            return StepObs(label, text.toString().replace(Regex("\\s+"), " ").trim(), insts, result)
+            nodes.forEach(::visit)
+            flush()
+            return out
+        }
+
+        private fun values(items: List<Any>): List<OpenUIValue> = items.filterIsInstance<OpenUIValue>()
+
+        private fun component(n: SemanticsNode, uid: Long): OpenUIValue? {
+            val inst = rec.live[uid] ?: return null
+            val rendered = ArrayList<Pair<String, OpenUIValue>>()
+            for (slot in items(n.children).filterIsInstance<SlotItem>()) {
+                val v = slot.items
+                if (v.isEmpty()) continue
+                rendered.add(slot.name to (if (v.size == 1 && v[0].stringOrNull() != null) v[0] else OpenUIArray(v)))
+            }
+            for ((k, v) in inst.meta) if (v.isNotEmpty()) rendered.add(k to j(v))
+            return OpenUIObject(listOfNotNull("type" to j(inst.type), inst.sid?.let { "statementId" to j(it) }, "props" to inst.props, "rendered" to OpenUIObject(rendered)))
+        }
+
+        /** The step's observations, react `stepOut`: its events are those recorded until now. */
+        fun snapshot(label: String, result: String?): OpenUIValue {
+            val all = roots
+            val text = StringBuilder()
+            fun visit(n: SemanticsNode) {
+                n.config.getOrNull(SemanticsProperties.Text)?.forEach { text.append(it.text) }
+                n.children.forEach(::visit)
+            }
+            all.forEach(::visit)
+            val events = rec.events.filter { it.step == label }.map { e ->
+                OpenUIObject(listOf("kind" to j(e.kind), "streaming" to j(e.streaming)) + ((e.data as? OpenUIObject)?.let { d -> d.keys.map { it to d[it]!! } } ?: emptyList()))
+            }
+            return jo("step" to j(label), "result" to j(result), "tree" to OpenUIArray(values(items(all))),
+                "text" to j(text.toString().replace(Regex("\\s+"), " ").trim()), "events" to OpenUIArray(events))
         }
 
         fun target(t: String, nodes: List<Inst>): Inst? {
@@ -300,7 +321,7 @@ object Contract {
             return if (parts.size > 1) all.getOrNull(parts[1].toInt() - 1) else all.firstOrNull()
         }
 
-        suspend fun go(): Observed {
+        suspend fun go(): List<OpenUIValue> {
             Rec.current = rec
             tools = buildTools()
             scene = ImageComposeScene(800, 8000, Density(1f), coroutineContext = ctx) {
@@ -308,7 +329,7 @@ object Contract {
                     if (mounted) key(generation) {
                         val st = rememberOpenUIState(initialState)
                         OpenUIView(source, streaming, library, state = st, tools = tools,
-                            onAction = { rec.add("onAction", encEvent(it)) },
+                            onAction = { rec.add("onAction", jo("event" to encEvent(it))) },
                             onError = { errs -> rec.add("onError", jo("codes" to OpenUIArray(errs.map { j(it.code.wire) }), "errors" to OpenUIArray(errs.map { e ->
                                 jo("code" to j(e.code.wire), "message" to j(e.message), "statementId" to j(e.statementId), "component" to j(e.component),
                                     "path" to j(e.path), "toolName" to j(e.toolName), "hint" to j(e.hint), "severity" to j(e.severity?.name?.lowercase()), "source" to j(e.source.wire))
@@ -327,8 +348,7 @@ object Contract {
                 } else plan.add(OpenUIObject.of("mount" to j(true)))
             }
             plan.addAll(user)
-            val steps = ArrayList<StepObs>()
-            var last: List<Inst> = emptyList()
+            val steps = ArrayList<OpenUIValue>()
             for ((i, step) in plan.withIndex()) {
                 val label = "${i + 1}:" + step.keys.first { it != "settle" }
                 rec.step = label
@@ -344,7 +364,7 @@ object Contract {
                         if (r["newToolsIdentity"]?.boolOrNull() == true) tools = buildTools()
                     }
                     step.keys.contains("edit") -> {
-                        source = mergeStatements(source, step["edit"]!!.stringOrNull()!!, step["rootId"]?.stringOrNull() ?: "root") + "\n"
+                        source = com.openui.lang.mergeStatements(source, step["edit"]!!.stringOrNull()!!, step["rootId"]?.stringOrNull() ?: "root") + "\n"
                         result = source
                     }
                     step.keys.contains("unmount") -> mounted = false
@@ -362,8 +382,7 @@ object Contract {
                     else -> {
                         val kind = listOf("press", "forcePress", "type", "focus", "blur", "set").first { step.keys.contains(it) }
                         val t = step[kind]!!.stringOrNull()!!
-                        last = snapshot(label, null).nodes
-                        val inst = target(t, last)
+                        val inst = target(t, instances())
                         result = when {
                             inst == null -> "target not found: $t"
                             inst.handles[kind] == null -> "no $kind handle on $t"
@@ -371,15 +390,14 @@ object Contract {
                         }
                     }
                 }
-                settle(step["settle"]?.numberOrNull()?.toLong() ?: 15L)
+                settle((step["settle"] ?: scn["settle"])?.numberOrNull()?.toLong() ?: 15L)
                 steps.add(snapshot(label, result))
             }
             mounted = false
             settle(5)
             scene.close()
             Rec.current = null
-            val defs = ((OpenUIValue.fromJson(library.specJson) as? OpenUIObject)?.get("schema") as? OpenUIObject)?.get("\$defs") as? OpenUIObject
-            return Observed(steps, rec.events.toList(), null, defs?.keys ?: emptyList())
+            return steps
         }
     }
 
@@ -387,212 +405,4 @@ object Contract {
         "type" to j(e.type), "params" to e.params, "humanFriendlyMessage" to j(e.humanFriendlyMessage),
         "formName" to j(e.formName), "formState" to (e.formState?.value ?: OpenUIValue.NULL),
     )
-
-    // ------------------------------------------------------------------ comparing
-
-    private val MODELS = setOf("Series", "Point", "Line")
-
-    private class RNode(val type: String, val sid: String?, val props: OpenUIValue, val rendered: OpenUIObject)
-
-    private fun flatten(items: List<OpenUIValue>, out: MutableList<RNode>) {
-        for (it in items) {
-            val o = it as? OpenUIObject ?: continue
-            val type = o["type"]?.stringOrNull()
-            if (type != null) {
-                val rendered = o["rendered"] as? OpenUIObject ?: OpenUIObject.EMPTY
-                out.add(RNode(type, o["statementId"]?.stringOrNull(), o["props"] ?: OpenUIValue.NULL, rendered))
-                for (k in rendered.keys) (rendered[k] as? OpenUIArray)?.let { flatten(it.items, out) }
-            } else (o["items"] as? OpenUIArray)?.let { flatten(it.items, out) }
-        }
-    }
-
-    /** react's encoding normalised: `$undefined` is null, a missing key is null. */
-    private fun und(v: OpenUIValue?): OpenUIValue? = when {
-        v == null || v.isNull -> null
-        v is OpenUIObject && v["\$undefined"] != null -> null
-        else -> v
-    }
-
-    private fun stripCt(v: OpenUIValue?): OpenUIValue? = when (v) {
-        is OpenUIObject -> OpenUIObject(v.keys.filter { it != "componentType" }.map { it to (stripCt(v[it]) ?: OpenUIValue.NULL) })
-        is OpenUIArray -> OpenUIArray(v.items.map { stripCt(it) ?: OpenUIValue.NULL })
-        else -> v
-    }
-
-    /** Equal as PORTING.md section 4 reads them: null = absent = undefined, numbers by value, plans/bindings/rules by presence. */
-    fun eq(r0: OpenUIValue?, k0: OpenUIValue?, deep: Boolean = false): Boolean {
-        val r = und(r0)
-        val k = und(k0)
-        if (r is OpenUIObject && r["\$binding"] != null) return true
-        if (k is OpenUIObject && k["\$bindingValue"] != null) return true
-        if (r == null || k == null) return r == null && k == null
-        if (r is OpenUIObject && r["\$action"] != null) return k is OpenUIObject && k["\$action"] != null
-        if (k is OpenUIObject && k["\$rules"] != null) return r is OpenUIObject
-        if (r is OpenUIObject && r["\$number"] != null) return k.numberOrNull()?.let { it.isNaN() || it.isInfinite() } == true
-        if (r is OpenUIObject && r["\$component"] != null) {
-            if (k !is OpenUIObject || k["\$component"]?.stringOrNull() != r["\$component"]?.stringOrNull()) return false
-            return !(deep || r["\$component"]?.stringOrNull() in MODELS) || r["props"] == null || eq(r["props"], k["props"], deep)
-        }
-        return when (r) {
-            is OpenUIObject -> k is OpenUIObject && (r.keys + k.keys).toSet().all { eq(r[it], k[it], deep) }
-            is OpenUIArray -> k is OpenUIArray && r.size == k.size && r.items.indices.all { eq(r[it], k[it], deep) }
-            else -> {
-                val rn = r.numberOrNull()
-                if (rn != null) k.numberOrNull() == rn else r == k
-            }
-        }
-    }
-
-    /**
-     * A meta `value` slot (react: `JSON.stringify(ser(field.value))`): undefined and null read natively
-     * as the type's empty value ("", 0, false, []), as the README says.
-     */
-    private fun sameMetaValue(react: OpenUIValue?, kotlin: OpenUIValue?): Boolean {
-        if (eq(react, kotlin)) return true
-        if (und(react) != null) return false
-        val k = und(kotlin) ?: return true
-        return k.stringOrNull() == "" || k.numberOrNull() == 0.0 || k.boolOrNull() == false || (k is OpenUIArray && k.size == 0)
-    }
-
-    private fun show(v: OpenUIValue?): String = (v ?: OpenUIValue.NULL).toJson().let { if (it.length > 160) it.take(160) + "…" else it }
-
-    private fun events(list: List<OpenUIValue>, kind: String): List<OpenUIObject> =
-        list.map { it as OpenUIObject }.filter { it["kind"]?.stringOrNull() == kind }
-
-    fun compare(scn: OpenUIObject, react: OpenUIObject, obs: Observed, diffs: MutableList<String>, notes: MutableList<String>) {
-        val id = scn["id"]!!.stringOrNull()!!
-        val keys = (scn["observationKeys"] as OpenUIArray).items.mapNotNull { it.stringOrNull() }.toSet()
-        val rsteps = (react["steps"] as OpenUIArray).items.map { it as OpenUIObject }
-        if (rsteps.size != obs.steps.size) diffs.add("step count: react ${rsteps.size} vs kotlin ${obs.steps.size}")
-        val revents = rsteps.flatMap { s -> (s["events"] as OpenUIArray).items }
-        for ((i, rs) in rsteps.withIndex()) {
-            val ks = obs.steps.getOrNull(i) ?: break
-            val label = rs["step"]?.stringOrNull() ?: ks.label
-            val rtext = rs["text"]?.stringOrNull() ?: ""
-            if (rtext != ks.text) diffs.add("$label text: react \"$rtext\" vs kotlin \"${ks.text}\"")
-            // results that matter natively: the merged text of an edit, a blocked or ignored press
-            val rres = rs["result"]?.stringOrNull()
-            if (rs["input"].let { it is OpenUIObject && it.keys.contains("edit") } && rres != ks.result) diffs.add("$label edit result: react ${show(j(rres))} vs kotlin ${show(j(ks.result))}")
-            if (rres != null && (rres.startsWith("target not found") || rres.startsWith("ignored")) != (ks.result?.let { it.startsWith("target not found") || it.startsWith("ignored") } ?: false))
-                diffs.add("$label result: react \"$rres\" vs kotlin \"${ks.result}\"")
-            // tree: the components in document order (models are data natively), their props and meta
-            val rn = ArrayList<RNode>().also { flatten((rs["tree"] as OpenUIArray).items, it) }.filter { it.type !in MODELS }
-            val kn = ks.nodes.filter { it.type !in MODELS }
-            if (rn.map { it.type } != kn.map { it.type }) {
-                diffs.add("$label tree: react ${rn.map { it.type }} vs kotlin ${kn.map { it.type }}")
-            }
-            val byType = kn.groupBy { it.type }
-            val seen = HashMap<String, Int>()
-            for (r in rn) {
-                val n = seen.merge(r.type, 1, Int::plus)!!
-                val k = byType[r.type]?.getOrNull(n - 1) ?: continue
-                val rp = r.props as? OpenUIObject ?: OpenUIObject.EMPTY
-                val kp = k.props as? OpenUIObject ?: OpenUIObject.EMPTY
-                for (p in (rp.keys + kp.keys).toSet()) if (!eq(rp[p], kp[p]))
-                    diffs.add("${r.type}#$n.$p props: react ${show(rp[p])} vs kotlin ${show(kp[p])}")
-                val km = k.meta as? OpenUIObject ?: continue
-                for (m in listOf("value", "error", "loading", "streaming")) {
-                    if (!km.keys.contains(m)) continue
-                    // With `probe` observed, its transitions are compared below; a step's last flag depends on
-                    // how long that step took to settle (a tool delay ending inside or after it).
-                    if (m == "loading" && "probe" in keys) continue
-                    val rv = r.rendered[m]?.stringOrNull() ?: ""
-                    val kv = km[m]!!
-                    val same = when (m) {
-                        "value" -> sameMetaValue(runCatching { OpenUIValue.fromJson(rv.ifEmpty { "null" }) }.getOrNull(), kv)
-                        else -> rv == (kv.stringOrNull() ?: kv.toJson())
-                    }
-                    if (!same) diffs.add("$label ${r.type}#$n $m: react ${show(j(rv))} vs kotlin ${show(kv)}")
-                }
-            }
-        }
-        val kevents = obs.events
-        // onError: the sequence of code lists, `[]` included (consecutive repeats collapsed), then the last list field by field
-        fun codeSeq(lists: List<List<String>>) = lists.fold(ArrayList<List<String>>()) { acc, l -> if (acc.lastOrNull() != l) acc.add(l); acc }
-        val rErr = events(revents, "onError")
-        val kErr = kevents.filter { it.kind == "onError" }.map { it.data as OpenUIObject }
-        val rc = codeSeq(rErr.map { e -> (e["codes"] as OpenUIArray).items.map { it.stringOrNull()!! } })
-        val kc = codeSeq(kErr.map { e -> (e["codes"] as OpenUIArray).items.map { it.stringOrNull()!! } })
-        if (rc != kc) diffs.add("onError codes: react $rc vs kotlin $kc")
-        val rLast = (rErr.lastOrNull()?.get("errors") as? OpenUIArray)?.items ?: emptyList()
-        val kLast = (kErr.lastOrNull()?.get("errors") as? OpenUIArray)?.items ?: emptyList()
-        if (rc == kc && rLast.size == kLast.size) for (i in rLast.indices) {
-            val r = rLast[i] as OpenUIObject
-            val k = kLast[i] as OpenUIObject
-            for (f in listOf("message", "statementId", "component", "path", "toolName", "severity", "hint", "source")) if (!eq(r[f], k[f]))
-                diffs.add("onError[${i}] ${r["code"]?.stringOrNull()} $f: react ${show(r[f])} vs kotlin ${show(k[f])}")
-        }
-        if ("onAction" in keys || events(revents, "onAction").isNotEmpty()) {
-            val ra = events(revents, "onAction").map { stripCt(it["event"]) }
-            val ka = kevents.filter { it.kind == "onAction" }.map { stripCt(it.data) }
-            if (ra.size != ka.size) diffs.add("onAction: react ${ra.size} events ${ra.map { show(it) }} vs kotlin ${ka.size} ${ka.map { show(it) }}")
-            else for (i in ra.indices) {
-                val r = ra[i] as OpenUIObject
-                val k = ka[i] as OpenUIObject
-                for (f in listOf("type", "params", "humanFriendlyMessage", "formName", "formState")) {
-                    val rv = r[f]
-                    val kv = k[f]
-                    val same = if (f == "formState") eq(und(rv) ?: OpenUIObject.EMPTY, und(kv) ?: OpenUIObject.EMPTY, deep = true)
-                        else if (f == "params") eq(und(rv) ?: OpenUIObject.EMPTY, und(kv) ?: OpenUIObject.EMPTY, deep = true) else eq(rv, kv, deep = true)
-                    if (!same) diffs.add("onAction[$i].$f: react ${show(rv)} vs kotlin ${show(kv)}")
-                }
-            }
-        }
-        val rs = events(revents, "onStateUpdate")
-        val kst = kevents.filter { it.kind == "onStateUpdate" }
-        // The call count: react fires twice per field edit (the same state twice in a row), natively once (verdict f).
-        if (rs.isNotEmpty() != kst.isNotEmpty()) diffs.add("onStateUpdate: react ${rs.size} calls vs kotlin ${kst.size}")
-        else if (rs.size != kst.size) {
-            val once = rsteps.flatMap { st -> events((st["events"] as OpenUIArray).items, "onStateUpdate").map { "${st["step"]?.stringOrNull()}|" + canonical(stripCt(it["state"])) } }
-                .fold(ArrayList<String>()) { a, x -> if (a.lastOrNull() != x) a.add(x); a }.size
-            diffs.add((if (once == kst.size) ON_PURPOSE + "f: " else "") + "onStateUpdate count: react ${rs.size} vs kotlin ${kst.size}")
-        }
-        if (rs.isNotEmpty() && kst.isNotEmpty()) {
-            val r = stripCt(rs.last()["state"])
-            val k = stripCt((kst.last().data as OpenUIObject)["state"])
-            if (!eq(r, k, deep = true)) diffs.add("onStateUpdate last: react ${show(r)} vs kotlin ${show(k)}")
-        }
-        val rt = events(revents, "toolCall").map { it["tool"]!!.stringOrNull() + " " + canonical(it["args"]) }
-        val kt = kevents.filter { it.kind == "toolCall" }.map { (it.data as OpenUIObject).let { d -> d["tool"]!!.stringOrNull() + " " + canonical(d["args"]) } }
-        if (rt != kt) diffs.add("toolCalls: react $rt vs kotlin $kt")
-        fun result(d: OpenUIObject) = d["tool"]!!.stringOrNull() + " " +
-            (if (d["ok"]?.boolOrNull() == true) "ok " + canonical(d["value"]) else "error " + (d["error"]?.stringOrNull() ?: ""))
-        val rr = events(revents, "toolResult").map(::result)
-        val kr = kevents.filter { it.kind == "toolResult" }.map { result(it.data as OpenUIObject) }
-        if (rr != kr) diffs.add("toolResults: react $rr vs kotlin $kr")
-        val rf = events(revents, "functionCall").map { it["name"]!!.stringOrNull() + canonical(it["args"]) }.toSet()
-        val kf = kevents.filter { it.kind == "functionCall" }.map { (it.data as OpenUIObject).let { d -> d["name"]!!.stringOrNull() + canonical(d["args"]) } }.toSet()
-        if (rf != kf) diffs.add("functionCalls: react $rf vs kotlin $kf")
-        if ("probe" in keys) {
-            fun seq(l: List<String>) = l.fold(ArrayList<String>()) { a, s -> if (a.lastOrNull() != s) a.add(s); a }
-            val rp = seq(events(revents, "probe").map { "${it["loading"]!!.toJson()}/${it["isStreaming"]!!.toJson()}" })
-            val kp = seq(kevents.filter { it.kind == "probe" }.map { (it.data as OpenUIObject).let { d -> "${d["loading"]!!.toJson()}/${d["isStreaming"]!!.toJson()}" } })
-            if (rp != kp) diffs.add("probe (loading/streaming): react $rp vs kotlin $kp")
-        }
-        if ("jsonSchemaDefsOrder" in keys) {
-            val r = (react["jsonSchemaDefsOrder"] as OpenUIArray).items.map { it.stringOrNull()!! }
-            if (r != obs.defsOrder) diffs.add("\$defs order: react $r vs kotlin ${obs.defsOrder}")
-        }
-    }
-
-    /** Signatures: the prompt lang-core builds from the exported spec must print react's signature lines. */
-    fun compareSignatures(react: OpenUIObject, prompt: String, diffs: MutableList<String>) {
-        for (group in listOf("signatures", "functionSignatures", "actionSignatures")) {
-            val sigs = react[group] as? OpenUIObject ?: continue
-            for (name in sigs.keys) {
-                val sig = sigs[name]!!.stringOrNull()!!
-                if (!prompt.contains(sig)) {
-                    val mine = prompt.lines().firstOrNull { it.trimStart().startsWith("$name(") || it.trimStart().startsWith("@$name(") || it.contains(" $name(") } ?: "(none)"
-                    diffs.add("signature $name: react `$sig` vs kotlin `${mine.trim()}`")
-                }
-            }
-        }
-    }
-
-    fun canonical(v: OpenUIValue?): String = when (val x = und(v)) {
-        null -> "null"
-        is OpenUIObject -> x.keys.filter { und(x[it]) != null }.sorted().joinToString(",", "{", "}") { "\"$it\":" + canonical(x[it]) }
-        is OpenUIArray -> x.items.joinToString(",", "[", "]") { canonical(it) }
-        else -> x.numberOrNull()?.let { js(it) } ?: x.toJson()
-    }
 }

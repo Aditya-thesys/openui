@@ -174,46 +174,62 @@ let toolFunctions: [String: @Sendable (OpenUIValue, Int) -> OpenUIValue] = [
     "(a, c) => ({ v: `k${a.k}c${c}` })": { a, c in .object(["v": .string("k\(jsTemplate(a[key: "k"]))c\(c)")]) },
 ]
 
-/// Per-tool call counters of one tool set (react `buildTools`: a new set counts from 1 again).
-@MainActor final class ToolCounters {
-    var calls: [String: Int] = [:]
-}
+/// A scenario's tools (react `buildTools`), answered as `.openUITool` answers (main-actor handlers): a
+/// call is recorded when the renderer makes it, and a tool without a delay answers before anything
+/// else runs, as react's async tool functions record synchronously up to their first await. Each
+/// new set counts from 1.
+@MainActor final class ContractTools {
+    private struct Tool {
+        let staticValue: OpenUIValue?
+        let fn: ((OpenUIValue, Int) -> OpenUIValue)?
+        let throwsMessage: String?
+        let failCalls: [Int]?
+        let delays: [Int]?
+        let delayMs: Int
+    }
+    private var tools: [String: Tool] = [:]
+    private var calls: [String: Int] = [:]
+    private let scale: Double
 
-/// A scenario's tools as an `OpenUITools` provider recording every call and result.
-@MainActor func buildTools(_ spec: [String: Any], scale: Double) -> OpenUITools {
-    let counters = ToolCounters()
-    var map: [String: @Sendable (OpenUIValue) async throws -> OpenUIValue] = [:]
-    for (name, raw) in spec {
-        let t = raw as? [String: Any] ?? [:]
-        let returns = t["returns"]
-        let fnSource = (returns as? [String: Any])?["fnSource"] as? String
-        let staticValue: OpenUIValue? = (fnSource == nil && returns != nil) ? jsonValue(returns!) : nil
-        let fn = fnSource.flatMap { toolFunctions[$0] }
-        let throwsMessage = t["throws"] as? String
-        let failCalls = t["failCalls"] as? [Int]
-        let delays = t["delays"] as? [Int]
-        let delayMs = t["delayMs"] as? Int ?? 0
-        if fnSource != nil && fn == nil { fatalError("tool fnSource not ported: \(fnSource!)") }
-        map[name] = { args in
-            let call = await MainActor.run { () -> Int in
-                counters.calls[name, default: 0] += 1
-                let call = counters.calls[name]!
-                CRec.record("toolCall", ["tool": name, "call": call, "args": cplain(cvalue(args))])
-                return call
-            }
-            let delay = delays.map { call - 1 < $0.count ? $0[call - 1] : 0 } ?? delayMs
-            if delay > 0 { try? await Task.sleep(nanoseconds: UInt64(Double(delay) * scale * 1_000_000)) }
-            let fails = failCalls.map { $0.contains(call) } ?? (throwsMessage != nil)
-            if fails {
-                let message = throwsMessage ?? "failed"
-                await MainActor.run { CRec.record("toolResult", ["tool": name, "call": call, "ok": false, "error": message]) }
-                throw ToolFailure(message: message)
-            }
-            let value = fn.map { $0(args, call) } ?? staticValue ?? .null
-            await MainActor.run { CRec.record("toolResult", ["tool": name, "call": call, "ok": true, "value": cplain(cvalue(value))]) }
-            return value
+    init(_ spec: [String: Any], scale: Double) {
+        self.scale = scale
+        for (name, raw) in spec {
+            let t = raw as? [String: Any] ?? [:]
+            let returns = t["returns"]
+            let fnSource = (returns as? [String: Any])?["fnSource"] as? String
+            let fn = fnSource.flatMap { toolFunctions[$0] }
+            if fnSource != nil && fn == nil { fatalError("tool fnSource not ported: \(fnSource!)") }
+            tools[name] = Tool(staticValue: (fnSource == nil && returns != nil) ? jsonValue(returns!) : nil, fn: fn,
+                               throwsMessage: t["throws"] as? String, failCalls: t["failCalls"] as? [Int],
+                               delays: t["delays"] as? [Int], delayMs: t["delayMs"] as? Int ?? 0)
         }
     }
-    return OpenUITools(map)
+
+    /// The handlers by tool name (OpenUISetupTools.named, what `.openUITool` registers).
+    var handlers: [String: @MainActor @Sendable (OpenUIValue) async throws -> OpenUIValue] {
+        tools.keys.reduce(into: [:]) { map, name in map[name] = { args in try await self.call(name, args) } }
+    }
+
+    private func call(_ name: String, _ args: OpenUIValue) async throws -> OpenUIValue {
+        let t = tools[name]!
+        calls[name, default: 0] += 1
+        let call = calls[name]!
+        CRec.record("toolCall", ["tool": name, "call": call, "args": cplain(cvalue(args))])
+        let delay = t.delays.map { call - 1 < $0.count ? $0[call - 1] : 0 } ?? t.delayMs
+        if delay > 0 { try? await Task.sleep(nanoseconds: UInt64(Double(delay) * scale * 1_000_000)) }
+        let fails = t.failCalls.map { $0.contains(call) } ?? (t.throwsMessage != nil)
+        if fails {
+            let message = t.throwsMessage ?? "failed"
+            CRec.record("toolResult", ["tool": name, "call": call, "ok": false, "error": message])
+            throw ToolFailure(message: message)
+        }
+        let value = t.fn.map { $0(args, call) } ?? t.staticValue ?? .null
+        CRec.record("toolResult", ["tool": name, "call": call, "ok": true, "value": cplain(cvalue(value))])
+        return value
+    }
+}
+
+@MainActor func buildTools(_ spec: [String: Any], scale: Double) -> ContractTools {
+    ContractTools(spec, scale: scale)
 }
 #endif

@@ -2144,7 +2144,7 @@ struct K87_Controls: View, CEncodable, CDrawable {
         "actions-set-reads-current-state": "e89bf07d6798a4ea",
         "actions-statement-plan": "04ac0e075729e5c5",
         "functions-string-return": "f6900ce077c153d2",
-        "functions-nullable-return": "78c8d547a42996fd",
+        "functions-nullable-return": "b9b583d2e6ccc89f",
         "functions-object-return": "ca6c5ddffd60b98e",
         "functions-union-return": "da764961f0afe556",
         "functions-throwing": "01bc82cc9c2cd29f",

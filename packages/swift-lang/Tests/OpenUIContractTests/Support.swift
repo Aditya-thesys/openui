@@ -146,11 +146,12 @@ extension OpenUIEntry: CEncodable {
         switch self {
         case .scalar(let v): return cvalue(v)
         case .child(let c):
-            // What the parent can read of it: its typed component (as the Kotlin suite reads a child).
+            // What the parent can read of it: its typed component (as the Kotlin suite reads a child);
+            // a child whose props do not decode (a partial enum while streaming) is its type alone.
             for decode in CRec.childDecoders { if let typed = decode(c) { return typed } }
             var pairs: [(String, Any)] = [("$component", c.typeName)]
             if let sid = c.node.element.statementId { pairs.append(("statementId", sid)) }
-            pairs.append(("props", c.cprops))
+            pairs.append(("props", COrdered(pairs: [])))
             return COrdered(pairs: pairs)
         }
     }

@@ -342,7 +342,7 @@ enum CFunctions {
 /// A binding role's `set`: the step's value decoded as the binding's type.
 @MainActor func cset<T: OpenUIBindable>(_ b: OpenUIBinding<T>, _ v: Any, as: T.Type) -> String? {
     let value = jsonValue(v)
-    guard let x = T(openUIValue: value) else { return "native: \(value.jsonString) does not decode as \(T.self); not written" }
+    guard let x = T(_openUIValue: value) else { return "native: \(value.jsonString) does not decode as \(T.self); not written" }
     b.binding.wrappedValue = x
     return nil
 }
@@ -351,11 +351,11 @@ enum CFunctions {
 @MainActor func cassign<T: OpenUIBindable>(_ b: Binding<T>, _ text: String, as: T.Type) -> String? {
     // A Bool field cannot hold text: typing into it is a check (react stores the text as typed;
     // the scenario's capture is read with that text as `true`, see `reactRewrites`).
-    if T.self == Bool?.self || T.self == Bool.self, let x = T(openUIValue: .bool(true)) {
+    if T.self == Bool?.self || T.self == Bool.self, let x = T(_openUIValue: .bool(true)) {
         b.wrappedValue = x
         return nil
     }
-    guard let x = T(openUIValue: .string(text)) else { return "native: \"\(text)\" does not decode as \(T.self); not written" }
+    guard let x = T(_openUIValue: .string(text)) else { return "native: \"\(text)\" does not decode as \(T.self); not written" }
     b.wrappedValue = x
     return nil
 }

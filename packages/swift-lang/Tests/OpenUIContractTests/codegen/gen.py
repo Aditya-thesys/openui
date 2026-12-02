@@ -2,9 +2,10 @@
 """Generates Generated/ContractLibraries.swift: each scenario's library of scenarios.json as typed
 Swift components (@OpenUIComponent / @OpenUIModel), one struct per distinct component definition,
 with the role behaviour of PORTING.md section 2. Only the libraries are generated; the programs,
-steps and react's captures are read at run time from OPENUI_CONTRACT_DIR.
+steps and react's captures are read at run time (ContractTests.swift).
 
-Usage: python3 gen.py <contract dir>   (writes ../Generated/ContractLibraries.swift)
+Usage: python3 gen.py <contract dir>   (writes ../Generated/ContractLibraries.swift; the contract dir is
+the output of `pnpm --filter @openuidev/native-contract capture --out <dir>`)
 Functions and actions are hand-written in FunctionsAndActions.swift (FUNCTIONS / ACTIONS below
 name them).
 """

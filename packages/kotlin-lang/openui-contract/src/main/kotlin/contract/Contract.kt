@@ -1,5 +1,5 @@
 // The generic driver of the DevX contract suite: runs one scenario of scenarios.json against the Kotlin
-// renderer (OpenUIView in a desktop ImageComposeScene) the way scripts/capture.mjs ran it against
+// renderer (OpenUIView in a desktop ImageComposeScene) the way packages/native-contract/scripts/capture.mjs ran it against
 // react-lang, and compares the observations with react/<id>.json (PORTING.md sections 3 and 4).
 package contract
 
@@ -43,9 +43,7 @@ interface ContractBucket {
 abstract class ContractSuite(private val bucket: ContractBucket) {
     @TestFactory
     fun scenarios(): List<DynamicTest> {
-        if (Contract.dir == null) return listOf(DynamicTest.dynamicTest("contract dir missing") {
-            assumeTrue(false, "OPENUI_CONTRACT_DIR (or -Dopenui.contractDir) does not name a contract folder with scenarios.json")
-        })
+        if (Contract.dir == null) return listOf(DynamicTest.dynamicTest("contract dir missing") { Contract.requireDir() })
         return bucket.libraries.map { (id, lib) -> DynamicTest.dynamicTest(id) { Contract.judge(id, lib) } }
     }
 }
@@ -55,9 +53,52 @@ class Observed(val steps: List<StepObs>, val events: List<Ev>, val signatures: S
 class StepObs(val label: String, val text: String, val nodes: List<Inst>, val result: String?)
 
 object Contract {
+    /** Why [dir] is null; [captureFailed] when the capture ran and failed (a failure, not a skip). */
+    private var missing = ""
+    private var captureFailed = false
+
+    /**
+     * The contract folder (scenarios.json, react/<id>.json, CATALOG.md): -Dopenui.contractDir or
+     * OPENUI_CONTRACT_DIR when given, otherwise written now by packages/native-contract's capture.mjs
+     * from this repository's built react-lang (-Dopenui.nativeContract, into -Dopenui.contractCapture).
+     */
     val dir: File? by lazy {
-        val p = System.getProperty("openui.contractDir")?.takeIf { it.isNotEmpty() } ?: System.getenv("OPENUI_CONTRACT_DIR")
-        p?.let(::File)?.takeIf { File(it, "scenarios.json").isFile }
+        val given = System.getProperty("openui.contractDir")?.takeIf { it.isNotEmpty() } ?: System.getenv("OPENUI_CONTRACT_DIR")
+        if (given == null) return@lazy capture()
+        File(given).takeIf { File(it, "scenarios.json").isFile }.also { if (it == null) missing = "$given has no scenarios.json (OPENUI_CONTRACT_DIR / -Popenui.contractDir)" }
+    }
+
+    /** Skips the calling test when there is no contract folder, or fails it when the capture failed. */
+    fun requireDir() {
+        if (dir != null) return
+        if (captureFailed) throw AssertionError(missing)
+        assumeTrue(false, missing)
+    }
+
+    private fun capture(): File? {
+        val pkg = File(System.getProperty("openui.nativeContract").orEmpty()).absoluteFile
+        val out = File(System.getProperty("openui.contractCapture") ?: "build/openui-contract").absoluteFile
+        listOf(File(pkg, "node_modules"), File(pkg, "../react-lang/dist/index.mjs"), File(pkg, "../lang-core/dist")).firstOrNull { !it.exists() }?.let {
+            missing = "${it.canonicalPath} is missing: install and build the contract packages (pnpm install --filter \"@openuidev/native-contract...\", " +
+                "then pnpm --filter \"@openuidev/native-contract^...\" build), or set OPENUI_CONTRACT_DIR"
+            return null
+        }
+        if (!runCatching { ProcessBuilder("node", "--version").start().waitFor() == 0 }.getOrDefault(false)) {
+            missing = "node is not installed (or set OPENUI_CONTRACT_DIR)"
+            return null
+        }
+        out.deleteRecursively()
+        out.mkdirs()
+        val log = File(out.path + ".log")
+        val p = ProcessBuilder("node", File(pkg, "scripts/capture.mjs").path, "--out", out.path)
+            .redirectErrorStream(true).redirectOutput(log).start()
+        if (!p.waitFor(600, TimeUnit.SECONDS) || p.exitValue() != 0) {
+            p.destroy()
+            captureFailed = true
+            missing = "native-contract capture.mjs failed, see $log"
+            return null
+        }
+        return out
     }
     private val resultsDir: File by lazy {
         File(System.getProperty("openui.contractResults") ?: "build/contract-results").also { it.mkdirs() }

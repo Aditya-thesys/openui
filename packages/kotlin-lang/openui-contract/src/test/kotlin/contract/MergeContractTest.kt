@@ -2,7 +2,6 @@ package contract
 
 import com.openui.compose.OpenUIObject
 import com.openui.lang.mergeStatements
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.TestFactory
 
@@ -13,7 +12,7 @@ import org.junit.jupiter.api.TestFactory
 class MergeContractTest {
     @TestFactory
     fun merge(): List<DynamicTest> {
-        if (Contract.dir == null) return listOf(DynamicTest.dynamicTest("contract dir missing") { assumeTrue(false) })
+        if (Contract.dir == null) return listOf(DynamicTest.dynamicTest("contract dir missing") { Contract.requireDir() })
         val merges = Contract.scenarios.values.filter { it["merge"] != null }
         return merges.map { scn ->
             val id = scn["id"]!!.stringOrNull()!!

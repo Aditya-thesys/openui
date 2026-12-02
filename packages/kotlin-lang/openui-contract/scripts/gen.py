@@ -9,8 +9,9 @@ where every name has one definition.
 
     python3 -I scripts/gen.py <contract dir>      (writes src/b*/kotlin/...)
 
-The output is checked in; rerun after scenarios.json changes. Only the libraries are read here: the
-programs, steps and react captures are read at test time from OPENUI_CONTRACT_DIR.
+<contract dir> is the output of `pnpm --filter @openuidev/native-contract capture --out <dir>`. The
+output is checked in; rerun after the scenarios change. Only the libraries are read here: the
+programs, steps and react captures are read at test time (src/main/kotlin/contract/Contract.kt).
 """
 import json
 import os

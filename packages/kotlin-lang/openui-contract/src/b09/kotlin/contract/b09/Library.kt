@@ -10,6 +10,7 @@ import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIFunction
 import com.openui.annotations.OpenUIModel
 import com.openui.annotations.OpenUIName
+import com.openui.compose.LocalOpenUIFormName
 import com.openui.compose.LocalOpenUIIsStreaming
 import com.openui.compose.LocalOpenUIQueryLoading
 import com.openui.compose.LocalOpenUIStatementId
@@ -30,7 +31,7 @@ import com.openui.compose.rememberOpenUIField
 @Composable
 fun UText(text: String) {
     Node("Text", jo("text" to j(text))) {
-        T(text)
+        Slot("text") { T(text) }
     }
 }
 
@@ -40,8 +41,8 @@ fun UText(text: String) {
 @Composable
 fun UCard(title: String, count: Double? = null) {
     Node("Card", jo("title" to j(title), "count" to j(count))) {
-        T(title)
-        T(count)
+        Slot("title") { T(title) }
+        Slot("count") { T(count) }
     }
 }
 
@@ -51,7 +52,7 @@ fun UCard(title: String, count: Double? = null) {
 @Composable
 fun UStack(children: OpenUIChildren) {
     Node("Stack", jo("children" to jKids(children, ::encHandle))) {
-        children?.invoke()
+        Slot("children") { children?.invoke() }
     }
 }
 
@@ -61,7 +62,7 @@ fun UStack(children: OpenUIChildren) {
 @Composable
 fun UShow(value: OpenUIValue? = null) {
     Node("Show", jo("value" to jAny(value))) {
-        R(value)
+        Slot("value") { R(value) }
     }
 }
 
@@ -71,7 +72,8 @@ fun UShow(value: OpenUIValue? = null) {
 @Composable
 fun UStepper(count: OpenUIBinding<Double>) {
     val handles = mapOf<String, Handle>("set" to h@{ v -> count.value = (jsNumber(v)) ?: return@h "native: cannot write $v"; null })
-    Node("Stepper", jo("count" to jb(j(count.value))), meta = jo("value" to j(count.value)), handles = handles) {
+    val streaming = LocalOpenUIIsStreaming.current
+    Node("Stepper", jo("count" to jb(j(count.value))), meta = mapOf("value" to j(count.value).toJson(), "disabled" to "$streaming"), handles = handles) {
 
     }
 }

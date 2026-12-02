@@ -10,6 +10,7 @@ import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIFunction
 import com.openui.annotations.OpenUIModel
 import com.openui.annotations.OpenUIName
+import com.openui.compose.LocalOpenUIFormName
 import com.openui.compose.LocalOpenUIIsStreaming
 import com.openui.compose.LocalOpenUIQueryLoading
 import com.openui.compose.LocalOpenUIStatementId
@@ -32,9 +33,9 @@ enum class CardSize { @OpenUIName("s") E0, @OpenUIName("m") E1, @OpenUIName("l")
 @Composable
 fun UCard(title: String, count: Double = 5.0, size: CardSize = CardSize.E1) {
     Node("Card", jo("title" to j(title), "count" to j(count), "size" to j(size?.wire()))) {
-        T(title)
-        T(count)
-        T(size?.wire())
+        Slot("title") { T(title) }
+        Slot("count") { T(count) }
+        Slot("size") { T(size?.wire()) }
     }
 }
 

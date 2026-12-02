@@ -10,6 +10,7 @@ import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIFunction
 import com.openui.annotations.OpenUIModel
 import com.openui.annotations.OpenUIName
+import com.openui.compose.LocalOpenUIFormName
 import com.openui.compose.LocalOpenUIIsStreaming
 import com.openui.compose.LocalOpenUIQueryLoading
 import com.openui.compose.LocalOpenUIStatementId
@@ -30,7 +31,7 @@ import com.openui.compose.rememberOpenUIField
 @Composable
 fun UText(text: String) {
     Node("Text", jo("text" to j(text))) {
-        T(text)
+        Slot("text") { T(text) }
     }
 }
 
@@ -40,7 +41,7 @@ fun UText(text: String) {
 @Composable
 fun UHeader(title: String) {
     Node("Header", jo("title" to j(title))) {
-        T(title)
+        Slot("title") { T(title) }
     }
 }
 
@@ -50,8 +51,8 @@ fun UHeader(title: String) {
 @Composable
 fun UCard(header: UHeaderComponent? = null, body: String) {
     Node("Card", jo("header" to encHHeader(header), "body" to j(body))) {
-        header?.invoke()
-        T(body)
+        Slot("header") { header?.invoke() }
+        Slot("body") { T(body) }
     }
 }
 
@@ -61,7 +62,7 @@ fun UCard(header: UHeaderComponent? = null, body: String) {
 @Composable
 fun UStack(children: OpenUIChildren) {
     Node("Stack", jo("children" to jKids(children, ::encHandle))) {
-        children?.invoke()
+        Slot("children") { children?.invoke() }
     }
 }
 

@@ -10,6 +10,7 @@ import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIFunction
 import com.openui.annotations.OpenUIModel
 import com.openui.annotations.OpenUIName
+import com.openui.compose.LocalOpenUIFormName
 import com.openui.compose.LocalOpenUIIsStreaming
 import com.openui.compose.LocalOpenUIQueryLoading
 import com.openui.compose.LocalOpenUIStatementId
@@ -30,7 +31,7 @@ import com.openui.compose.rememberOpenUIField
 @Composable
 fun UIcon(name: String) {
     Node("Icon", jo("name" to j(name))) {
-        T(name)
+        Slot("name") { T(name) }
     }
 }
 
@@ -42,7 +43,7 @@ data class CardMeta(val leading: UIconComponent, val note: String? = null)
 @Composable
 fun UCard(title: String, meta: CardMeta? = null) {
     Node("Card", jo("title" to j(title), "meta" to encCardMeta(meta))) {
-        T(title)
+        Slot("title") { T(title) }
     }
 }
 

@@ -80,6 +80,7 @@ class Gen:
         self.funs = []         # helper functions (encoders, drawers)
         self.names = set()
         self.kinds = {}
+        self.handles = []
 
     def unique(self, base):
         n, i = base, 2
@@ -217,7 +218,8 @@ class Gen:
             params.append(decl)
             fns.append((kid(p["name"]), enc, draw))
             encs.append(f'"{p["name"]}" to {enc(kid(p["name"]))}')
-            draws.append((p["name"], draw(kid(p["name"]))))
+            d = draw(kid(p["name"]))
+            draws.append((p["name"], f'Slot("{p["name"]}") {{ {d} }}' if d else ""))
             if b:
                 bindings[p["name"]] = b
         docblock = f"/**\n * {doc}\n *\n" + "\n".join(describes) + "\n */\n" if describes else kdoc(doc)
@@ -226,8 +228,8 @@ class Gen:
             fields = ", ".join("val " + d for d in params)
             self.decls.append(f"{docblock}@OpenUIModel\n@OpenUIName(\"{name}\")\ndata class U{name}({fields})\n")
             self.funs.append(f"fun encM{name}(x: U{name}?): OpenUIValue = if (x == null) OpenUIValue.NULL else jc(\"{name}\", jo({recv()}))\n")
-            mdraw = "\n        ".join(d("x." + n) for n, _, d in fns if d("x." + n))
-            self.funs.append(f"@Composable fun drawM{name}(x: U{name}?) {{\n    if (x == null) return\n    Node(\"{name}\", encM{name}(x)) {{\n        {mdraw}\n    }}\n}}\n")
+            # A model is data: it draws nothing (its parent reads it; PORTING.md section 1).
+            self.funs.append(f"@Composable fun drawM{name}(x: U{name}?) {{}}\n")
             return
         # the handle encoder (a parent reading this child), for children lists and component props
         self.funs.append(f"fun encH{name}(x: U{name}Component?): OpenUIValue = if (x == null) OpenUIValue.NULL else jc(\"{name}\", jo({recv()}))\n")
@@ -249,11 +251,11 @@ class Gen:
             else:
                 comp = p["type"]["array"]["component"]
                 lines = f'{key}.joinToString(" | ") {{ inspectLine(encH{comp}(it)) }}'
-            return f'{ind}Node("{name}", {props_j}) {{\n{ind}{ind}T({lines})\n{ind}}}\n'
+            return f'{ind}Node("{name}", {props_j}) {{\n{ind}{ind}Slot("inspect") {{ T({lines}) }}\n{ind}}}\n'
         if role == "probe":
             return (f"{ind}val loading = LocalOpenUIQueryLoading.current\n{ind}val streaming = LocalOpenUIIsStreaming.current\n"
                     f"{ind}probe(loading, streaming)\n"
-                    f'{ind}Node("{name}", {props_j}, meta = jo("loading" to j(loading), "streaming" to j(streaming))) {{\n{drawn()}\n{ind}}}\n')
+                    f'{ind}Node("{name}", {props_j}, meta = mapOf("loading" to "$loading", "streaming" to "$streaming")) {{\n{drawn()}\n{ind}}}\n')
         if role == "form":
             fields = "\n".join(f"{ind}{ind}{ind}{d}" for n, d in draws if d and n != "name")
             return f'{ind}Node("{name}", {props_j}) {{\n{ind}{ind}OpenUIForm(name) {{\n{fields}\n{ind}{ind}}}\n{ind}}}\n'
@@ -261,11 +263,11 @@ class Gen:
             vp = cfg.get("valueProp", "value")
             np = cfg.get("nameProp", "name")
             vt, vf, opt = bindings[vp]
-            fname = "name" if np != "__none__" else f'(LocalOpenUIStatementId.current ?: "{name}")'
+            fname = kid(np) if np != "__none__" else f'(LocalOpenUIStatementId.current ?: "{name}")'
             rules = "rules" if any(p["name"] == "rules" for p in props) else "null"
             default = f", default = {vp}.value" if cfg.get("storeDefault") else ""
             # A Boolean field cannot hold text: typing into it checks it (react stores the text as typed;
-            # Contract.reactRewrites reads that capture with the text as true).
+            # compare.mjs (rule typed-bool-field) reads that capture with the text as true).
             conv = "true" if vt == "Boolean" else vf("v")
             write = f"f.value = {conv}" if opt else f"f.value = ({conv}) ?: return@h \"native: cannot write $v\""
             return (f"{ind}val f = rememberOpenUIField({fname}, {vp}, {rules}{default})\n"
@@ -274,23 +276,32 @@ class Gen:
                     f'{ind}{ind}"focus" to h@{{ _ -> if (!f.enabled) return@h "ignored: disabled while streaming"; f.focusChanged(true); null }},\n'
                     f'{ind}{ind}"blur" to h@{{ _ -> if (!f.enabled) return@h "ignored: disabled while streaming"; f.focusChanged(false); null }},\n'
                     f"{ind})\n"
-                    f'{ind}Node("{name}", {props_j}, meta = jo("value" to {self.enc_value(vt, "f.value")}, "error" to j(f.error ?: "")), handles = handles) {{}}\n')
+                    f"{ind}val form = LocalOpenUIFormName.current\n"
+                    f'{ind}Node("{name}", {props_j}, meta = mapOf("name" to {fname}, "value" to {self.enc_value(vt, "f.value")}.toJson(), '
+                    f'"form" to (form ?: "(none)"), "error" to (f.error ?: ""), "disabled" to "${{!f.enabled}}"), '
+                    f"handles = handles, form = form, errorNow = {{ f.error }}) {{}}\n")
         if role == "binding":
             prop = cfg.get("prop", "value")
             vt, vf, opt = bindings[prop]
             conv = vf("v")
             write = f"{prop}.value = {conv}" if opt else f"{prop}.value = ({conv}) ?: return@h \"native: cannot write $v\""
             return (f'{ind}val handles = mapOf<String, Handle>("set" to h@{{ v -> {write}; null }})\n'
-                    f'{ind}Node("{name}", {props_j}, meta = jo("value" to {self.enc_value(vt, prop + ".value")}), handles = handles) {{\n{drawn((prop,))}\n{ind}}}\n')
+                    f'{ind}val streaming = LocalOpenUIIsStreaming.current\n'
+                    f'{ind}Node("{name}", {props_j}, meta = mapOf("value" to {self.enc_value(vt, prop + ".value")}.toJson(), "disabled" to "$streaming"), '
+                    f'handles = handles) {{\n{drawn((prop,))}\n{ind}}}\n')
         if role in ("button", "trigger", "itembutton"):
             has_variant = any(p["name"] == "variant" for p in props)
             validate = "false"
             if role == "button":
                 validate = "variant?.wire() != \"secondary\"" if has_variant else "true"
             item = ', jo("itemIndex" to j(index), "itemTitle" to j(label))' if role == "itembutton" else ", null"
+            act = "action" if any(p["name"] == "action" for p in props) else "null"
             return (f"{ind}val trigger = LocalOpenUITrigger.current\n{ind}val streaming = LocalOpenUIIsStreaming.current\n"
-                    f"{ind}val press: (Boolean) -> String = {{ force -> if (streaming && !force) \"ignored: disabled while streaming\" else {{ trigger(label, action, {validate}{item}); \"plan started\" }} }}\n"
-                    f'{ind}Node("{name}", {props_j}, handles = mapOf("press" to {{ _ -> press(false) }}, "forcePress" to {{ _ -> press(true) }})) {{\n{ind}{ind}T(label)\n{ind}}}\n')
+                    f"{ind}val form = LocalOpenUIFormName.current\n"
+                    f"{ind}val press: (Boolean) -> String = {{ force -> if (streaming && !force) \"ignored: disabled while streaming\" "
+                    f"else pressResult(form, {validate}, {act}) {{ trigger(label, {act}, {validate}{item}) }} }}\n"
+                    f'{ind}Node("{name}", {props_j}, meta = mapOf("disabled" to "$streaming", "form" to (form ?: "(none)")), '
+                    f'handles = mapOf("press" to {{ _ -> press(false) }}, "forcePress" to {{ _ -> press(true) }})) {{\n{ind}{ind}Slot("label") {{ T(label) }}\n{ind}}}\n')
         raise ValueError(role)
 
     def enc_value(self, vt, expr):
@@ -341,6 +352,7 @@ import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIFunction
 import com.openui.annotations.OpenUIModel
 import com.openui.annotations.OpenUIName
+import com.openui.compose.LocalOpenUIFormName
 import com.openui.compose.LocalOpenUIIsStreaming
 import com.openui.compose.LocalOpenUIQueryLoading
 import com.openui.compose.LocalOpenUIStatementId
@@ -370,7 +382,6 @@ def main():
         b = f"b{bi:02d}"
         names.append(b)
         g = Gen(f"contract.{b}")
-        g.handles = []
         comps, fns, acts = {}, {}, {}
         for s in members:
             for c in s["library"]["components"]:
@@ -420,6 +431,18 @@ def main():
         open(os.path.join(d, "Library.kt"), "w").write(out)
         open(os.path.join(d, f"Contract{b.upper()}Test.kt"), "w").write(test)
     open(os.path.join(MODULE, "buckets.txt"), "w").write("\n".join(names) + "\n")
+    # What the buckets were generated from: the suite fails with "re-run gen.py" when scenarios.json differs.
+    generated = {"hashes": {}, "notGenerated": sorted(NOT_APPLICABLE)}
+    for _, members in buckets:
+        for s in members:
+            if "libraryHash" not in s:
+                raise ValueError("scenarios.json has no libraryHash: capture it with this repository's capture.mjs")
+            generated["hashes"][s["id"]] = s["libraryHash"]
+    res = os.path.join(MODULE, "src", "main", "resources")
+    os.makedirs(res, exist_ok=True)
+    with open(os.path.join(res, "generated-libraries.json"), "w") as f:
+        json.dump(generated, f, indent=1, sort_keys=True)
+        f.write("\n")
     print(f"{len(buckets)} buckets, {sum(len(m) for _, m in buckets)} scenarios")
 
 

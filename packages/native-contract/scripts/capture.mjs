@@ -6,10 +6,12 @@ process.env.OPENUI_TELEMETRY_DISABLED = "1";
 process.env.DO_NOT_TRACK = "1";
 process.env.NODE_ENV = "test";
 
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { componentZodText, propText, zodText } from "./dsl.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -832,7 +834,6 @@ function stepName(s) {
 }
 
 // ─────────────────────────── scenarios.json ───────────────────────────
-import { componentZodText, propText, zodText } from "./dsl.mjs";
 function scenarioJson(scn) {
   if (scn.merge)
     return {
@@ -844,6 +845,30 @@ function scenarioJson(scn) {
       observe: scn.observe,
       ...(scn.native ? { nativeNotes: scn.native } : {}),
     };
+  const library = {
+    components: scn.components,
+    ...(scn.functions
+      ? {
+          functions: scn.functions.map((f) => ({
+            ...f,
+            fn: undefined,
+            fnSource: f.fn.toString(),
+          })),
+        }
+      : {}),
+    ...(scn.actions ? { actions: scn.actions } : {}),
+    zod: [
+      ...scn.components.map(componentZodText),
+      ...(scn.functions ?? []).map(
+        (f) =>
+          `defineFunction({ name: ${JSON.stringify(f.name)}, params: z.object({ ${f.params.map(propText).join(", ")} })${f.returns ? `, returns: ${zodText(f.returns)}` : ""}, fn: ${f.fn.toString()} })`,
+      ),
+      ...(scn.actions ?? []).map(
+        (a) =>
+          `defineAction({ name: ${JSON.stringify(a.name)}, params: z.object({ ${a.params.map(propText).join(", ")} }) })`,
+      ),
+    ],
+  };
   return {
     id: scn.id,
     area: scn.area,
@@ -851,30 +876,10 @@ function scenarioJson(scn) {
     program: scn.program,
     ...(scn.chunks ? { chunks: scn.chunks } : {}),
     root: scn.root ?? scn.components[scn.components.length - 1].name,
-    library: {
-      components: scn.components,
-      ...(scn.functions
-        ? {
-            functions: scn.functions.map((f) => ({
-              ...f,
-              fn: undefined,
-              fnSource: f.fn.toString(),
-            })),
-          }
-        : {}),
-      ...(scn.actions ? { actions: scn.actions } : {}),
-      zod: [
-        ...scn.components.map(componentZodText),
-        ...(scn.functions ?? []).map(
-          (f) =>
-            `defineFunction({ name: ${JSON.stringify(f.name)}, params: z.object({ ${f.params.map(propText).join(", ")} })${f.returns ? `, returns: ${zodText(f.returns)}` : ""}, fn: ${f.fn.toString()} })`,
-        ),
-        ...(scn.actions ?? []).map(
-          (a) =>
-            `defineAction({ name: ${JSON.stringify(a.name)}, params: z.object({ ${a.params.map(propText).join(", ")} }) })`,
-        ),
-      ],
-    },
+    library,
+    // What the native suites' generated libraries were made from (their gen.py copies it): a
+    // mismatch at test time means "re-run gen.py". The library JSON includes the function bodies.
+    libraryHash: createHash("sha256").update(JSON.stringify(library)).digest("hex").slice(0, 16),
     ...(scn.tools
       ? {
           tools: Object.fromEntries(
@@ -906,8 +911,8 @@ function scenarioJson(scn) {
       ...(scn.tools || scn.toolProvider === null ? ["toolCalls", "toolResults"] : []),
       ...(scn.functions ? ["functionCalls"] : []),
       ...(scn.components.some((c) => c.role === "probe") ? ["probe"] : []),
-      ...(scn.id.includes("defs-order") ? ["jsonSchemaDefsOrder"] : []),
-      ...(scn.id.includes("signature") || scn.id.includes("named") ? ["signatures"] : []),
+      "signatures",
+      "jsonSchemaDefsOrder",
     ],
     observe: scn.observe,
     ...(scn.native ? { nativeNotes: scn.native } : {}),

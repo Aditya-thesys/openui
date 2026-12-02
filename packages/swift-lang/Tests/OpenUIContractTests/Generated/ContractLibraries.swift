@@ -14,7 +14,7 @@ struct K1_Card: View, CEncodable, CDrawable {
     var on: Bool
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("count", cenc(count as Any)), ("on", cenc(on as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("count", cenc(count as Any)), ("on", cenc(on as Any))] }
@@ -36,7 +36,7 @@ struct K2_Card: View, CEncodable, CDrawable {
     var subtitle: String?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("subtitle", cenc(subtitle as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("subtitle", cenc(subtitle as Any))] }
@@ -58,7 +58,7 @@ struct K3_Card: View, CEncodable, CDrawable {
     var count: Double?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("subtitle", cenc(subtitle as Any)), ("count", cenc(count as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("subtitle", cenc(subtitle as Any)), ("count", cenc(count as Any))] }
@@ -89,7 +89,7 @@ struct K4_Card: View, CEncodable, CDrawable {
     var size: E5 = .m
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("count", cenc(count as Any)), ("size", cenc(size as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("count", cenc(count as Any)), ("size", cenc(size as Any))] }
@@ -111,7 +111,7 @@ struct K6_Card: View, CEncodable, CDrawable {
     var count: Double = 5
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("count", cenc(count as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("count", cenc(count as Any))] }
@@ -140,7 +140,7 @@ struct K7_Card: View, CEncodable, CDrawable {
     var cabin: E8?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("cabin", cenc(cabin as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("cabin", cenc(cabin as Any))] }
@@ -160,7 +160,7 @@ struct K9_Stack: View, CEncodable, CDrawable {
     var children: OpenUIChildren
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Stack", [("children", cenc(children as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("children", cenc(children as Any))] }
@@ -187,7 +187,7 @@ struct K10_Card: View, CEncodable, CDrawable {
     var cabin: E11?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("cabin", cenc(cabin as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("cabin", cenc(cabin as Any))] }
@@ -207,7 +207,7 @@ struct K12_Text: View, CEncodable, CDrawable {
     var text: String
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Text", [("text", cenc(text as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("text", cenc(text as Any))] }
@@ -233,7 +233,7 @@ struct K13_Badge: View, CEncodable, CDrawable {
     var tone: E14
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Badge", [("tone", cenc(tone as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("tone", cenc(tone as Any))] }
@@ -262,7 +262,7 @@ struct K15_Card: View, CEncodable, CDrawable {
     var tone: E16?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("tone", cenc(tone as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("tone", cenc(tone as Any))] }
@@ -283,7 +283,7 @@ struct K17_Card: View, CEncodable, CDrawable {
     var count: Double?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("count", cenc(count as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("count", cenc(count as Any))] }
@@ -304,7 +304,7 @@ struct K18_Card: View, CEncodable, CDrawable {
     var stars: Int?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("stars", cenc(stars as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("stars", cenc(stars as Any))] }
@@ -325,7 +325,7 @@ struct K19_Card: View, CEncodable, CDrawable {
     var note: String?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("note", cenc(note as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("note", cenc(note as Any))] }
@@ -346,7 +346,7 @@ struct K20_Card: View, CEncodable, CDrawable {
     var count: Double
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("count", cenc(count as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("count", cenc(count as Any))] }
@@ -366,7 +366,7 @@ struct K21_Card: View, CEncodable, CDrawable {
     var title: String
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any))] }
@@ -386,7 +386,7 @@ struct K22_Odd: View, CEncodable, CDrawable {
     var constructor: String?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Odd", [("default", cenc(`default` as Any)), ("constructor", cenc(constructor as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("default", cenc(`default` as Any)), ("constructor", cenc(constructor as Any))] }
@@ -407,7 +407,7 @@ struct K23_Card: View, CEncodable, CDrawable {
     var flags: [String: Bool]?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("flags", cenc(flags as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("flags", cenc(flags as Any))] }
@@ -436,7 +436,7 @@ struct K24_Card: View, CEncodable, CDrawable {
     var image: O25?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("image", cenc(image as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("image", cenc(image as Any))] }
@@ -456,7 +456,7 @@ struct K26_Chart: View, CEncodable, CDrawable {
     var values: [Double]
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Chart", [("values", cenc(values as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("values", cenc(values as Any))] }
@@ -476,7 +476,7 @@ struct K27_Card: View, CEncodable, CDrawable {
     var id: Double
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("id", cenc(id as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("id", cenc(id as Any))] }
@@ -496,7 +496,7 @@ struct K28_Icon: View, CEncodable, CDrawable {
     var name: String
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Icon", [("name", cenc(name as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("name", cenc(name as Any))] }
@@ -535,7 +535,7 @@ struct K29_Row: View, CEncodable, CDrawable {
     var tone: E16?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Row", [("leading", cenc(leading as Any)), ("tone", cenc(tone as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("leading", cenc(leading as Any)), ("tone", cenc(tone as Any))] }
@@ -573,7 +573,7 @@ struct K31_Pic: View, CEncodable, CDrawable {
     var tone: E33?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Pic", [("image", cenc(image as Any)), ("tone", cenc(tone as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("image", cenc(image as Any)), ("tone", cenc(tone as Any))] }
@@ -594,7 +594,7 @@ struct K34_Page: View, CEncodable, CDrawable {
     var pic: K31_Pic?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Page", [("rows", cenc(rows as Any)), ("pic", cenc(pic as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("rows", cenc(rows as Any)), ("pic", cenc(pic as Any))] }
@@ -619,7 +619,7 @@ struct K35_FlightCard: View, CEncodable, CDrawable {
     var onBook: OpenUIActionPlan?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("FlightCard", [("from", cenc(from as Any)), ("to", cenc(to as Any)), ("price", cenc(price as Any)), ("cabin", cenc(cabin as Any)), ("onBook", cenc(onBook as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("from", cenc(from as Any)), ("to", cenc(to as Any)), ("price", cenc(price as Any)), ("cabin", cenc(cabin as Any)), ("onBook", cenc(onBook as Any))] }
@@ -642,7 +642,7 @@ struct K36_Item: View, CEncodable, CDrawable {
     var label: String
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Item", [("label", cenc(label as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("label", cenc(label as Any))] }
@@ -661,7 +661,7 @@ struct K37_List: View, CEncodable, CDrawable {
     var items: [K36_Item]
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("List", [("items", cenc(items as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("items", cenc(items as Any))] }
@@ -680,7 +680,7 @@ struct K38_Other: View, CEncodable, CDrawable {
     var x: String
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Other", [("x", cenc(x as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("x", cenc(x as Any))] }
@@ -699,7 +699,7 @@ struct K39_Grid: View, CEncodable, CDrawable {
     var rows: [[K36_Item]]
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Grid", [("rows", cenc(rows as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("rows", cenc(rows as Any))] }
@@ -720,7 +720,7 @@ struct K40_Field: View, CEncodable, CDrawable {
     @OpenUIBinding var value: String?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Field", [("name", cenc(name as Any)), ("rules", cenc(rules as Any)), ("value", cenc(value as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("name", cenc(name as Any)), ("rules", cenc(rules as Any)), ("value", cenc(value as Any))] }
@@ -730,7 +730,7 @@ struct K40_Field: View, CEncodable, CDrawable {
             CShell(_t, "Field", _sid) {
                 CMeta("name", name)
                 CMeta("value", cjsonText(field.value))
-                CMeta("form", _form?.name ?? "(none)")
+                CMeta("form", _formName ?? "(none)")
                 CMeta("error", field.error ?? "")
                 CMeta("disabled", "\(!field.enabled)")
             }
@@ -746,7 +746,7 @@ struct K41_Tab: View, CEncodable, CDrawable {
     var badge: Double?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Tab", [("label", cenc(label as Any)), ("badge", cenc(badge as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("label", cenc(label as Any)), ("badge", cenc(badge as Any))] }
@@ -766,7 +766,7 @@ struct K42_Parent: View, CEncodable, CDrawable {
     var children: [K41_Tab]
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Parent", [("children", cenc(children as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("children", cenc(children as Any))] }
@@ -785,7 +785,7 @@ struct K43_Parent: View, CEncodable, CDrawable {
     var children: OpenUIChildren
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Parent", [("children", cenc(children as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("children", cenc(children as Any))] }
@@ -804,7 +804,7 @@ struct K44_Header: View, CEncodable, CDrawable {
     var title: String
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Header", [("title", cenc(title as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any))] }
@@ -824,7 +824,7 @@ struct K45_Card: View, CEncodable, CDrawable {
     @OpenUIName("body") var p_body: String
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("header", cenc(header as Any)), ("body", cenc(p_body as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("header", cenc(header as Any)), ("body", cenc(p_body as Any))] }
@@ -853,7 +853,7 @@ struct K46_Card: View, CEncodable, CDrawable {
     var meta: O47?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("meta", cenc(meta as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("meta", cenc(meta as Any))] }
@@ -873,7 +873,7 @@ struct K48_Show: View, CEncodable, CDrawable {
     var value: OpenUIValue?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Show", [("value", cenc(value as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("value", cenc(value as Any))] }
@@ -901,17 +901,17 @@ struct K49_Button: View, CEncodable, CDrawable {
     var variant: E50?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     @Environment(\.openUITrigger) private var _trigger
     var cjson: Any { ccomponent("Button", [("label", cenc(label as Any)), ("action", cenc(action as Any)), ("variant", cenc(variant as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("label", cenc(label as Any)), ("action", cenc(action as Any)), ("variant", cenc(variant as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("label", cenc(label as Any)), ("action", cenc(action as Any)), ("variant", cenc(variant as Any))], handles: CHandles(press: { if _streaming { return "ignored: disabled while streaming" }; _trigger(label, action, validateForm: ((variant?.rawValue ?? "primary") == "primary")); return "plan started" }, forcePress: { _trigger(label, action, validateForm: ((variant?.rawValue ?? "primary") == "primary")); return "plan started" }))
+        let _t = CRec.register(props: [("label", cenc(label as Any)), ("action", cenc(action as Any)), ("variant", cenc(variant as Any))], handles: CHandles(press: { if _streaming { return "ignored: disabled while streaming" }; return cpress(_trigger, label, action, validateForm: ((variant?.rawValue ?? "primary") == "primary")) }, forcePress: { cpress(_trigger, label, action, validateForm: ((variant?.rawValue ?? "primary") == "primary")) }))
         CShell(_t, "Button", _sid) {
             CSlot("label") { cdrawAny(label) }
             CMeta("disabled", "\(_streaming)")
-            CMeta("form", _form?.name ?? "(none)")
+            CMeta("form", _formName ?? "(none)")
         }
     }
 }
@@ -941,7 +941,7 @@ struct K51_Row: View, CEncodable, CDrawable {
     var leading: U52
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Row", [("leading", cenc(leading as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("leading", cenc(leading as Any))] }
@@ -978,7 +978,7 @@ struct K53_Avatar: View, CEncodable, CDrawable {
     var image: U54
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Avatar", [("image", cenc(image as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("image", cenc(image as Any))] }
@@ -1015,7 +1015,7 @@ struct K55_Bar: View, CEncodable, CDrawable {
     var items: [U56]
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Bar", [("items", cenc(items as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("items", cenc(items as Any))] }
@@ -1052,7 +1052,7 @@ struct K57_Val: View, CEncodable, CDrawable {
     var v: U58
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Val", [("v", cenc(v as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("v", cenc(v as Any))] }
@@ -1104,7 +1104,7 @@ struct K59_Val: View, CEncodable, CDrawable {
     var v: U60
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Val", [("v", cenc(v as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("v", cenc(v as Any))] }
@@ -1147,7 +1147,7 @@ struct K63_Width: View, CEncodable, CDrawable {
     var w: U64
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Width", [("w", cenc(w as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("w", cenc(w as Any))] }
@@ -1166,7 +1166,7 @@ struct K66_Row: View, CEncodable, CDrawable {
     var leading: U30
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Row", [("leading", cenc(leading as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("leading", cenc(leading as Any))] }
@@ -1203,7 +1203,7 @@ struct K67_Cell: View, CEncodable, CDrawable {
     var content: U68
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Cell", [("content", cenc(content as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("content", cenc(content as Any))] }
@@ -1233,7 +1233,7 @@ struct K70_Chart: View, CEncodable, CDrawable {
     var series: [K69_Series]
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Chart", [("title", cenc(title as Any)), ("series", cenc(series as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("series", cenc(series as Any))] }
@@ -1273,7 +1273,7 @@ struct K73_Plot: View, CEncodable, CDrawable {
     var lines: [K72_Line]
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Plot", [("lines", cenc(lines as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("lines", cenc(lines as Any))] }
@@ -1292,7 +1292,7 @@ struct K74_Stepper: View, CEncodable, CDrawable {
     @OpenUIBinding var count: Double
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Stepper", [("count", cenc(count as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("count", cenc(count as Any))] }
@@ -1313,7 +1313,7 @@ struct K75_Stepper: View, CEncodable, CDrawable {
     @OpenUIBinding var count: Double?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Stepper", [("count", cenc(count as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("count", cenc(count as Any))] }
@@ -1352,7 +1352,7 @@ struct K76_Picker: View, CEncodable, CDrawable {
     @OpenUIBinding var value: U77
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Picker", [("value", cenc(value as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("value", cenc(value as Any))] }
@@ -1375,7 +1375,7 @@ struct K78_Form: View, CEncodable, CDrawable {
     var buttons: OpenUIChildren?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Form", [("name", cenc(name as Any)), ("fields", cenc(fields as Any)), ("buttons", cenc(buttons as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("name", cenc(name as Any)), ("fields", cenc(fields as Any)), ("buttons", cenc(buttons as Any))] }
@@ -1399,7 +1399,7 @@ struct K79_Select: View, CEncodable, CDrawable {
     @OpenUIBinding var value: String?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Select", [("name", cenc(name as Any)), ("rules", cenc(rules as Any)), ("value", cenc(value as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("name", cenc(name as Any)), ("rules", cenc(rules as Any)), ("value", cenc(value as Any))] }
@@ -1409,7 +1409,7 @@ struct K79_Select: View, CEncodable, CDrawable {
             CShell(_t, "Select", _sid) {
                 CMeta("name", name)
                 CMeta("value", cjsonText(field.value))
-                CMeta("form", _form?.name ?? "(none)")
+                CMeta("form", _formName ?? "(none)")
                 CMeta("error", field.error ?? "")
                 CMeta("disabled", "\(!field.enabled)")
             }
@@ -1424,7 +1424,7 @@ struct K80_Toggle: View, CEncodable, CDrawable {
     @OpenUIBinding var on: Bool?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Toggle", [("on", cenc(on as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("on", cenc(on as Any))] }
@@ -1434,7 +1434,7 @@ struct K80_Toggle: View, CEncodable, CDrawable {
             CShell(_t, "Toggle", _sid) {
                 CMeta("name", (_sid ?? "Toggle"))
                 CMeta("value", cjsonText(field.value))
-                CMeta("form", _form?.name ?? "(none)")
+                CMeta("form", _formName ?? "(none)")
                 CMeta("error", field.error ?? "")
                 CMeta("disabled", "\(!field.enabled)")
             }
@@ -1450,17 +1450,17 @@ struct K81_Trigger: View, CEncodable, CDrawable {
     var action: OpenUIActionPlan?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     @Environment(\.openUITrigger) private var _trigger
     var cjson: Any { ccomponent("Trigger", [("label", cenc(label as Any)), ("action", cenc(action as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("label", cenc(label as Any)), ("action", cenc(action as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("label", cenc(label as Any)), ("action", cenc(action as Any))], handles: CHandles(press: { if _streaming { return "ignored: disabled while streaming" }; _trigger(label, action, validateForm: false); return "plan started" }, forcePress: { _trigger(label, action, validateForm: false); return "plan started" }))
+        let _t = CRec.register(props: [("label", cenc(label as Any)), ("action", cenc(action as Any))], handles: CHandles(press: { if _streaming { return "ignored: disabled while streaming" }; return cpress(_trigger, label, action, validateForm: false) }, forcePress: { cpress(_trigger, label, action, validateForm: false) }))
         CShell(_t, "Trigger", _sid) {
             CSlot("label") { cdrawAny(label) }
             CMeta("disabled", "\(_streaming)")
-            CMeta("form", _form?.name ?? "(none)")
+            CMeta("form", _formName ?? "(none)")
         }
     }
 }
@@ -1474,17 +1474,17 @@ struct K82_ItemButton: View, CEncodable, CDrawable {
     var action: OpenUIActionPlan?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     @Environment(\.openUITrigger) private var _trigger
     var cjson: Any { ccomponent("ItemButton", [("label", cenc(label as Any)), ("index", cenc(index as Any)), ("action", cenc(action as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("label", cenc(label as Any)), ("index", cenc(index as Any)), ("action", cenc(action as Any))] }
     var body: some View {
-        let _t = CRec.register(props: [("label", cenc(label as Any)), ("index", cenc(index as Any)), ("action", cenc(action as Any))], handles: CHandles(press: { if _streaming { return "ignored: disabled while streaming" }; _trigger(label, action, validateForm: false, itemContext: .record([("itemIndex", .number(Double(index))), ("itemTitle", .string(label))])); return "plan started" }, forcePress: { _trigger(label, action, validateForm: false, itemContext: .record([("itemIndex", .number(Double(index))), ("itemTitle", .string(label))])); return "plan started" }))
+        let _t = CRec.register(props: [("label", cenc(label as Any)), ("index", cenc(index as Any)), ("action", cenc(action as Any))], handles: CHandles(press: { if _streaming { return "ignored: disabled while streaming" }; return cpress(_trigger, label, action, validateForm: false, itemContext: .record([("itemIndex", .number(Double(index))), ("itemTitle", .string(label))])) }, forcePress: { cpress(_trigger, label, action, validateForm: false, itemContext: .record([("itemIndex", .number(Double(index))), ("itemTitle", .string(label))])) }))
         CShell(_t, "ItemButton", _sid) {
             CSlot("label") { cdrawAny(label) }
             CMeta("disabled", "\(_streaming)")
-            CMeta("form", _form?.name ?? "(none)")
+            CMeta("form", _formName ?? "(none)")
         }
     }
 }
@@ -1497,7 +1497,7 @@ struct K83_Card: View, CEncodable, CDrawable {
     var sub: String?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("sub", cenc(sub as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("sub", cenc(sub as Any))] }
@@ -1517,7 +1517,7 @@ struct K84_Probe: View, CEncodable, CDrawable {
     var label: String?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     @Environment(\.openUIQueryLoading) private var _loading
     var cjson: Any { ccomponent("Probe", [("label", cenc(label as Any))]) }
     var cdraw: AnyView { AnyView(self) }
@@ -1541,7 +1541,7 @@ struct K85_Card: View, CEncodable, CDrawable {
     var data: OpenUIValue?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Card", [("title", cenc(title as Any)), ("data", cenc(data as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("title", cenc(title as Any)), ("data", cenc(data as Any))] }
@@ -1562,7 +1562,7 @@ struct K86_Thrower: View, CEncodable, CDrawable {
     var message: String?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Thrower", [("fail", cenc(fail as Any)), ("message", cenc(message as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("fail", cenc(fail as Any)), ("message", cenc(message as Any))] }
@@ -1593,7 +1593,7 @@ struct K87_Controls: View, CEncodable, CDrawable {
     @OpenUIBinding var val: U77?
     @Environment(\.openUIStatementId) private var _sid
     @Environment(\.openUIIsStreaming) private var _streaming
-    @Environment(\.openUIFormScope) private var _form
+    @Environment(\.openUIFormName) private var _formName
     var cjson: Any { ccomponent("Controls", [("count", cenc(count as Any)), ("name", cenc(name as Any)), ("tags", cenc(tags as Any)), ("mode", cenc(mode as Any)), ("val", cenc(val as Any))]) }
     var cdraw: AnyView { AnyView(self) }
     var cprops: [(String, Any)] { [("count", cenc(count as Any)), ("name", cenc(name as Any)), ("tags", cenc(tags as Any)), ("mode", cenc(mode as Any)), ("val", cenc(val as Any))] }
@@ -1820,6 +1820,429 @@ struct K87_Controls: View, CEncodable, CDrawable {
         "edit-mutation-result-survives": { try OpenUILibrary.validated(root: K9_Stack.self, components: [K12_Text.self, K49_Button.self, K9_Stack.self]) },
         "edit-errors-after-edit": { try OpenUILibrary.validated(root: K9_Stack.self, components: [K12_Text.self, K9_Stack.self]) },
         "edit-streamed": { try OpenUILibrary.validated(root: K9_Stack.self, components: [K12_Text.self, K74_Stepper.self, K9_Stack.self]) },
+    ]
+
+    /// Each library's components as typed handles of a child (`OpenUIChild.component`), for `OpenUIEntry.cjson`.
+    static let childDecoders: [String: [@MainActor (OpenUIChild) -> Any?]] = [
+        "props-scalars-required": [{ $0.component(K1_Card.self)?.cjson }],
+        "props-optional-absent": [{ $0.component(K2_Card.self)?.cjson }],
+        "props-optional-explicit-null": [{ $0.component(K3_Card.self)?.cjson }],
+        "props-default-absent": [{ $0.component(K4_Card.self)?.cjson }],
+        "props-default-explicit-null": [{ $0.component(K6_Card.self)?.cjson }],
+        "props-enum-valid-and-renamed": [{ $0.component(K7_Card.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "props-enum-invalid-optional": [{ $0.component(K10_Card.self)?.cjson }],
+        "props-enum-invalid-required": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K13_Badge.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "props-named-enum": [{ $0.component(K15_Card.self)?.cjson }],
+        "props-literal-type-mismatch": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K17_Card.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "props-integer-fraction": [{ $0.component(K18_Card.self)?.cjson }],
+        "props-runtime-number-to-string": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K19_Card.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "props-runtime-string-to-number": [{ $0.component(K20_Card.self)?.cjson }],
+        "props-expression-coercion": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "props-excess-args": [{ $0.component(K17_Card.self)?.cjson }],
+        "props-missing-required": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K20_Card.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "props-null-required": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K21_Card.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "props-keyword-and-proto-names": [{ $0.component(K22_Odd.self)?.cjson }],
+        "props-record": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K23_Card.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "props-inline-object": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K24_Card.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "props-number-array-with-null": [{ $0.component(K26_Chart.self)?.cjson }],
+        "props-bare-value-for-list": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K26_Chart.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "props-string-escapes": [{ $0.component(K12_Text.self)?.cjson }],
+        "props-large-integer": [{ $0.component(K27_Card.self)?.cjson }],
+        "props-named-types-defs-order": [{ $0.component(K28_Icon.self)?.cjson }, { $0.component(K29_Row.self)?.cjson }, { $0.component(K31_Pic.self)?.cjson }, { $0.component(K34_Page.self)?.cjson }],
+        "props-describe-and-signature": [{ $0.component(K35_FlightCard.self)?.cjson }],
+        "children-exact-type": [{ $0.component(K36_Item.self)?.cjson }, { $0.component(K37_List.self)?.cjson }],
+        "children-exact-type-wrong-child": [{ $0.component(K36_Item.self)?.cjson }, { $0.component(K38_Other.self)?.cjson }, { $0.component(K37_List.self)?.cjson }],
+        "children-any-mixed": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "children-nested-lists-any": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "children-nested-lists-typed": [{ $0.component(K36_Item.self)?.cjson }, { $0.component(K39_Grid.self)?.cjson }],
+        "children-null-items": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "children-empty-list": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "children-statement-referenced-twice": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "children-field-statement-twice": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "children-inspect-type-and-props": [{ $0.component(K41_Tab.self)?.cjson }, { $0.component(K42_Parent.self)?.cjson }],
+        "children-inspect-any": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K36_Item.self)?.cjson }, { $0.component(K43_Parent.self)?.cjson }],
+        "children-single-component-slot": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K44_Header.self)?.cjson }, { $0.component(K45_Card.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "children-component-in-object": [{ $0.component(K28_Icon.self)?.cjson }, { $0.component(K46_Card.self)?.cjson }],
+        "children-render-value": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K48_Show.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "children-tool-result-shaped-like-component": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K48_Show.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "children-ternary-swap": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "children-each": [{ $0.component(K36_Item.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "children-deep-nesting": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "children-unknown-component-in-list": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "unions-string-or-component": [{ $0.component(K28_Icon.self)?.cjson }, { $0.component(K51_Row.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "unions-object-or-string": [{ $0.component(K53_Avatar.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "unions-components-list": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K28_Icon.self)?.cjson }, { $0.component(K38_Other.self)?.cjson }, { $0.component(K55_Bar.self)?.cjson }],
+        "unions-number-or-string-first-fit": [{ $0.component(K57_Val.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "unions-overlapping-objects": [{ $0.component(K59_Val.self)?.cjson }],
+        "unions-literal-or-number": [{ $0.component(K63_Width.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "unions-named": [{ $0.component(K28_Icon.self)?.cjson }, { $0.component(K66_Row.self)?.cjson }],
+        "unions-string-or-children": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K67_Cell.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "models-series-read-by-parent": [{ $0.component(K70_Chart.self)?.cjson }],
+        "models-invalid-model-dropped": [{ $0.component(K70_Chart.self)?.cjson }],
+        "models-nested": [{ $0.component(K73_Plot.self)?.cjson }],
+        "models-referenced-twice": [{ $0.component(K70_Chart.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "models-from-state": [{ $0.component(K70_Chart.self)?.cjson }],
+        "bindings-var": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "bindings-literal": [{ $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "bindings-two-literals-share": [{ $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "bindings-undeclared-var": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "bindings-optional-absent": [{ $0.component(K75_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "bindings-union-typed": [{ $0.component(K76_Picker.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "bindings-wrong-type-var": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "bindings-expression-defaults": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "bindings-set-while-streaming": [{ $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "bindings-declared-after-use": [{ $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "bindings-default-not-overwritten": [{ $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "forms-submit-valid": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "forms-submit-untouched-required": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "forms-blur-focus-change": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "forms-field-outside-form": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "forms-literal-value-not-stored": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "forms-literal-value-stored-default": [{ $0.component(K79_Select.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "forms-cleared-field": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "forms-several-fields": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "forms-hidden-field-not-validated": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "forms-var-bound-field": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "forms-nested": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "forms-secondary-and-set-only-skip-validation": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "forms-mutation-validates": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "forms-same-name-twice": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "forms-rules-matrix": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "forms-disabled-while-streaming": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "forms-own-form-statement-id-field": [{ $0.component(K80_Toggle.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "forms-error-cleared-on-focus-before-submit": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "actions-to-assistant": [{ $0.component(K49_Button.self)?.cjson }],
+        "actions-to-assistant-context": [{ $0.component(K49_Button.self)?.cjson }],
+        "actions-open-url": [{ $0.component(K49_Button.self)?.cjson }],
+        "actions-set-increment": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "actions-reset": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "actions-run-query-refetch": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "actions-run-mutation-then-assistant": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "actions-mutation-failure-halts": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "actions-custom": [{ $0.component(K49_Button.self)?.cjson }],
+        "actions-custom-wrong-args": [{ $0.component(K49_Button.self)?.cjson }],
+        "actions-unknown-step": [{ $0.component(K49_Button.self)?.cjson }],
+        "actions-multi-step-order": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "actions-plain-list-not-action": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "actions-trigger-without-action": [{ $0.component(K49_Button.self)?.cjson }],
+        "actions-raw-trigger-in-form": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K81_Trigger.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "actions-item-context": [{ $0.component(K82_ItemButton.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "actions-each-loop-var": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "actions-run-unknown-ref": [{ $0.component(K49_Button.self)?.cjson }],
+        "actions-set-reads-current-state": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "actions-statement-plan": [{ $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "functions-string-return": [{ $0.component(K12_Text.self)?.cjson }],
+        "functions-nullable-return": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K83_Card.self)?.cjson }],
+        "functions-object-return": [{ $0.component(K12_Text.self)?.cjson }],
+        "functions-union-return": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "functions-throwing": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K83_Card.self)?.cjson }],
+        "functions-throwing-required-prop": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "functions-wrong-args": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K83_Card.self)?.cjson }],
+        "functions-wrong-return-type": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K83_Card.self)?.cjson }],
+        "functions-reactive": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "functions-optional-param": [{ $0.component(K12_Text.self)?.cjson }],
+        "functions-throw-dedupe": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K83_Card.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "functions-builtins": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "tools-query-basic": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K36_Item.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "tools-no-provider": [{ $0.component(K12_Text.self)?.cjson }],
+        "tools-not-found": [{ $0.component(K12_Text.self)?.cjson }],
+        "tools-error": [{ $0.component(K12_Text.self)?.cjson }],
+        "tools-refetch-on-var-change": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K40_Field.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "tools-refetch-via-derived-statement": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "tools-stale-result-discarded": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "tools-typed-result-wrong-shape": [{ $0.component(K48_Show.self)?.cjson }, { $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "tools-query-chained": [{ $0.component(K12_Text.self)?.cjson }],
+        "tools-query-cycle": [{ $0.component(K12_Text.self)?.cjson }],
+        "tools-not-run-while-streaming": [{ $0.component(K12_Text.self)?.cjson }],
+        "tools-query-referenced-twice": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "tools-identical-queries-two-statements": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "tools-mutation-result-fields": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "tools-mutation-after-unmount": [{ $0.component(K49_Button.self)?.cjson }],
+        "tools-double-press-during-mutation": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "tools-new-provider-identity": [{ $0.component(K12_Text.self)?.cjson }],
+        "tools-error-then-retry-recovers": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "tools-refresh-interval": [{ $0.component(K12_Text.self)?.cjson }],
+        "tools-mutation-tool-not-found": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "streaming-string-grows": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "streaming-required-prop-late": [{ $0.component(K20_Card.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "streaming-forward-refs": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "streaming-required-prop-never-arrives": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K20_Card.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "streaming-required-prop-late-in-list": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K20_Card.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "streaming-children-first": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "streaming-pending-does-not-overwrite": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "streaming-errors-held": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "streaming-state-default-truncated": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "streaming-regenerated-message": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "streaming-enum-checked-at-end": [{ $0.component(K13_Badge.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "streaming-each-rows": [{ $0.component(K36_Item.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "streaming-partial-flag": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "streaming-no-root-fallback": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "loading-first-fetch": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K84_Probe.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "loading-refetch": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K84_Probe.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "loading-while-streaming": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K84_Probe.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "loading-mutation-not-query-loading": [{ $0.component(K84_Probe.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "loading-failed-query": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K84_Probe.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "loading-run-refetch": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K84_Probe.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "errors-initial-empty-list": [{ $0.component(K12_Text.self)?.cjson }],
+        "errors-unknown-component-shape": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "errors-inline-reserved": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K85_Card.self)?.cjson }],
+        "errors-no-root-fatal": [{ $0.component(K12_Text.self)?.cjson }],
+        "errors-no-root-warning": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "errors-parse-failed": [{ $0.component(K12_Text.self)?.cjson }],
+        "errors-render-error": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K86_Thrower.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "errors-dedupe-unchanged": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "errors-recovery-empty": [{ $0.component(K12_Text.self)?.cjson }],
+        "errors-cleared-when-stream-starts": [{ $0.component(K12_Text.self)?.cjson }],
+        "errors-unresolved-ref-silent": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "errors-multiple-order": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K20_Card.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "errors-tool-error-timing": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "errors-duplicate-statement": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "state-defaults-not-reported": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "state-field-edit-payload": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "state-restore-binding": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "state-restore-form-field": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }],
+        "state-roundtrip": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K40_Field.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "state-restore-then-edit": [{ $0.component(K74_Stepper.self)?.cjson }, { $0.component(K40_Field.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "state-set-reset-payloads": [{ $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "state-literal-binding-restore": [{ $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "reactive-default-read-everywhere": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K17_Card.self)?.cjson }, { $0.component(K48_Show.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "reactive-two-inputs-one-var": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K40_Field.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "reactive-binding-and-field-different-types": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K40_Field.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "reactive-set-reset-many-readers": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "reactive-query-args-refetch": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "reactive-member-access": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "reactive-undeclared-created-by-set": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "reactive-written-before-declared-stream": [{ $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "reactive-default-changes-while-streaming": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "reactive-context-evaluated-at-press": [{ $0.component(K74_Stepper.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "reactive-expression-to-binding-prop": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "reactive-binding-signatures": [{ $0.component(K87_Controls.self)?.cjson }],
+        "reactive-var-holding-component": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K48_Show.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "edit-var-user-value-survives": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "edit-var-default-untouched": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "edit-form-values-survive": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "edit-form-renamed": [{ $0.component(K40_Field.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K78_Form.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "edit-field-removed-then-back": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K40_Field.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "edit-query-unchanged-no-refetch": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "edit-query-args-changed": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "edit-query-same-text-rewritten": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "edit-query-renamed": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "edit-new-query": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "edit-mutation-result-survives": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K49_Button.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "edit-errors-after-edit": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+        "edit-streamed": [{ $0.component(K12_Text.self)?.cjson }, { $0.component(K74_Stepper.self)?.cjson }, { $0.component(K9_Stack.self)?.cjson }],
+    ]
+
+    /// scenarios.json `libraryHash` of each library generated here: the suite fails with "re-run gen.py"
+    /// when the scenario's library has changed since.
+    static let hashes: [String: String] = [
+        "props-scalars-required": "4eb11220a80812c9",
+        "props-optional-absent": "b5afdc18264201cc",
+        "props-optional-explicit-null": "047078c23ea39d97",
+        "props-default-absent": "4adc6df3b64e72db",
+        "props-default-explicit-null": "c725d952571b4bcc",
+        "props-enum-valid-and-renamed": "eef8b6e2bec01c20",
+        "props-enum-invalid-optional": "0f95168e809aee82",
+        "props-enum-invalid-required": "33fbd968b2469d84",
+        "props-named-enum": "468f6b4275e040ac",
+        "props-literal-type-mismatch": "6123c81568c6acb5",
+        "props-integer-fraction": "e0966974806bb7a5",
+        "props-runtime-number-to-string": "6ed8677962048a2c",
+        "props-runtime-string-to-number": "3a77767acfec5d33",
+        "props-expression-coercion": "51955b022cef0f67",
+        "props-excess-args": "91426e21f76ed50b",
+        "props-missing-required": "87f038991de5c18b",
+        "props-null-required": "d220a5e84b208d8d",
+        "props-keyword-and-proto-names": "23d758632d39f861",
+        "props-record": "1337d614ceac01b4",
+        "props-inline-object": "769e47e92acdfc82",
+        "props-number-array-with-null": "ac167c88123ea428",
+        "props-bare-value-for-list": "42fffe926f96c422",
+        "props-string-escapes": "9e097391509d0deb",
+        "props-large-integer": "921af4e01f07389e",
+        "props-named-types-defs-order": "69f0d19a323260fe",
+        "props-describe-and-signature": "72d7926a50b9bf3b",
+        "children-exact-type": "44af7fcfd1d65aad",
+        "children-exact-type-wrong-child": "942ff624b983a3a1",
+        "children-any-mixed": "51955b022cef0f67",
+        "children-nested-lists-any": "51955b022cef0f67",
+        "children-nested-lists-typed": "81aa763939fbabd8",
+        "children-null-items": "51955b022cef0f67",
+        "children-empty-list": "51955b022cef0f67",
+        "children-statement-referenced-twice": "51955b022cef0f67",
+        "children-field-statement-twice": "fa981281ba74dd47",
+        "children-inspect-type-and-props": "e650bef1f214aeeb",
+        "children-inspect-any": "37d57bffafc33817",
+        "children-single-component-slot": "a937546f456346a2",
+        "children-component-in-object": "6d3f1d7f29fb9616",
+        "children-render-value": "6e7160f4e7ffd2d2",
+        "children-tool-result-shaped-like-component": "6e7160f4e7ffd2d2",
+        "children-ternary-swap": "0ce362a887ec6125",
+        "children-each": "c2af2f15b4a29ac3",
+        "children-deep-nesting": "51955b022cef0f67",
+        "children-unknown-component-in-list": "51955b022cef0f67",
+        "unions-string-or-component": "c138c76d3b472ee6",
+        "unions-object-or-string": "5413efea00a8679c",
+        "unions-components-list": "dedd1bd6c832d48b",
+        "unions-number-or-string-first-fit": "69ff4a5f4598ed77",
+        "unions-overlapping-objects": "0df9323b7c033825",
+        "unions-literal-or-number": "43133a70903a09ee",
+        "unions-named": "ba88252b57666241",
+        "unions-string-or-children": "c4c738c38fb9724a",
+        "models-series-read-by-parent": "8d5f61304e61cee3",
+        "models-invalid-model-dropped": "8d5f61304e61cee3",
+        "models-nested": "15cceb4cf21a73c2",
+        "models-referenced-twice": "8be064758cb6384e",
+        "models-from-state": "8d5f61304e61cee3",
+        "bindings-var": "108a6dfc5c724782",
+        "bindings-literal": "9f7b8e3d075ebc33",
+        "bindings-two-literals-share": "9f7b8e3d075ebc33",
+        "bindings-undeclared-var": "108a6dfc5c724782",
+        "bindings-optional-absent": "6a1d0fb8e02f259a",
+        "bindings-union-typed": "cdea4846df30a402",
+        "bindings-wrong-type-var": "108a6dfc5c724782",
+        "bindings-expression-defaults": "108a6dfc5c724782",
+        "bindings-set-while-streaming": "9f7b8e3d075ebc33",
+        "bindings-declared-after-use": "9f7b8e3d075ebc33",
+        "bindings-default-not-overwritten": "9f7b8e3d075ebc33",
+        "forms-submit-valid": "e369352ee9b1f302",
+        "forms-submit-untouched-required": "e369352ee9b1f302",
+        "forms-blur-focus-change": "e369352ee9b1f302",
+        "forms-field-outside-form": "f2d7f840efcdd981",
+        "forms-literal-value-not-stored": "e369352ee9b1f302",
+        "forms-literal-value-stored-default": "c02333078eb121ab",
+        "forms-cleared-field": "e369352ee9b1f302",
+        "forms-several-fields": "e369352ee9b1f302",
+        "forms-hidden-field-not-validated": "e369352ee9b1f302",
+        "forms-var-bound-field": "3897ed7c98cff3ca",
+        "forms-nested": "e369352ee9b1f302",
+        "forms-secondary-and-set-only-skip-validation": "a50970818885e36c",
+        "forms-mutation-validates": "e369352ee9b1f302",
+        "forms-same-name-twice": "e369352ee9b1f302",
+        "forms-rules-matrix": "e369352ee9b1f302",
+        "forms-disabled-while-streaming": "e369352ee9b1f302",
+        "forms-own-form-statement-id-field": "0deffff4e8d2f703",
+        "forms-error-cleared-on-focus-before-submit": "e369352ee9b1f302",
+        "actions-to-assistant": "5b0b8f618a0c88b7",
+        "actions-to-assistant-context": "5b0b8f618a0c88b7",
+        "actions-open-url": "5b0b8f618a0c88b7",
+        "actions-set-increment": "0ce362a887ec6125",
+        "actions-reset": "0ce362a887ec6125",
+        "actions-run-query-refetch": "0ce362a887ec6125",
+        "actions-run-mutation-then-assistant": "e89bf07d6798a4ea",
+        "actions-mutation-failure-halts": "0ce362a887ec6125",
+        "actions-custom": "a91804df1a6862b2",
+        "actions-custom-wrong-args": "3b7d9abc764a526c",
+        "actions-unknown-step": "5b0b8f618a0c88b7",
+        "actions-multi-step-order": "5d4894c7facd1e0d",
+        "actions-plain-list-not-action": "0ce362a887ec6125",
+        "actions-trigger-without-action": "5b0b8f618a0c88b7",
+        "actions-raw-trigger-in-form": "99f9b3a793a994f1",
+        "actions-item-context": "a70a83d7e8e1fb0f",
+        "actions-each-loop-var": "0ce362a887ec6125",
+        "actions-run-unknown-ref": "5b0b8f618a0c88b7",
+        "actions-set-reads-current-state": "e89bf07d6798a4ea",
+        "actions-statement-plan": "04ac0e075729e5c5",
+        "functions-string-return": "f6900ce077c153d2",
+        "functions-nullable-return": "78c8d547a42996fd",
+        "functions-object-return": "ca6c5ddffd60b98e",
+        "functions-union-return": "da764961f0afe556",
+        "functions-throwing": "01bc82cc9c2cd29f",
+        "functions-throwing-required-prop": "dc771aa3bac7e564",
+        "functions-wrong-args": "bf8f1b51a9960576",
+        "functions-wrong-return-type": "01ef6278872c4322",
+        "functions-reactive": "a73601e694eecfbf",
+        "functions-optional-param": "1760501e698eb201",
+        "functions-throw-dedupe": "f10e456f00b29b4b",
+        "functions-builtins": "51955b022cef0f67",
+        "tools-query-basic": "e622fb59c3378dd6",
+        "tools-no-provider": "9e097391509d0deb",
+        "tools-not-found": "9e097391509d0deb",
+        "tools-error": "9e097391509d0deb",
+        "tools-refetch-on-var-change": "f40eec639469c613",
+        "tools-refetch-via-derived-statement": "108a6dfc5c724782",
+        "tools-stale-result-discarded": "108a6dfc5c724782",
+        "tools-typed-result-wrong-shape": "b9fd33b4e087d931",
+        "tools-query-chained": "9e097391509d0deb",
+        "tools-query-cycle": "9e097391509d0deb",
+        "tools-not-run-while-streaming": "9e097391509d0deb",
+        "tools-query-referenced-twice": "51955b022cef0f67",
+        "tools-identical-queries-two-statements": "51955b022cef0f67",
+        "tools-mutation-result-fields": "0ce362a887ec6125",
+        "tools-mutation-after-unmount": "5b0b8f618a0c88b7",
+        "tools-double-press-during-mutation": "0ce362a887ec6125",
+        "tools-new-provider-identity": "9e097391509d0deb",
+        "tools-error-then-retry-recovers": "0ce362a887ec6125",
+        "tools-refresh-interval": "9e097391509d0deb",
+        "tools-mutation-tool-not-found": "0ce362a887ec6125",
+        "streaming-string-grows": "51955b022cef0f67",
+        "streaming-required-prop-late": "9edc5e70a6c7ae8a",
+        "streaming-forward-refs": "51955b022cef0f67",
+        "streaming-required-prop-never-arrives": "87f038991de5c18b",
+        "streaming-required-prop-late-in-list": "87f038991de5c18b",
+        "streaming-children-first": "51955b022cef0f67",
+        "streaming-pending-does-not-overwrite": "51955b022cef0f67",
+        "streaming-errors-held": "51955b022cef0f67",
+        "streaming-state-default-truncated": "51955b022cef0f67",
+        "streaming-regenerated-message": "51955b022cef0f67",
+        "streaming-enum-checked-at-end": "55c00ef73a02d6ed",
+        "streaming-each-rows": "c2af2f15b4a29ac3",
+        "streaming-partial-flag": "51955b022cef0f67",
+        "streaming-no-root-fallback": "51955b022cef0f67",
+        "loading-first-fetch": "b30819b0755088c5",
+        "loading-refetch": "8c920e76c9b85758",
+        "loading-while-streaming": "b30819b0755088c5",
+        "loading-mutation-not-query-loading": "a974363518febf61",
+        "loading-failed-query": "b30819b0755088c5",
+        "loading-run-refetch": "4eaf0e0bb1f8a2e8",
+        "errors-initial-empty-list": "9e097391509d0deb",
+        "errors-unknown-component-shape": "51955b022cef0f67",
+        "errors-inline-reserved": "5561c93b1d877c37",
+        "errors-no-root-fatal": "9e097391509d0deb",
+        "errors-no-root-warning": "51955b022cef0f67",
+        "errors-parse-failed": "9e097391509d0deb",
+        "errors-render-error": "0af171554c2fcbe0",
+        "errors-dedupe-unchanged": "0ce362a887ec6125",
+        "errors-recovery-empty": "9e097391509d0deb",
+        "errors-cleared-when-stream-starts": "9e097391509d0deb",
+        "errors-unresolved-ref-silent": "51955b022cef0f67",
+        "errors-multiple-order": "87f038991de5c18b",
+        "errors-tool-error-timing": "51955b022cef0f67",
+        "errors-duplicate-statement": "51955b022cef0f67",
+        "state-defaults-not-reported": "51955b022cef0f67",
+        "state-field-edit-payload": "7478a2b9a23993c6",
+        "state-restore-binding": "108a6dfc5c724782",
+        "state-restore-form-field": "e369352ee9b1f302",
+        "state-roundtrip": "c7884bc4298b82c4",
+        "state-restore-then-edit": "3ddd72d3fdbc1f2f",
+        "state-set-reset-payloads": "04ac0e075729e5c5",
+        "state-literal-binding-restore": "9f7b8e3d075ebc33",
+        "reactive-default-read-everywhere": "5f0f17397f65ece9",
+        "reactive-two-inputs-one-var": "f40eec639469c613",
+        "reactive-binding-and-field-different-types": "26429cecf6fc04bc",
+        "reactive-set-reset-many-readers": "0ce362a887ec6125",
+        "reactive-query-args-refetch": "0ce362a887ec6125",
+        "reactive-member-access": "0ce362a887ec6125",
+        "reactive-undeclared-created-by-set": "0ce362a887ec6125",
+        "reactive-written-before-declared-stream": "9f7b8e3d075ebc33",
+        "reactive-default-changes-while-streaming": "51955b022cef0f67",
+        "reactive-context-evaluated-at-press": "ffbc02c1dac9ee51",
+        "reactive-expression-to-binding-prop": "108a6dfc5c724782",
+        "reactive-binding-signatures": "f3b7aeb27e29bafc",
+        "reactive-var-holding-component": "6e7160f4e7ffd2d2",
+        "edit-var-user-value-survives": "108a6dfc5c724782",
+        "edit-var-default-untouched": "51955b022cef0f67",
+        "edit-form-values-survive": "3897ed7c98cff3ca",
+        "edit-form-renamed": "e02d9a4e4167b46e",
+        "edit-field-removed-then-back": "f40eec639469c613",
+        "edit-query-unchanged-no-refetch": "51955b022cef0f67",
+        "edit-query-args-changed": "51955b022cef0f67",
+        "edit-query-same-text-rewritten": "51955b022cef0f67",
+        "edit-query-renamed": "51955b022cef0f67",
+        "edit-new-query": "51955b022cef0f67",
+        "edit-mutation-result-survives": "0ce362a887ec6125",
+        "edit-errors-after-edit": "51955b022cef0f67",
+        "edit-streamed": "108a6dfc5c724782",
     ]
 }
 #endif

@@ -20,10 +20,18 @@ OUT = os.path.join(HERE, "..", "Generated", "ContractLibraries.swift")
 # A component whose only job is data is a model natively (PORTING.md section 1).
 MODELS = {"Series", "Point", "Line"}
 
-# (name, params json) -> hand-written @OpenUIFunction / @OpenUIAction type.
+# (fnSource, first param type) -> the hand-written @OpenUIFunction port of that body
+# (FunctionsAndActions.swift). Keyed by the JavaScript body, so an edited body without a port fails here.
 FUNCTIONS = {
-    "FormatPrice": "F_FormatPrice", "Maybe": "F_Maybe", "Split": "F_Split", "Pick": "F_Pick",
-    "Bad": "F_Bad", "Double": "F_Double", "Greet": "F_Greet",
+    ("({ amount, currency }) => `${currency} ${amount}`", "number"): "F_FormatPrice",
+    ('({ x }) => (x > 0 ? "pos" : null)', "number"): "F_Maybe",
+    ('({ full }) => { const [first, last] = full.split(" "); return { first, last }; }', "string"): "F_Split",
+    ('({ i }) => (i === 0 ? 7 : "seven")', "number"): "F_Pick",
+    ("() => 42", None): "F_Bad",
+    ("({ x }) => x * 2", "number"): "F_Double",
+    ('({ name, greeting }) => `${greeting ?? "Hello"}, ${name}`', "string"): "F_Greet",
+    ('() => { throw new Error("kaput"); }', "string"): "F_BoomS",
+    ('() => { throw new Error("kaput"); }', "number"): "F_BoomN",
 }
 ACTIONS = {("CopyToClipboard", True): "A_CopyToClipboardDescribed", ("CopyToClipboard", False): "A_CopyToClipboard",
            ("Track", False): "A_Track"}
@@ -90,6 +98,7 @@ class Gen:
         self.comps = {}        # key -> swift name
         self.decls = []
         self.counter = 0
+        self.decoders = []
 
     def fresh(self, prefix):
         self.counter += 1
@@ -243,7 +252,7 @@ struct {name}: CEncodable, CDrawable {{
         cfg = c.get("cfg") or {}
         env = ["@Environment(\\.openUIStatementId) private var _sid",
                "@Environment(\\.openUIIsStreaming) private var _streaming",
-               "@Environment(\\.openUIFormScope) private var _form"]
+               "@Environment(\\.openUIFormName) private var _formName"]
         if role in ("button", "trigger", "itembutton"):
             env.append("@Environment(\\.openUITrigger) private var _trigger")
         if role == "probe":
@@ -295,12 +304,12 @@ struct {name}: View, CEncodable, CDrawable {{
             validate = ("((variant?.rawValue ?? \"primary\") == \"primary\")" if has_variant else "true") if role == "button" else "false"
             item = ', itemContext: .record([("itemIndex", .number(Double(index))), ("itemTitle", .string(label))])' if role == "itembutton" else ""
             act = "action" if any(p["name"] == "action" for p in c["props"]) else "nil"
-            press = f"{{ _trigger(label, {act}, validateForm: {validate}{item}); return \"plan started\" }}"
-            handles = (f"CHandles(press: {{ if _streaming {{ return \"ignored: disabled while streaming\" }}; "
-                       f"_trigger(label, {act}, validateForm: {validate}{item}); return \"plan started\" }}, forcePress: {press})")
+            call = f"cpress(_trigger, label, {act}, validateForm: {validate}{item})"
+            handles = (f"CHandles(press: {{ if _streaming {{ return \"ignored: disabled while streaming\" }}; return {call} }}, "
+                       f"forcePress: {{ {call} }})")
             return reg(handles) + "\n" + shell('            CSlot("label") { cdrawAny(label) }\n'
                                                 '            CMeta("disabled", "\\(_streaming)")\n'
-                                                '            CMeta("form", _form?.name ?? "(none)")')
+                                                '            CMeta("form", _formName ?? "(none)")')
         if role == "binding":
             prop = cfg.get("prop", "value")
             p = next(p for p in c["props"] if p["name"] == prop)
@@ -323,7 +332,7 @@ struct {name}: View, CEncodable, CDrawable {{
                        f"blur: {{ if !field.enabled {{ return \"ignored: disabled while streaming\" }}; field.focusChanged(false); return nil }})")
             inner = (f'                CMeta("name", {name_expr})\n'
                      f'                CMeta("value", cjsonText(field.value))\n'
-                     f'                CMeta("form", _form?.name ?? "(none)")\n'
+                     f'                CMeta("form", _formName ?? "(none)")\n'
                      f'                CMeta("error", field.error ?? "")\n'
                      f'                CMeta("disabled", "\\(!field.enabled)")')
             return (f"        OpenUIFormField({name_expr}, value: ${ident(value_prop)}, rules: {'rules' if has_rules else 'nil'}) {{ field in\n"
@@ -340,9 +349,16 @@ struct {name}: View, CEncodable, CDrawable {{
             defs[c["name"]] = n
             names.append(n)
         root = defs[scn["root"]]
-        fns = [FUNCTIONS.get(f["name"]) or ("F_BoomS" if f["params"][0]["type"] == "string" else "F_BoomN")
-               for f in lib.get("functions", [])]
+        fns = []
+        for f in lib.get("functions", []):
+            key = (f["fnSource"], f["params"][0]["type"] if f["params"] else None)
+            if key not in FUNCTIONS:
+                raise ValueError(f"no Swift port of function {f['name']} {key}: add it to FunctionsAndActions.swift and FUNCTIONS")
+            fns.append(FUNCTIONS[key])
         acts = [ACTIONS[(a["name"], "description" in a)] for a in lib.get("actions", [])]
+        # A parent reads a child of `OpenUIChildren` through its typed component (OpenUIChild.component).
+        decoders = ", ".join(f"{{ $0.component({n}.self)?.cjson }}" for c, n in zip(lib["components"], names) if c["name"] not in MODELS)
+        self.decoders.append(f'        {swift_string(scn["id"])}: [{decoders}],')
         args = f"root: {root}.self, components: [{', '.join(n + '.self' for n in names)}]"
         if fns:
             args += f", functions: [{', '.join(f + '.self' for f in fns)}]"
@@ -355,11 +371,14 @@ def main():
     contract = sys.argv[1]
     scenarios = json.load(open(os.path.join(contract, "scenarios.json")))["scenarios"]
     g = Gen()
-    entries = []
+    entries, hashes = [], []
     for scn in scenarios:
         if "library" not in scn:
             continue
         entries.append(g.library(scn))
+        if "libraryHash" not in scn:
+            raise ValueError("scenarios.json has no libraryHash: capture it with this repository's capture.mjs")
+        hashes.append(f'        {swift_string(scn["id"])}: {swift_string(scn["libraryHash"])},')
     src = ["// Generated by codegen/gen.py from scenarios.json: each scenario's library as typed components.",
            "// Do not edit; run `python3 Tests/OpenUIContractTests/codegen/gen.py <contract dir>`.",
            "#if os(macOS)", "@testable import OpenUI", "@testable import OpenUILang", "import SwiftUI", ""]
@@ -367,6 +386,15 @@ def main():
     src += ["/// Each scenario's library, by scenario id.", "@MainActor enum ContractLibraries {",
             "    static let all: [String: @MainActor () throws -> OpenUILibrary] = ["]
     src += entries
+    src += ["    ]", "",
+            "    /// Each library's components as typed handles of a child (`OpenUIChild.component`), for `OpenUIEntry.cjson`.",
+            "    static let childDecoders: [String: [@MainActor (OpenUIChild) -> Any?]] = ["]
+    src += g.decoders
+    src += ["    ]", "",
+            "    /// scenarios.json `libraryHash` of each library generated here: the suite fails with \"re-run gen.py\"",
+            "    /// when the scenario's library has changed since.",
+            "    static let hashes: [String: String] = ["]
+    src += hashes
     src += ["    ]", "}", "#endif", ""]
     with open(OUT, "w") as f:
         f.write("\n".join(src))

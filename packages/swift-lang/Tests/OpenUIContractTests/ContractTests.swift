@@ -1,16 +1,17 @@
-// The DevX contract suite (contract/PORTING.md): every scenario of scenarios.json runs through
-// OpenUIView and is compared with react-lang 1.2's capture. Verdicts:
+// The DevX contract suite (packages/native-contract/PORTING.md): every scenario of scenarios.json runs
+// through OpenUIView, its observations are written in capture.mjs's shapes, and
+// packages/native-contract/scripts/compare.mjs (the comparison the Kotlin suite uses too) judges them
+// against react-lang 1.2's capture with the shared pins of packages/native-contract/intended-diffs.json:
 // - PASS: every observation equals react's.
 // - FAIL: native differs from react (an XCTest failure listing the differences).
-// - INTENDED-DIFF: native differs from react only where an owner verdict keeps it on purpose
-//   (FIX-ROUND-1.md; `intendedDiffs` pins each difference exactly, Compare.swift tags verdict f).
-//   A pinned difference that is no longer seen fails, so a pin never outlives the behaviour.
-// - N/A: cannot apply natively (`notApplicable` says why).
+// - INTENDED-DIFF: native differs from react exactly where intended-diffs.json pins it (an owner verdict).
+// - N/A: cannot apply natively (intended-diffs.json `notApplicable`).
 // The contract (scenarios.json, react/<id>.json) is written at test time by packages/native-contract
-// (`node scripts/capture.mjs --out .build/openui-contract`) from this repository's built react-lang; the
-// suite skips when node or the installed and built packages are missing. OPENUI_CONTRACT_DIR names an
-// existing contract folder instead.
-// A JSON report of every verdict goes to OPENUI_CONTRACT_REPORT (default: a temporary file).
+// (`node scripts/capture.mjs --out .build/openui-contract`) from this repository's built react-lang;
+// OPENUI_CONTRACT_DIR names an existing contract folder instead. Without node or the installed and built
+// packages the suite FAILS; OPENUI_CONTRACT_SKIP=1 skips it instead.
+// A JSON report of every verdict goes to OPENUI_CONTRACT_REPORT (default: a temporary file); the native
+// observations to OPENUI_CONTRACT_NATIVE_OUT (default: .build/openui-contract-native-swift).
 #if os(macOS)
 import AppKit
 import Foundation
@@ -18,179 +19,84 @@ import Foundation
 @testable import OpenUILang
 import XCTest
 
-/// Scenarios that cannot apply natively.
-let notApplicable: [String: String] = [
-    "errors-render-error": "a SwiftUI view cannot throw while rendering (README: no render-error)",
-    "functions-wrong-return-type": "a Swift `-> String` function cannot return the number 42 (react returns it unchecked)",
-]
-
-/// Differences kept on purpose (FIX-ROUND-1.md owner verdicts a-l; "typed (keep native)" is the
-/// verdict on other typed-language quirks; "documented" the two pinned outside the round). Each line is
-/// the exact difference the suite prints: the scenario expects native behaviour there.
-let intendedDiffs: [String: (verdict: String, reason: String, diffs: [String])] = [
-    "actions-plain-list-not-action": ("typed (keep native)", "a plain list is not an action plan: the typed action prop is nil and the list is a type-mismatch", [
-        "props [1:mount] Button.action: react [{\"$action\":[{\"target\":\"$a\",\"type\":\"set\"}]},{\"$action\":[{\"message\":\"y\",\"type\":\"continue_conversation\"}]}] | swift null",
-        "props [2:press Button] Button.action: react [{\"$action\":[{\"target\":\"$a\",\"type\":\"set\"}]},{\"$action\":[{\"message\":\"y\",\"type\":\"continue_conversation\"}]}] | swift null",
-        "onError codes: react \"[[]]\" | swift \"[[\\\"type-mismatch\\\"]]\"",
-    ]),
-    "bindings-wrong-type-var": ("typed (keep native)", "a typed binding reads only values of its type", [
-        "value [1:mount] Stepper: react \"\\\"abc\\\"\" | swift \"0\"",
-    ]),
-    "children-exact-type-wrong-child": ("typed (keep native)", "a wrong child in a typed slot is dropped", [
-        "text [1:mount]: react \"axb\" | swift \"ab\"",
-        "tree [1:mount]: react \"List@root{items=[Item{label=\\\"a\\\"},Other{x=\\\"x\\\"},Item{label=\\\"b\\\"}]}\" | swift \"List@root{items=[Item{label=\\\"a\\\"},Item{label=\\\"b\\\"}]}\"",
-    ]),
-    "children-single-component-slot": ("typed (keep native)", "a wrong child in a typed slot is dropped", [
-        "text [1:mount]: react \"Hwithdataother compother\" | swift \"Hwithdataother\"",
-        "tree [1:mount]: react \"Stack@root{children=[Card@a{body=\\\"with\\\",header=[Header{title=\\\"H\\\"}]},Card@b{body=\\\"data\\\"},Card@c{body=\\\"other\\\",header=[Text{text=\\\"other comp\\\"}]}]}\" | swift \"Stack@root{children=[Card@a{body=\\\"with\\\",header=[Header{title=\\\"H\\\"}]},Card@b{body=\\\"data\\\"},Card@c{body=\\\"other\\\"}]}\"",
-    ]),
-    "children-tool-result-shaped-like-component": ("c", "tool data shaped like a component stays data", [
-        "text [1:mount]: react \"INJECTED\" | swift \"\"",
-        "props [1:mount] Show.value: react {\"$component\":\"Text\"} | swift {\"partial\":false,\"props\":{\"text\":\"INJECTED\"},\"type\":\"element\",\"typeName\":\"Text\"}",
-        "toolResults: react [{\"ok\":true,\"tool\":\"get_node\",\"value\":{\"node\":{\"$component\":\"Text\"}}}] | swift [{\"ok\":true,\"tool\":\"get_node\",\"value\":{\"node\":{\"partial\":false,\"props\":{\"text\":\"INJECTED\"},\"type\":\"element\",\"typeName\":\"Text\"}}}]",
-    ]),
-    "edit-form-renamed": ("l", "a renamed form's old stored values are dropped; the press sends the new form's empty values (g)", [
-        "onAction: react [{\"formName\":\"contact2\",\"formState\":{\"contact\":{\"email\":{\"value\":\"a@b.co\"}}},\"humanFriendlyMessage\":\"S\",\"params\":{},\"type\":\"continue_conversation\"}] | swift [{\"formName\":\"contact2\",\"formState\":{},\"humanFriendlyMessage\":\"S\",\"params\":{},\"type\":\"continue_conversation\"}]",
-    ]),
-    "forms-hidden-field-not-validated": ("g", "an untouched form submits only its own (empty) values, never the page state", [
-        "onAction: react [{\"formName\":\"f\",\"formState\":{\"$show\":false},\"humanFriendlyMessage\":\"S\",\"params\":{},\"type\":\"continue_conversation\"}] | swift [{\"formName\":\"f\",\"formState\":{},\"humanFriendlyMessage\":\"S\",\"params\":{},\"type\":\"continue_conversation\"}]",
-    ]),
-    "forms-literal-value-not-stored": ("h", "a field's literal starting value that is shown is submitted", [
-        "onAction: react [{\"formName\":\"contact\",\"formState\":{},\"humanFriendlyMessage\":\"Sent\",\"params\":{},\"type\":\"continue_conversation\"}] | swift [{\"formName\":\"contact\",\"formState\":{\"contact\":{\"name\":{\"value\":\"Ann\"}}},\"humanFriendlyMessage\":\"Sent\",\"params\":{},\"type\":\"continue_conversation\"}]",
-    ]),
-    "forms-secondary-and-set-only-skip-validation": ("g", "an untouched form submits only its own (empty) values, never the page state", [
-        "onAction: react [{\"formName\":\"f\",\"formState\":{\"$n\":0},\"humanFriendlyMessage\":\"sec\",\"params\":{},\"type\":\"continue_conversation\"}] | swift [{\"formName\":\"f\",\"formState\":{},\"humanFriendlyMessage\":\"sec\",\"params\":{},\"type\":\"continue_conversation\"}]",
-    ]),
-    "forms-var-bound-field": ("g", "an untouched form submits only its own (empty) values, never the page state", [
-        "onAction: react [{\"formName\":\"f\",\"formState\":{\"$email\":\"a@b.co\"},\"humanFriendlyMessage\":\"S\",\"params\":{},\"type\":\"continue_conversation\"}] | swift [{\"formName\":\"f\",\"formState\":{},\"humanFriendlyMessage\":\"S\",\"params\":{},\"type\":\"continue_conversation\"}]",
-    ]),
-    "functions-throwing-required-prop": ("typed (keep native)", "a required prop whose function throws drops the component", [
-        "tree [1:mount]: react \"Stack@root{children=[Text{},Text{text=\\\"after\\\"}]}\" | swift \"Stack@root{children=[Text{text=\\\"after\\\"}]}\"",
-    ]),
-    "loading-while-streaming": ("typed (keep native)", "a required prop that reads null (the query has not run while streaming) drops the component", [
-        "tree [2:chunk \"root = Stack([Probe(), Text(q.…\"]: react \"Stack@root{children=[Probe{loading=\\\"false\\\",streaming=\\\"true\\\"},Text{}]}\" | swift \"Stack@root{children=[Probe{loading=\\\"false\\\",streaming=\\\"true\\\"}]}\"",
-    ]),
-    "merge-malformed-patch": ("j", "an incomplete patch statement is skipped, not merged", [
-        "output: react \"$n = 1\\ntitle = Text(\\\"Bro\\nlist = Stack([Text(\\\"a\\\"), Text(\\\"b\\\")])\\nroot = Stack([title, list])\" | swift \"$n = 1\\ntitle = Text(\\\"Old\\\")\\nlist = Stack([Text(\\\"a\\\"), Text(\\\"b\\\")])\\nroot = Stack([title, list])\"",
-    ]),
-    "props-inline-object": ("typed (keep native)", "an inline object keeps only its declared keys", [
-        "props [1:mount] Card@c.image: react {\"alt\":\"C\",\"extra\":1,\"src\":\"c.png\"} | swift {\"alt\":\"C\",\"src\":\"c.png\"}",
-    ]),
-    "props-integer-fraction": ("b", "an Int prop given 2.6 rounds to 3 with a type-mismatch warning", [
-        "text [1:mount]: react \"A2.6\" | swift \"A3\"",
-        "tree [1:mount]: react \"Card@root{stars=\\\"2.6\\\",title=\\\"A\\\"}\" | swift \"Card@root{stars=\\\"3\\\",title=\\\"A\\\"}\"",
-        "onError codes: react \"[[]]\" | swift \"[[],[\\\"type-mismatch\\\"]]\"",
-    ]),
-    "props-number-array-with-null": ("documented", "a typed [Double] cannot hold null (declare [Double?])", [
-        "props [1:mount] Chart@root.values: react [1,null,3] | swift [1,3]",
-    ]),
-    "props-record": ("typed (keep native)", "record values are checked; a value of another type is left out", [
-        "props [1:mount] Card@b.flags: react {\"x\":1} | swift {}",
-    ]),
-    "props-runtime-number-to-string": ("d", "runtime values reach a String prop as JavaScript String(x)", [
-        "props [1:mount] Card.note: react true | swift \"true\"",
-        "props [1:mount] Card.title: react 42 | swift \"42\"",
-        "props [1:mount] Text.text: react 42 | swift \"42\"",
-    ]),
-    "props-runtime-string-to-number": ("typed (keep native)", "a runtime string is not converted to a number; the required prop drops the component", [
-        "text [1:mount]: react \"A12\" | swift \"\"",
-        "tree [1:mount]: react \"Card@root{count=\\\"12\\\",title=\\\"A\\\"}\" | swift \"\"",
-    ]),
-    "reactive-binding-and-field-different-types": ("typed (keep native)", "a typed binding reads only values of its type", [
-        "value [1:mount] Field: react \"1\" | swift \"null\"",
-        "value [2:type Field \"abc\"] Stepper: react \"\\\"abc\\\"\" | swift \"0\"",
-        "value [3:set Stepper 3] Field: react \"3\" | swift \"null\"",
-    ]),
-    "streaming-enum-checked-at-end": ("documented", "a typed enum cannot hold a partial value while streaming", [
-        "text [1:chunk \"root = Stack([Badge(\\\"in\"]: react \"in\" | swift \"\"",
-        "tree [1:chunk \"root = Stack([Badge(\\\"in\"]: react \"Stack@root{children=[Badge{tone=\\\"in\\\"}]}\" | swift \"Stack@root{}\"",
-    ]),
-    "tools-not-run-while-streaming": ("typed (keep native)", "a required prop that reads null (the query has not run while streaming) drops the component", [
-        "tree [2:chunk \"root = Text(q.v)\\n\"]: react \"Text@root{}\" | swift \"\"",
-    ]),
-    "unions-components-list": ("typed (keep native)", "a wrong child in a typed slot is dropped", [
-        "text [1:mount]: react \"tio\" | swift \"ti\"",
-        "tree [1:mount]: react \"Bar@root{items=[Text{text=\\\"t\\\"},Icon{name=\\\"i\\\"},Other{x=\\\"o\\\"}]}\" | swift \"Bar@root{items=[Text{text=\\\"t\\\"},Icon{name=\\\"i\\\"}]}\"",
-    ]),
-    "unions-literal-or-number": ("a", "a value fitting no union case is type-mismatch and dropped", [
-        "text [1:mount]: react \"auto120wide\" | swift \"auto120\"",
-        "tree [1:mount]: react \"Stack@root{children=[Width{w=\\\"auto\\\"},Width{w=\\\"120\\\"},Width{w=\\\"wide\\\"}]}\" | swift \"Stack@root{children=[Width{w=\\\"auto\\\"},Width{w=\\\"120\\\"}]}\"",
-        "onError codes: react \"[[]]\" | swift \"[[\\\"type-mismatch\\\"]]\"",
-    ]),
-    "unions-object-or-string": ("a", "a value fitting no union case is type-mismatch and dropped", [
-        "tree [1:mount]: react \"Stack@root{children=[Avatar{},Avatar{image=\\\"b.png\\\"},Avatar{}]}\" | swift \"Stack@root{children=[Avatar{},Avatar{image=\\\"b.png\\\"}]}\"",
-        "onError codes: react \"[[]]\" | swift \"[[\\\"type-mismatch\\\"]]\"",
-    ]),
-    "unions-overlapping-objects": ("typed (keep native)", "an object union decodes as the first case that fits", [
-        "props [1:mount] Val@root.v: react {\"a\":\"x\",\"b\":1} | swift {\"a\":\"x\"}",
-    ]),
-    "unions-string-or-component": ("a", "a number given to a union with a string case becomes text", [
-        "props [1:mount] Row.leading: react 5 | swift \"5\"",
-    ]),
-]
-
-/// Values a typed native component cannot hold, read in react's capture as the native test writes
-/// them: a Bool field (`Toggle`, `reactive(z.boolean())`) typed "yes" in react is set to true.
-let reactRewrites: [String: [(String, String)]] = [
-    "forms-own-form-statement-id-field": [(#"\"yes\""#, "true"), (#""yes""#, "true")],
-]
-
 @MainActor
 final class Contract {
     static let shared = Contract()
+    nonisolated static let packages = URL(fileURLWithPath: #filePath).appendingPathComponent("../../../..").standardized.path
     let dir: String
+    let nativeOut: String
     let scenarios: [[String: Any]]
-    /// Why there is no contract: (true, reason) skips the suite, (false, reason) fails it.
+    /// Why the suite cannot run: (true, reason) skips it (OPENUI_CONTRACT_SKIP=1), (false, reason) fails it.
     let missing: (skip: Bool, reason: String)?
     var report: [[String: Any]] = []
+    private var compare: CompareServer?
 
     private init() {
-        var missing: (skip: Bool, reason: String)?
-        if let given = ProcessInfo.processInfo.environment["OPENUI_CONTRACT_DIR"] {
+        let env = ProcessInfo.processInfo.environment
+        let optOut = env["OPENUI_CONTRACT_SKIP"] == "1"
+        var missing: String?
+        let node = Contract.node()
+        let needed = [Contract.packages + "/native-contract/node_modules", Contract.packages + "/react-lang/dist/index.mjs",
+                      Contract.packages + "/lang-core/dist"]
+        if let absent = needed.first(where: { !FileManager.default.fileExists(atPath: $0) }) {
+            missing = "\(absent) is missing: install and build the contract packages (pnpm install --filter \"@openuidev/native-contract...\", then pnpm --filter \"@openuidev/native-contract^...\" build)"
+        } else if node == nil {
+            missing = "node is not installed"
+        }
+        let root = URL(fileURLWithPath: #filePath).appendingPathComponent("../../../.build").standardized.path
+        nativeOut = env["OPENUI_CONTRACT_NATIVE_OUT"] ?? root + "/openui-contract-native-swift"
+        if let given = env["OPENUI_CONTRACT_DIR"] {
             dir = given
         } else {
-            dir = URL(fileURLWithPath: #filePath).appendingPathComponent("../../../.build/openui-contract").standardized.path
-            missing = Contract.capture(into: dir)
+            dir = root + "/openui-contract"
+            if missing == nil, let node { missing = Contract.capture(node: node, into: dir) }
         }
+        if missing == nil, let node { compare = CompareServer(node: node, contract: dir) }
         let data = FileManager.default.contents(atPath: dir + "/scenarios.json")
         scenarios = data.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }?["scenarios"] as? [[String: Any]] ?? []
-        if missing == nil, scenarios.isEmpty { missing = (false, "no scenarios.json at \(dir)") }
-        self.missing = missing
+        if missing == nil, scenarios.isEmpty { missing = "no scenarios.json at \(dir)" }
+        self.missing = missing.map { (optOut, $0 + (optOut ? " (skipped: OPENUI_CONTRACT_SKIP=1)" : "; OPENUI_CONTRACT_SKIP=1 skips the suite")) }
+        try? FileManager.default.removeItem(atPath: nativeOut)
+        try? FileManager.default.createDirectory(atPath: nativeOut, withIntermediateDirectories: true)
     }
 
-    /// Runs packages/native-contract's capture.mjs into `dir` (its output goes to `dir`.log).
-    static func capture(into dir: String) -> (skip: Bool, reason: String)? {
-        let fm = FileManager.default
-        let packages = URL(fileURLWithPath: #filePath).appendingPathComponent("../../../..").standardized.path
-        let script = packages + "/native-contract/scripts/capture.mjs"
-        let needed = [packages + "/native-contract/node_modules", packages + "/react-lang/dist/index.mjs", packages + "/lang-core/dist"]
-        if let absent = needed.first(where: { !fm.fileExists(atPath: $0) }) {
-            return (true, "\(absent) is missing: install and build the contract packages (pnpm install --filter \"@openuidev/native-contract...\", then pnpm --filter \"@openuidev/native-contract^...\" build), or set OPENUI_CONTRACT_DIR")
-        }
+    static func node() -> String? {
         let paths = (ProcessInfo.processInfo.environment["PATH"] ?? "").split(separator: ":").map(String.init) + ["/opt/homebrew/bin", "/usr/local/bin"]
-        guard let node = paths.map({ $0 + "/node" }).first(where: { fm.isExecutableFile(atPath: $0) }) else {
-            return (true, "node is not installed (or set OPENUI_CONTRACT_DIR)")
-        }
+        return paths.map { $0 + "/node" }.first { FileManager.default.isExecutableFile(atPath: $0) }
+    }
+
+    /// Runs packages/native-contract's capture.mjs into `dir` (its output goes to `dir`.log); the reason when it failed.
+    static func capture(node: String, into dir: String) -> String? {
+        let fm = FileManager.default
         try? fm.removeItem(atPath: dir)
         try? fm.createDirectory(atPath: dir, withIntermediateDirectories: true)
         let log = dir + ".log"
         fm.createFile(atPath: log, contents: nil)
         let process = Process()
         process.executableURL = URL(fileURLWithPath: node)
-        process.arguments = [script, "--out", dir]
+        process.arguments = [packages + "/native-contract/scripts/capture.mjs", "--out", dir]
         process.standardOutput = FileHandle(forWritingAtPath: log)
         process.standardError = process.standardOutput
-        do { try process.run() } catch { return (false, "could not run node: \(error)") }
+        do { try process.run() } catch { return "could not run node: \(error)" }
         process.waitUntilExit()
-        if process.terminationStatus != 0 { return (false, "native-contract capture.mjs failed, see \(log)") }
-        return nil
+        return process.terminationStatus == 0 ? nil : "native-contract capture.mjs failed, see \(log)"
     }
 
-    func react(_ id: String) -> [String: Any]? {
-        guard var text = FileManager.default.contents(atPath: "\(dir)/react/\(id).json").map({ String(decoding: $0, as: UTF8.self) })
-        else { return nil }
-        for (from, to) in reactRewrites[id] ?? [] { text = text.replacingOccurrences(of: from, with: to) }
-        return try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any]
+    /// Writes the native observations of `id` and returns compare.mjs's verdict.
+    /// `spec`: the library's exported spec JSON, written as it is (its key order is observed: `$defs`).
+    func judge(_ id: String, _ native: [String: Any], spec: String? = nil) -> (verdict: String, diffs: [String], notes: [String]) {
+        let file = "\(nativeOut)/\(id).json"
+        do {
+            var native = native
+            if spec != nil { native["spec"] = "<spec>" }
+            var text = String(decoding: try JSONSerialization.data(withJSONObject: native, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]), as: UTF8.self)
+            if let spec { text = text.replacingOccurrences(of: "\"spec\" : \"<spec>\"", with: "\"spec\" : " + spec) }
+            try Data(text.utf8).write(to: URL(fileURLWithPath: file))
+        } catch {
+            return ("FAIL", ["native observations not written: \(error)"], [])
+        }
+        guard let reply = compare?.ask(["id": id, "native": file]) else { return ("FAIL", ["compare.mjs did not answer"], []) }
+        return (reply["verdict"] as? String ?? "FAIL", reply["diffs"] as? [String] ?? [], reply["notes"] as? [String] ?? [])
     }
 
     func writeReport() {
@@ -199,6 +105,39 @@ final class Contract {
         let data = try! JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
         FileManager.default.createFile(atPath: path, contents: data)
     }
+}
+
+/// `node compare.mjs --serve`: one JSON request line in, one verdict line out.
+final class CompareServer {
+    let process = Process()
+    let input = Pipe()
+    let output = Pipe()
+    var buffer = Data()
+
+    init(node: String, contract: String) {
+        process.executableURL = URL(fileURLWithPath: node)
+        process.arguments = [Contract.packages + "/native-contract/scripts/compare.mjs", "--contract", contract, "--serve"]
+        process.standardInput = input
+        process.standardOutput = output
+        try? process.run()
+    }
+
+    func ask(_ request: [String: Any]) -> [String: Any]? {
+        guard process.isRunning, let line = try? JSONSerialization.data(withJSONObject: request) else { return nil }
+        input.fileHandleForWriting.write(line + Data("\n".utf8))
+        while true {
+            if let nl = buffer.firstIndex(of: 0x0A) {
+                let reply = buffer[..<nl]
+                buffer.removeSubrange(...nl)
+                return (try? JSONSerialization.jsonObject(with: reply)) as? [String: Any]
+            }
+            let more = output.fileHandleForReading.availableData
+            if more.isEmpty { return nil }
+            buffer += more
+        }
+    }
+
+    deinit { process.terminate() }
 }
 
 @MainActor
@@ -214,12 +153,11 @@ final class ContractTests: XCTestCase {
         for scn in contract.scenarios where scn["area"] as? String == area {
             let id = scn["id"] as! String
             if let only, !id.contains(only) { continue }
-            guard let react = contract.react(id) else { XCTFail("\(id): no react capture"); continue }
-            let (verdict, diffs, note) = evaluate(scn, react)
+            let (verdict, diffs, notes) = evaluate(scn)
             counts[verdict, default: 0] += 1
             contract.report.removeAll { $0["id"] as? String == id }
-            contract.report.append(["id": id, "area": area, "verdict": verdict, "diffs": diffs, "note": note])
-            let line = "[\(verdict)] \(id)" + (note.isEmpty ? "" : " — \(note)") + diffs.map { "\n    " + $0 }.joined()
+            contract.report.append(["id": id, "area": area, "verdict": verdict, "diffs": diffs, "notes": notes])
+            let line = "[\(verdict)] \(id)" + notes.map { " — " + $0 }.joined() + diffs.map { "\n    " + $0 }.joined()
             print(line)
             if verdict == "FAIL" { XCTFail(line) }
         }
@@ -227,59 +165,47 @@ final class ContractTests: XCTestCase {
         print("AREA \(area): " + ["PASS", "INTENDED-DIFF", "FAIL", "N/A"].map { "\($0) \(counts[$0] ?? 0)" }.joined(separator: ", "))
     }
 
-    func evaluate(_ scn: [String: Any], _ react: [String: Any]) -> (String, [String], String) {
+    func evaluate(_ scn: [String: Any]) -> (String, [String], [String]) {
         let id = scn["id"] as! String
-        var c = Comparison()
+        var native: [String: Any] = ["id": id, "platform": "swift"]
+        var spec: String?
         if let merge = scn["merge"] as? [String: Any] {
             let existing = merge["existing"] as! String, patch = merge["patch"] as! String
-            let out = mergeStatements(LangText(existing), LangText(patch), rootId: merge["rootId"] as? String ?? "root").string
-            if let threw = react["threw"] { c.add("output", "threw: \(threw)", out) }
-            else if let expected = react["output"] as? String, expected != out { c.add("output", expected, out) }
+            native["output"] = mergeStatements(LangText(existing), LangText(patch), rootId: merge["rootId"] as? String ?? "root").string
         } else {
+            guard let make = ContractLibraries.all[id] else {
+                return ("FAIL", ["no generated library for \(id): re-run codegen/gen.py"], [])
+            }
+            if ContractLibraries.hashes[id] != scn["libraryHash"] as? String {
+                return ("FAIL", ["the library of \(id) changed since codegen/gen.py ran: re-run gen.py"], [])
+            }
             let library: OpenUILibrary
-            do {
-                library = try ContractLibraries.all[id]!()
-            } catch {
-                return ("FAIL", ["library: \(error)"], "")
+            do { library = try make() } catch { return ("FAIL", ["library: \(error)"], []) }
+            CRec.childDecoders = ContractLibraries.childDecoders[id] ?? []
+            let run = ScenarioRunner(scn, library: library).run()
+            spec = library.specJSON
+            native["steps"] = run.steps.map { s -> [String: Any] in
+                ["step": s.label, "result": s.result ?? NSNull(), "tree": snapshotPlain(s.tree), "text": s.text, "events": s.events]
             }
-            let keys = Set(scn["observationKeys"] as? [String] ?? [])
-            compareSpec(react, library, keys: keys, into: &c)
-            let native = ScenarioRunner(scn, library: library).run()
-            let rSteps = react["steps"] as? [[String: Any]] ?? []
-            let hasModels = (scn["library"] as? [String: Any]).map { lib in
-                (lib["components"] as? [[String: Any]] ?? []).contains { modelTypes.contains($0["name"] as? String ?? "") }
-            } ?? false
-            if rSteps.count != native.steps.count { c.add("steps", rSteps.count, native.steps.count) }
-            for (i, (r, s)) in zip(rSteps, native.steps).enumerated() {
-                compareStep(i, r, s, scn: scn, hasModels: hasModels, into: &c)
-                // A native press returns nothing ("blocked: form invalid" and "plan started" are seen
-                // through the events); compare the results the harness itself decides.
-                let decided = { (x: String) in x.hasPrefix("ignored") || x.hasPrefix("target not found") || x.hasPrefix("no ") || x.hasPrefix("native:") }
-                if let rr = r["result"] as? String, let sr = s.result, rr != sr, decided(rr) || decided(sr),
-                   r["input"].map({ ($0 as? [String: Any])?["edit"] == nil }) ?? true {
-                    c.add("result [\(r["step"] ?? i)]", rr, sr)
-                }
-            }
-            compareEvents(react, native, keys: keys, into: &c)
+            native["functionCalls"] = run.functionCalls.map { ["name": $0.0, "args": cplain($0.1)] }
         }
-        if let reason = notApplicable[id] { return ("N/A", c.diffs, reason) }
-        var diffs = c.diffs
-        var note = ""
-        if let pin = intendedDiffs[id] {
-            let prefix = intendedPrefix(pin.verdict)
-            let missing = pin.diffs.filter { !diffs.contains($0) }
-            diffs = diffs.map { pin.diffs.contains($0) ? prefix + $0 : $0 }
-            diffs += missing.map { "pinned difference (\(pin.verdict)) no longer seen: " + $0 }
-            note = prefix + pin.reason
+        return Contract.shared.judge(id, native, spec: spec)
+    }
+
+    /// The generated libraries are the ones of this scenarios.json: same scenarios, same library hashes.
+    func testGeneratedLibrariesMatchScenarios() throws {
+        let contract = Contract.shared
+        if let missing = contract.missing {
+            if missing.skip { throw XCTSkip(missing.reason) }
+            return XCTFail(missing.reason)
         }
-        let real = diffs.filter { !$0.hasPrefix("differs from react on purpose") }
-        if !real.isEmpty { return ("FAIL", diffs, note) }
-        if diffs.isEmpty { return ("PASS", [], "") }
-        if note.isEmpty {
-            let verdicts = Set(diffs.compactMap { $0.split(separator: ":").dropFirst().first.map { $0.trimmingCharacters(in: .whitespaces) } })
-            note = "differs from react on purpose: " + verdicts.sorted().joined(separator: ", ")
-        }
-        return ("INTENDED-DIFF", diffs, note)
+        var expected: [String: String] = [:]
+        for scn in contract.scenarios where scn["library"] != nil { expected[scn["id"] as! String] = scn["libraryHash"] as? String ?? "" }
+        let generated = Set(ContractLibraries.all.keys)
+        XCTAssertEqual(Set(expected.keys).subtracting(generated).sorted(), [], "scenarios without a generated library: re-run codegen/gen.py")
+        XCTAssertEqual(generated.subtracting(expected.keys).sorted(), [], "generated libraries of removed scenarios: re-run codegen/gen.py")
+        let stale = expected.filter { ContractLibraries.hashes[$0.key] != $0.value }.keys.sorted()
+        XCTAssertEqual(stale, [], "libraries changed since codegen/gen.py ran: re-run gen.py")
     }
 
     func testComponentsAndProps() throws { try run(area: "components & props") }

@@ -9,6 +9,10 @@ those captures.
 - `scripts/scenarios.src.mjs`: the scenarios (DSL in `scripts/dsl.mjs`).
 - `scripts/capture.mjs`: writes `<out>/scenarios.json`, `<out>/react/<id>.json` and `<out>/CATALOG.md` (the
   readable catalog, opening with `scripts/findings.mjs`).
+- `scripts/compare.mjs`: the one comparison both native suites use: a native run (written in the capture's
+  shapes) against react's capture, with its named normalisation rules.
+- `intended-diffs.json`: the differences both natives keep on purpose (owner verdicts), per scenario, as the
+  native value of each observation; and the scenarios that cannot apply natively.
 - `PORTING.md`: how a native suite reads the scenarios and compares.
 
 ## Capture
@@ -23,11 +27,22 @@ pnpm --filter @openuidev/native-contract capture --out <dir>   # add an id subst
 
 ## Native suites
 
-Both suites run `node scripts/capture.mjs` at test time into a build folder and skip, with the reason, when node or
-the installed and built packages are missing. To use an existing capture folder instead, set
-`OPENUI_CONTRACT_DIR=<dir>` (Kotlin: also `-Popenui.contractDir=<dir>`).
+Both suites run `node scripts/capture.mjs` at test time into a build folder, run every scenario, write their
+observations and have `scripts/compare.mjs` judge them. To use an existing capture folder instead, set
+`OPENUI_CONTRACT_DIR=<dir>` (Kotlin: also `-Popenui.contractDir=<dir>`). Without node or the installed and built
+packages a suite fails; `OPENUI_CONTRACT_SKIP=1` skips it instead. CI: `.github/workflows/native-contract.yml`.
 
 ```sh
 cd packages/swift-lang && swift test --filter OpenUIContractTests
 cd packages/kotlin-lang && ./gradlew :openui-contract:contractTest
+```
+
+Each suite's typed test libraries are generated from `scenarios.json` (`gen.py` in each suite) and checked in.
+`scenarios.json` carries a `libraryHash` per scenario; a suite fails with "re-run gen.py" when its generated
+libraries are not those of the current scenarios.
+
+To compare saved observations again (for example against an edited capture):
+
+```sh
+node scripts/compare.mjs --contract <capture dir> --native <observations dir> [id ...]
 ```

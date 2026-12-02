@@ -178,6 +178,9 @@ class Gen:
             self.funs.append(f"@Composable fun draw{cls}(x: {cls}?) {{ when (x) {{ null -> {{}}; " + "; ".join(draws) + " } }\n")
             self.funs.append(f"fun from{cls}(v: OpenUIValue?): {cls}? {{ " + "; ".join(froms) + "; return null }\n")
             return (cls, lambda e: f"enc{cls}({e})", lambda e: f"draw{cls}({e})", lambda v: f"from{cls}({v})")
+        if "nullable" in t:
+            # `.nullable()`: the type or null, a Kotlin `T?`; every value here is already written as nullable.
+            return self.kt(t["nullable"], hint)
         if "binding" in t:
             raise ValueError("binding handled by caller")
         raise ValueError(f"type {t}")
@@ -396,6 +399,8 @@ def main():
         used_decls = set()
         for f in fns.values():
             params, ret, body = FUNCTIONS[f["fnSource"]]
+            if isinstance(f.get("returns"), dict) and "nullable" in f["returns"] and not ret.endswith("?"):
+                raise ValueError(f"{f['name']} returns .nullable(): its Kotlin return type must be `T?`, not {ret}")
             xt = "Double" if any(p["type"] == "number" for p in f["params"]) else "String"
             params = params.replace("{xt}", xt)
             for k in FUNCTION_DECLS:

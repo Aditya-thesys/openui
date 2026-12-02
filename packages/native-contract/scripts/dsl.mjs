@@ -17,6 +17,8 @@ export const en = (values, name) => ({ enum: values, ...(name ? { name } : {}) }
 export const lit = (value) => ({ literal: value });
 export const ref = (component) => ({ component });
 export const uni = (of, name) => ({ union: of, ...(name ? { name } : {}) });
+/** `.nullable()`: the type or null (a native optional). */
+export const nul = (of) => ({ nullable: of });
 export const bind = (of) => ({ binding: of });
 
 /** Required prop / field. */
@@ -85,6 +87,7 @@ export function zodText(t) {
   else if (t.component) s = `${t.component}.ref`;
   else if (t.union) s = `z.union([${t.union.map(zodText).join(", ")}])`;
   else if (t.binding) s = zodText(t.binding);
+  else if (t.nullable) s = `${zodText(t.nullable)}.nullable()`;
   else throw new Error("bad type " + JSON.stringify(t));
   if (t.name) s = `tagSchemaId(${s}, ${JSON.stringify(t.name)})`;
   return s;

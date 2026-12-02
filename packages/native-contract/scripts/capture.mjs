@@ -193,6 +193,7 @@ function zt(t, defs) {
     s = d.ref;
   } else if (t.union) s = z.union(t.union.map((x) => zt(x, defs)));
   else if (t.binding) s = zt(t.binding, defs);
+  else if (t.nullable) s = zt(t.nullable, defs).nullable();
   else throw new Error("bad type " + JSON.stringify(t));
   if (t.name) tagSchemaId(s, t.name);
   return s;

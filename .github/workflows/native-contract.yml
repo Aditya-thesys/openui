@@ -13,8 +13,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "17 3 * * *"
-  push:
-    branches: [surfaces/swift-contract, surfaces/kotlin-contract]
 
 permissions:
   contents: read

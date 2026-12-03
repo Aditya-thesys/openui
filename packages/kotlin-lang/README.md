@@ -1,11 +1,11 @@
-# OpenUI for Kotlin and Jetpack Compose 0.0.1
+# OpenUI for Kotlin and Jetpack Compose 0.1.0
 
 Render OpenUI Lang, the compact UI language an LLM streams, as native Compose views. Text renders while the model
-writes; buttons, forms, state, queries and mutations behave as in `@openuidev/react-lang` 1.2 with `react-ui`.
+writes; buttons, forms, state, queries and mutations behave as in `@openuidev/react-lang` 1.3 with `react-ui`.
 
 | Artifact | What |
 | --- | --- |
-| `com.openui:openui-lang` | parser and headless runtime (`com.openui.lang`), a port of `@openuidev/lang-core` 1.2; Kotlin stdlib only |
+| `com.openui:openui-lang` | parser and headless runtime (`com.openui.lang`), a port of `@openuidev/lang-core` 1.3; Kotlin stdlib only |
 | `com.openui:openui` | the Compose runtime: rendering, state, queries, actions, forms, the component API |
 | `com.openui:openui-ksp`, plugin `com.openui` | the KSP processor (build time only); the plugin adds runtime and processor, registers `openuiExportSpec` |
 
@@ -30,14 +30,14 @@ Then add `mavenLocal()` to `pluginManagement.repositories` and `dependencyResolu
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")   // required; the build says so when it is missing
-    id("com.openui") version "0.0.1"            // adds com.openui:openui, KSP and openui-ksp
+    id("com.openui") version "0.1.0"            // adds com.openui:openui, KSP and openui-ksp
 }
 openui { library = "AppLibrary" }               // the library openuiExportSpec writes
 ```
 
 Add no KSP plugin line, `com.openui:openui` or `openui-ksp`: the plugin adds them at its version. Supported versions
 (only these): Gradle 9.8.2 (JDK 17+), Kotlin and the Compose compiler 2.4.21, Android Gradle plugin 9.5.3, KSP
-2.3.14 (from the plugin; a newer one your build applies wins), Compose 1.12.2 (AndroidX Compose 1.12 on Android),
+2.3.14 (from the plugin; a newer one your build applies wins), Compose Multiplatform 1.12.2 (on Android, AndroidX Compose 1.12.1+ or the Compose BOM),
 minSdk 26, compileSdk 37.2, Java 17 bytecode. Without the plugin: KSP 2.3.14, `implementation("com.openui:openui")`,
 `ksp("com.openui:openui-ksp")`, `ksp("org.jetbrains.kotlin:kotlin-compiler-embeddable:<your Kotlin>")`, KSP options
 `openui.library` and `openui.moduleName` (without it no module object).
@@ -256,8 +256,9 @@ val AppTools = openUITools { on(GetWeatherTool) { args -> api.weather(args.city)
 - Types as props, encoded by OpenUI (no `@Serializable` needed; an existing one works). A handler of the wrong
   return type does not compile. Use string IDs: numbers lose precision above 2^53.
 - Handlers run on the main thread. An exception is `tool-error` with the handler's own message appended, as
-  react-lang (`Query "x" failed: connection refused`; OpenUI never adds the arguments or results); a call nothing answers is `tool-not-found` (hint: the
-  answered names), only when called. `tool("name") { ... }` answers by name (not in
+  react-lang (`Query "x" failed: connection refused`; OpenUI never adds the arguments or results); with `tools` passed, a call nothing answers is `tool-not-found`
+  (hint: the answered names), only when called. With no `tools` (react-lang without a `toolProvider`), queries
+  keep their defaults and nothing is reported. `tool("name") { ... }` answers by name (not in
   the spec); `OpenUIToolProvider { name, args -> ... }` plugs in any source (MCP).
 - `OpenUITools(mapOf("search" to { args -> ... }))` is the function-map provider (react Renderer's function map,
   Swift `OpenUITools`); `names` lists its tools. A provider throws `OpenUIToolNotFound(name, available)` for a
@@ -367,12 +368,12 @@ An API that rejects its input (`OpenUIState.fromJson`) throws `OpenUIException`,
 - No error boundary (Compose cannot catch in composables); library components never throw.
 - A typed field cannot go inside a react-ui-style `Form` or `FormControl` whose signature lists only the built-in
   inputs: it stands alone or in your `OpenUIForm`, and the model reads it through a `$variable`.
-- `onStateUpdate` fires once per change (react-lang 1.2: twice for a form-field edit).
+- `onStateUpdate` fires once per change (react-lang 1.3: twice for a form-field edit).
 - Union props are checked: a number or boolean given to a union with a `String` case is its text; any other value
-  fitting no case, a lone component in a union of values too, is `type-mismatch` and dropped (react-lang 1.2
+  fitting no case, a lone component in a union of values too, is `type-mismatch` and dropped (react-lang 1.3
   passes it unchecked).
-- A form without an entry sends `formState {}` (react-lang 1.2: the whole page state); a form field's shown literal
-  is submitted (react-lang 1.2: not stored).
+- A form without an entry sends `formState {}` (react-lang 1.3: the whole page state); a form field's shown literal
+  is submitted (react-lang 1.3: not stored).
 - `mergeStatements` skips an incomplete patch statement (unclosed string or bracket) instead of merging it.
 - A plan stops when its message is replaced (React: on unmount); `tools` going to or from null drops cached results.
 - No `prompt()`: the backend builds the prompt from the exported spec.

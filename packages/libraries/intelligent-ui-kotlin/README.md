@@ -30,8 +30,28 @@ dependencies {
 }
 ```
 
+There are two artifacts, built from the same sources:
+
+| Target | Artifact | Compiled against |
+| --- | --- | --- |
+| Desktop JVM | `com.openui:openui-intelligent-ui` | JetBrains Compose |
+| Android | `com.openui:openui-intelligent-ui-android` | AndroidX Compose |
+
+An Android app must use the Android one. Compose's Popup, Path, key events and bitmaps compile to
+different classes on the two platforms, so the desktop jar fails on a device with
+`NoClassDefFoundError` as soon as a view uses one of them.
+
+```kotlin
+// app/build.gradle.kts of an Android app (minSdk 26)
+dependencies {
+    implementation("com.openui:openui-intelligent-ui-android:0.0.1")
+}
+```
+
+Images load over the network, so the app needs the `INTERNET` permission.
+
 The runtime's README (`packages/kotlin-lang/README.md`) lists the plugin's setup and the supported
-Kotlin, Compose and Gradle versions.
+Kotlin, Compose, Gradle and Android Gradle plugin versions.
 
 ## Use
 
@@ -143,6 +163,20 @@ The tests render through `OpenUIView` on the desktop JVM with Skia (`RenderHarne
 `SpecParityTest` (the spec), `GalleryTest` (every program of `fixtures/Examples`, shown whole and
 streamed), `StreamingTest`, and each group's own tests. If KSP reports "Number of loaded files in
 snapshots differs", run `./gradlew :openui-intelligent-ui:clean` first.
+
+The Android artifact (`:openui-intelligent-ui-android`) is part of the build only when an Android SDK
+is found (`ANDROID_HOME`, or `sdk.dir` in `local.properties`), so the desktop library and its tests
+build without one. It compiles `openui-intelligent-ui/src/main/kotlin` again; the only code that
+differs per platform is `PlatformImage.kt` (image decoding), in `openui-intelligent-ui/src/desktop`
+and in the Android module. Keep desktop-only and Android-only APIs out of the shared sources.
+
+```sh
+./gradlew :openui-intelligent-ui-android:assembleRelease
+```
+
+It has no tests of its own yet: it was checked by hand on an API 36 emulator, where all 66 example
+programs open and the inputs, pickers and images work. It compiles against SDK 37.0, where the
+runtime's README names 37.2.
 
 Screenshots of every example program, light and dark, 800dp wide at scale 2:
 

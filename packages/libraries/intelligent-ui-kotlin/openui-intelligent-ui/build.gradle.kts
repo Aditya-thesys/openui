@@ -2,7 +2,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // Intelligent UI (:openui-intelligent-ui): upstream's Intelligent UI library as Compose views, written
 // with the typed API of com.openui:openui. It depends on the runtime and on Compose foundation only
-// (the runtime's own Compose version): no Material, no web view, no desktop or Android dependency.
+// (the runtime's own Compose version): no Material, no web view. This is the desktop JVM artifact; :openui-intelligent-ui-android
+// compiles the same sources for Android.
 // The render tests run on the desktop JVM with the Skia runtime of the machine running them.
 plugins {
     kotlin("jvm")
@@ -13,6 +14,8 @@ apply(from = rootDir.resolve("../../kotlin-lang/gradle/skiko.gradle.kts"))
 
 kotlin {
     explicitApi()
+    // The desktop half of the few platform pieces (see openui-intelligent-ui-android for the other).
+    sourceSets["main"].kotlin.srcDir("src/desktop/kotlin")
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
     }

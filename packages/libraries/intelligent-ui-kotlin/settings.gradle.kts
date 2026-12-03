@@ -22,3 +22,5 @@ rootProject.name = "intelligent-ui-kotlin"
 includeBuild("../../kotlin-lang")
 
 include(":openui-intelligent-ui")
+// The Android artifact needs the Android SDK; without one the desktop library and its tests still build.
+if (System.getenv("ANDROID_HOME") != null || file("local.properties").exists()) include(":openui-intelligent-ui-android")

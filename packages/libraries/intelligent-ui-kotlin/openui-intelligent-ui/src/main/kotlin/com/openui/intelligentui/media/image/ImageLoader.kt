@@ -6,11 +6,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.toComposeImageBitmap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.jetbrains.skia.Image
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URI
@@ -86,9 +84,7 @@ internal fun imageSource(value: String): String? {
 internal fun decodePhoto(bytes: ByteArray): ImageBitmap? {
     if (bytes.isEmpty() || bytes.size > MAX_BYTES) return null
     return try {
-        Image.makeFromEncoded(bytes).use { image ->
-            if (image.width.toLong() * image.height > MAX_PIXELS) null else image.toComposeImageBitmap()
-        }
+        decodeImageBitmap(bytes, MAX_PIXELS)
     } catch (_: Exception) {
         null
     }

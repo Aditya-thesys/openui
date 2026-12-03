@@ -1,0 +1,18 @@
+{
+  "name": "@openuidev/native-contract",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The DevX contract suite of the native renderers (swift-lang, kotlin-lang): scenarios and react-lang's captured behaviour",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "capture": "node scripts/capture.mjs"
+  },
+  "devDependencies": {
+    "@openuidev/lang-core": "workspace:^",
+    "@openuidev/react-lang": "workspace:^",
+    "jsdom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  }
+}

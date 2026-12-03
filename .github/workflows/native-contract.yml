@@ -1,0 +1,94 @@
+name: Native contract
+
+# The DevX contract suites of the native renderers (packages/native-contract): react-lang's captured
+# behaviour against swift-lang (macOS) and kotlin-lang (Linux, JVM). Strict and slow, so it runs nightly
+# and on demand, not on every pull request (swift-lang.yml and kotlin-lang.yml build and test the
+# packages on their changes). A job whose package is not in the checkout does nothing. A suite fails
+# when it cannot run (no node, packages not built). No secrets.
+# Real time in the scenarios (settles, waits, tool delays) is scaled on both sides by
+# OPENUI_CONTRACT_TIME_SCALE (default 3) so a slow runner keeps each step's order of events; hosted
+# runners render several times slower than a laptop, so CI scales by 8.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: read
+
+env:
+  OPENUI_CONTRACT_TIME_SCALE: "8"
+
+jobs:
+  swift:
+    # swift-lang needs Swift 6.4 (Xcode 27): @OpenUIComponent puts a body macro on `var body`.
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - id: has
+        run: echo "suite=$([ -d packages/swift-lang/Tests/OpenUIContractTests ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+      - if: steps.has.outputs.suite == 'yes'
+        run: sudo xcode-select -s /Applications/Xcode_27.0.app && swift --version
+      - if: steps.has.outputs.suite == 'yes'
+        uses: pnpm/action-setup@v6
+      - if: steps.has.outputs.suite == 'yes'
+        uses: actions/setup-node@v4
+        with:
+          node-version: v24.22.1
+          cache: pnpm
+          cache-dependency-path: "pnpm-lock.yaml"
+      - name: Install and build the contract packages
+        if: steps.has.outputs.suite == 'yes'
+        run: pnpm install --frozen-lockfile --filter "@openuidev/native-contract..."
+      - name: Swift contract suite
+        if: steps.has.outputs.suite == 'yes'
+        working-directory: packages/swift-lang
+        env:
+          OPENUI_CONTRACT_REPORT: ${{ runner.temp }}/openui-contract-swift.json
+        run: swift test --filter OpenUIContractTests
+      - if: always() && steps.has.outputs.suite == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-contract-swift
+          path: |
+            ${{ runner.temp }}/openui-contract-swift.json
+            packages/swift-lang/.build/openui-contract-native-swift
+          if-no-files-found: ignore
+
+  kotlin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - id: has
+        run: echo "suite=$([ -d packages/kotlin-lang/openui-contract ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+      - if: steps.has.outputs.suite == 'yes'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - if: steps.has.outputs.suite == 'yes'
+        uses: gradle/actions/setup-gradle@v4
+      - if: steps.has.outputs.suite == 'yes'
+        uses: pnpm/action-setup@v6
+      - if: steps.has.outputs.suite == 'yes'
+        uses: actions/setup-node@v4
+        with:
+          node-version: v24.22.1
+          cache: pnpm
+          cache-dependency-path: "pnpm-lock.yaml"
+      - name: Install and build the contract packages
+        if: steps.has.outputs.suite == 'yes'
+        run: pnpm install --frozen-lockfile --filter "@openuidev/native-contract..."
+      - name: Kotlin contract suite
+        if: steps.has.outputs.suite == 'yes'
+        working-directory: packages/kotlin-lang
+        run: ./gradlew :openui-contract:contractTest --continue
+      - if: always() && steps.has.outputs.suite == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-contract-kotlin
+          path: packages/kotlin-lang/openui-contract/build/contract-results
+          if-no-files-found: ignore

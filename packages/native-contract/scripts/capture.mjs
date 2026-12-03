@@ -489,7 +489,13 @@ function buildLibrary(scn) {
 }
 
 // ─────────────────────────── tools ───────────────────────────
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Real time is scaled (settles, waits and tool delays alike) as the native suites scale theirs, so
+// react's own render time (act(), jsdom) stays small against a step on a slow or loaded machine:
+// OPENUI_CONTRACT_TIME_SCALE, default 3. A refresh interval is written in seconds in the program and
+// cannot scale: tools-refresh-interval runs at 1.
+const TIME_SCALE = Number(process.env.OPENUI_CONTRACT_TIME_SCALE) || 3;
+let scale = TIME_SCALE;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms * scale));
 function buildTools(scn) {
   if (scn.toolProvider === null) return null;
   const map = {};
@@ -617,6 +623,7 @@ async function runMerge(scn) {
 
 async function runScenario(scn) {
   if (scn.merge) return runMerge(scn);
+  scale = scn.id === "tools-refresh-interval" ? 1 : TIME_SCALE;
   const library = buildLibrary(scn);
   const spec = library.toSpec();
   REC = { events: [], stepLabel: "mount", isStreaming: false };

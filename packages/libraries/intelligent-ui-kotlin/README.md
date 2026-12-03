@@ -25,10 +25,10 @@ includeBuild("../openui/packages/libraries/intelligent-ui-kotlin")   // the path
 // app/build.gradle.kts
 plugins {
     id("org.jetbrains.kotlin.plugin.compose")
-    id("com.openui") version "0.0.1"
+    id("com.openui") version "0.1.0"
 }
 dependencies {
-    implementation("com.openui:openui-intelligent-ui:0.0.1")
+    implementation("com.openui:openui-intelligent-ui:0.1.0")
 }
 ```
 
@@ -46,7 +46,7 @@ different classes on the two platforms, so the desktop jar fails on a device wit
 ```kotlin
 // app/build.gradle.kts of an Android app (minSdk 26)
 dependencies {
-    implementation("com.openui:openui-intelligent-ui-android:0.0.1")
+    implementation("com.openui:openui-intelligent-ui-android:0.1.0")
 }
 ```
 

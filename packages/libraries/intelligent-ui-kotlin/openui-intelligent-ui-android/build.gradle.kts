@@ -34,5 +34,5 @@ openui {
 }
 
 dependencies {
-    api("com.openui:openui:0.0.1")
+    api("com.openui:openui:${project.version}")
 }

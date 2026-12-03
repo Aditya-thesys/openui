@@ -32,7 +32,7 @@ openui {
 }
 
 dependencies {
-    api("com.openui:openui:0.0.1")
+    api("com.openui:openui:${project.version}")
     testImplementation(kotlin("test"))
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     // Desktop rendering for the render tests, for the OS the tests run on (tests never ship).

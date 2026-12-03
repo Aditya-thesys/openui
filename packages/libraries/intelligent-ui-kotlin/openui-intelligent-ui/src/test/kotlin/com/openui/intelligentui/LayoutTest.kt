@@ -131,6 +131,24 @@ class LayoutTest {
         assertTrue(at("A long title that will have to wrap inside the row").right <= 390.5f)
     }
 
+    // A row whose buttons leave its text almost no room wraps, so the text is never a column of letters.
+    @Test
+    fun aCrowdedRowWrapsInsteadOfSqueezingItsText() = layoutScreen {
+        show(
+            "root = Col([" +
+                "Row([Button(\"Submit request\", null, null, null, null, null, null, true), Caption(\"We reply within a day\")]), " +
+                "Row([Button(\"Choose the MacBook Air\"), Button(\"Choose the Dell XPS 13\"), Button(\"Choose the ThinkPad X1\")])" +
+                "], 4)\n",
+        )
+        assertEquals(emptyList(), lastErrors.map { it.message })
+        val note = at("We reply within a day")
+        assertTrue(note.top >= at("Submit request").bottom, "the caption moves under the button: $note")
+        assertTrue(note.height < 30f, "the caption is one line: $note")
+        val third = at("Choose the ThinkPad X1")
+        assertTrue(third.top >= at("Choose the MacBook Air").bottom, "the third button starts a new line: $third")
+        assertTrue(third.height < 30f, "its label is one line: $third")
+    }
+
     // ---- Box ----
 
     @Test

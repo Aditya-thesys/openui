@@ -284,6 +284,9 @@ private class OIUFlexEntry(val measurable: Measurable, val placed: OIUPlacedChil
     var placeable: Placeable? = null
 }
 
+/** The least width a shrinking row item (text, a container) is worth drawing in: below it words break apart. */
+private val MIN_SHRINK_SHARE = 72.dp
+
 /** CSS flexbox as the library's containers use it: one line or wrapped lines, gap or flow margins. */
 private class OIUFlexPolicy(
     private val spec: OIUPanelSpec,
@@ -370,11 +373,19 @@ private class OIUFlexPolicy(
             // Items that keep their own width first, then the shrinkable ones share what is left (the
             // last ones first: a row's value at the end is short, its label may wrap), then the grow.
             for (e in entries) if (e.grow <= 0f && (e.role == OIUFlexRole.Rigid || e.role == OIUFlexRole.Photo)) {
-                val max = if (e.role == OIUFlexRole.Photo) (c.maxWidth / 3).coerceIn(120.dp.roundToPx(), 200.dp.roundToPx()).coerceAtMost(remaining) else remaining
+                // A rigid item is measured against the whole row, never against what is left of it: squeezed
+                // into the leftover it would break its label into a tower of short lines.
+                val max = if (e.role == OIUFlexRole.Photo) (c.maxWidth / 3).coerceIn(120.dp.roundToPx(), 200.dp.roundToPx()).coerceAtMost(remaining) else c.maxWidth
                 val min = if (e.role == OIUFlexRole.Photo) max else 0
                 e.placeable = e.measurable.measure(Constraints(min, max, 0, c.maxHeight)).also { remaining -= it.width }
             }
             val shrinking = entries.filter { it.grow <= 0f && it.placeable == null }
+            // The rigid items do not fit on one line, or leave the others less than a word's width
+            // (a full-width Button beside a Caption): the row breaks into lines, as a narrow screen needs.
+            // Upstream's CSS lets such a row overflow its container instead.
+            if (remaining < 0 || shrinking.isNotEmpty() && remaining / shrinking.size < MIN_SHRINK_SHARE.roundToPx()) {
+                return wrappedRow(entries, c)
+            }
             shrinking.asReversed().forEachIndexed { done, e ->
                 val share = max(0, remaining) / (shrinking.size - done)
                 e.placeable = e.measurable.measure(Constraints(0, share, 0, c.maxHeight)).also { remaining -= it.width }
@@ -405,7 +416,8 @@ private class OIUFlexPolicy(
     /** `flex-wrap: wrap`: items at their own width, broken into lines; a line's free space goes to its growing items. */
     private fun MeasureScope.wrappedRow(entries: List<OIUFlexEntry>, c: Constraints): MeasureResult {
         val gapPx = gap.roundToPx()
-        for (e in entries) e.placeable = e.measurable.measure(Constraints(0, c.maxWidth, 0, c.maxHeight))
+        // An item the one-line pass already measured keeps that measurement (a view is measured once).
+        for (e in entries) if (e.placeable == null) e.placeable = e.measurable.measure(Constraints(0, c.maxWidth, 0, c.maxHeight))
         val lines = ArrayList<List<OIUFlexEntry>>()
         var line = ArrayList<OIUFlexEntry>()
         var x = 0

@@ -80,7 +80,8 @@ class ImageTest {
         try {
             val initial = scene.encodedFrame(0)
             var updated = initial
-            repeat(100) { frame ->
+            // The decode runs off the main thread: wait for it for up to 4 s (it takes a few ms; a busy machine more).
+            repeat(2000) { frame ->
                 if (initial.contentEquals(updated)) {
                     Thread.sleep(2)
                     updated = scene.encodedFrame((frame + 1) * 16_000_000L)

@@ -30,7 +30,12 @@ pnpm --filter @openuidev/native-contract capture --out <dir>   # add an id subst
 Both suites run `node scripts/capture.mjs` at test time into a build folder, run every scenario, write their
 observations and have `scripts/compare.mjs` judge them. To use an existing capture folder instead, set
 `OPENUI_CONTRACT_DIR=<dir>` (Kotlin: also `-Popenui.contractDir=<dir>`). Without node or the installed and built
-packages a suite fails; `OPENUI_CONTRACT_SKIP=1` skips it instead. CI: `.github/workflows/native-contract.yml`.
+packages a suite fails; `OPENUI_CONTRACT_SKIP=1` skips it instead. CI: `.github/workflows/native-contract.yml`
+(nightly and on demand).
+
+Scenario time is real time scaled by `OPENUI_CONTRACT_TIME_SCALE` (default 3) in the capture and in both suites
+alike: settles, waits and tool delays (not `tools-refresh-interval`, whose interval is written in seconds), so each
+runtime's own render time stays small against a step on a slow or loaded machine.
 
 ```sh
 cd packages/swift-lang && swift test --filter OpenUIContractTests

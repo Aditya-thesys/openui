@@ -13,8 +13,10 @@ same library exists for SwiftUI (`packages/libraries/intelligent-ui-swift`).
 
 ## Install
 
-Not published yet. Build it with this repository's runtime: include it as a build and depend on it
-next to the `com.openui` Gradle plugin, which adds the runtime and its processor.
+Not published to a remote repository yet. It is packaged as the runtime packages its own artifacts:
+the same coordinates (group `com.openui`, the runtime's version), the same POM, sources and javadoc
+jars. Until it is published, include it as a build and depend on it next to the `com.openui` Gradle
+plugin, which adds the runtime and its processor.
 
 ```kotlin
 // settings.gradle.kts
@@ -75,11 +77,24 @@ functions. Without an `IntelligentUITheme` the views follow the system's mode by
 sets your own colours, type, radii and spacing. Read the theme in your own components with
 `IntelligentUITheme.colors`, `.typography`, `.radii` and `.spacing`.
 
-The runtime writes no prompt: the backend builds it from the exported spec with lang-core's
-`generateSystemPrompt`, as for any OpenUI library. Use this library's spec (`specJson`, or the
-plugin's `openuiExportSpec`), not upstream's JS package, which offers YouTube and HtmlView. This
-library holds no prompt options: take upstream's `promptOptions`, less the clause naming HtmlView
-(see `fixtures/reference.mjs`).
+## Export the spec for your backend
+
+The library exports its spec and nothing else, as any OpenUI for Kotlin library does: no prompt and
+no prompt options. The backend builds the prompt from the spec with lang-core's
+`generateSystemPrompt` (see the runtime's README, "Export the spec + backend").
+
+```sh
+./gradlew :openui-intelligent-ui:openuiExportSpec     # writes openui-intelligent-ui/build/openui/openui-spec.json
+```
+
+`-Popenui.specFile=...` sets the path. The Android module has the same task and writes the same
+file. In code the same JSON is `OpenUILibrary.IntelligentUI.specJson`. An app that extends the
+library exports its own: `val AppLibrary = OpenUILibrary.IntelligentUI.extend(...)` with
+`openui { library = "AppLibrary" }`, then `./gradlew :app:openuiExportSpec`.
+
+Use this spec, not upstream's JS package, which offers YouTube and HtmlView. For prompt options,
+take upstream's `promptOptions` on the backend, less the clause naming HtmlView (see
+`fixtures/reference.mjs`).
 
 ## Components
 
@@ -112,7 +127,9 @@ system clock and time zone, `@Random`, `@Pick` and `@Shuffle` `Math.random()`.
 What the model sees:
 
 - YouTube and HtmlView are left out (they need a web view), from the components, the "Media and
-  data" and "Drawing" groups and the schema. Nothing else differs from upstream's spec.
+  data" and "Drawing" groups and the schema.
+- Each schema `$defs` entry carries an `id`, which the runtime writes and the prompt never reads.
+  Nothing else differs from upstream's spec.
 
 What the app draws:
 
@@ -174,7 +191,15 @@ and in the Android module. Keep desktop-only and Android-only APIs out of the sh
 ./gradlew :openui-intelligent-ui-android:assembleRelease
 ```
 
-It has no tests of its own yet: it was checked by hand on an API 36 emulator, where all 66 example
+Publish both artifacts as kotlin-lang publishes its own (publish the runtime and the plugin from
+`packages/kotlin-lang` first):
+
+```sh
+./gradlew publishToMavenLocal
+./gradlew publishAllToLocalRepository -Popenui.localRepo=/path/to/repo
+```
+
+The Android artifact has no tests of its own yet: it was checked by hand on an API 36 emulator, where all 66 example
 programs open and the inputs, pickers and images work. It compiles against SDK 37.0, where the
 runtime's README names 37.2.
 

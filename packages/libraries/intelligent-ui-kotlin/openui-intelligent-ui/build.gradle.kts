@@ -23,11 +23,12 @@ kotlin {
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
-    withSourcesJar()
 }
 
 openui {
     moduleName.set("IntelligentUI")
+    // The library openuiExportSpec writes: OpenUILibrary.IntelligentUI (IntelligentUI.kt).
+    library.set("IntelligentUI")
 }
 
 dependencies {

@@ -206,6 +206,19 @@ object Contract {
         val t0 = System.nanoTime()
         lateinit var scene: ImageComposeScene
 
+        /**
+         * Real time is scaled (settles, waits and tool delays alike) so the renderer's own scheduling
+         * (recompositions, coroutine hops) fits inside a step on a slow or loaded machine as react's act()
+         * flushes promises: OPENUI_CONTRACT_TIME_SCALE (-Dopenui.contractTimeScale), default 3. A refresh
+         * interval is written in seconds in the program and cannot scale: tools-refresh-interval runs at 1.
+         */
+        val scale: Double = if (scn["id"]?.stringOrNull() == "tools-refresh-interval") 1.0
+            else (System.getProperty("openui.contractTimeScale")?.takeIf { it.isNotEmpty() } ?: System.getenv("OPENUI_CONTRACT_TIME_SCALE"))
+                ?.toDoubleOrNull() ?: 3.0
+
+        /** [ms] of scenario time in real milliseconds. */
+        fun scaled(ms: Double): Long = (ms * scale).toLong()
+
         fun buildTools(): OpenUIToolProvider? {
             if (scn.keys.contains("toolProvider") && scn["toolProvider"]!!.isNull) return null
             val specs = (scn["tools"] as? OpenUIObject) ?: OpenUIObject.EMPTY
@@ -218,7 +231,7 @@ object Contract {
                 val call = counters.merge(name, 1, Int::plus)!!
                 rec.add("toolCall", jo("tool" to j(name), "call" to j(call), "args" to arguments))
                 val delays = t["delays"] as? OpenUIArray
-                val ms = (delays?.getOrNull(call - 1)?.numberOrNull() ?: if (delays != null) 0.0 else t["delayMs"]?.numberOrNull() ?: 0.0).toLong()
+                val ms = scaled(delays?.getOrNull(call - 1)?.numberOrNull() ?: if (delays != null) 0.0 else t["delayMs"]?.numberOrNull() ?: 0.0)
                 if (ms > 0) delay(ms)
                 val failCalls = t["failCalls"] as? OpenUIArray
                 val fails = if (failCalls != null) failCalls.items.any { it.numberOrNull()?.toInt() == call } else t["throws"] != null
@@ -378,7 +391,7 @@ object Contract {
                         generation++
                         mounted = true
                     }
-                    step.keys.contains("wait") -> settle(step["wait"]!!.numberOrNull()!!.toLong())
+                    step.keys.contains("wait") -> settle(scaled(step["wait"]!!.numberOrNull()!!))
                     else -> {
                         val kind = listOf("press", "forcePress", "type", "focus", "blur", "set").first { step.keys.contains(it) }
                         val t = step[kind]!!.stringOrNull()!!
@@ -390,7 +403,7 @@ object Contract {
                         }
                     }
                 }
-                settle((step["settle"] ?: scn["settle"])?.numberOrNull()?.toLong() ?: 15L)
+                settle(scaled((step["settle"] ?: scn["settle"])?.numberOrNull() ?: 15.0))
                 steps.add(snapshot(label, result))
             }
             mounted = false

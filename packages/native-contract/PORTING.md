@@ -102,7 +102,7 @@ shapes (`steps[]` with `step`, `result`, `tree`, `text`, `events`; its library's
   (`{state}`), `toolCall` (`{tool, call, args}`) and `toolResult` (`{tool, call, ok, value|error}`). A step's events
   are the ones recorded until its snapshot. Native mapping of actions: `continue_conversation` =
   `ContinueConversation` / `.continueConversation`; a library action = `Custom(name, params)` / `.custom`;
-  `open_url` = Kotlin `OpenUrl(url)`, while Swift sends links to the `openURL` environment value (record its URLs).
+  `open_url` = Kotlin `OpenUrl(url)` / Swift `.openURL(url, _)`.
 - **`result`** of each step: what the handle returned (`blocked: form invalid`, `plan started`, `ignored: disabled
 while streaming`, `target not found: …`; the merged text of an edit), null when nothing.
 - **`probe`** (`{loading, isStreaming}` transitions) and **`functionCall`** (`{name, args}`) events.

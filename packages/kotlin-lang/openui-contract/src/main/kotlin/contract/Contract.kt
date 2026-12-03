@@ -251,7 +251,8 @@ object Contract {
             val end = System.nanoTime() + ms * 1_000_000
             var frames = 0
             do {
-                scene.render(System.nanoTime() - t0)
+                // The frame is a native 800x8000 image: closed now, or the native memory waits for the GC.
+                scene.render(System.nanoTime() - t0).close()
                 frames++
                 delay(1)
             } while (System.nanoTime() < end || frames < 3)

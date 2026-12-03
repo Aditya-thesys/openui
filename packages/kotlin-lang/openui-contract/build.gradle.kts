@@ -42,6 +42,9 @@ ksp {
 
 val contractDir: String? = providers.gradleProperty("openui.contractDir").orElse(providers.environmentVariable("OPENUI_CONTRACT_DIR")).orNull
 val contractSkip: String = providers.environmentVariable("OPENUI_CONTRACT_SKIP").orElse("").get()
+// Scales the scenarios' settles, waits and tool delays (Contract.kt Runner.scale); default 3.
+val contractTimeScale: String = providers.gradleProperty("openui.contractTimeScale")
+    .orElse(providers.environmentVariable("OPENUI_CONTRACT_TIME_SCALE")).orElse("").get()
 val resultsDir = layout.buildDirectory.dir("contract-results").get().asFile
 val nativeContract: String = rootDir.resolve("../native-contract").canonicalPath
 val captureDir = layout.buildDirectory.dir("openui-contract").get().asFile
@@ -66,6 +69,7 @@ tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     contractDir?.let { systemProperty("openui.contractDir", it) }
     systemProperty("openui.contractSkip", contractSkip)
+    systemProperty("openui.contractTimeScale", contractTimeScale)
     systemProperty("openui.contractResults", resultsDir.path)
     systemProperty("openui.nativeContract", nativeContract)
     systemProperty("openui.contractCapture", captureDir.path)

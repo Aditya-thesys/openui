@@ -6,7 +6,8 @@ name: Native contract
 # packages on their changes). A job whose package is not in the checkout does nothing. A suite fails
 # when it cannot run (no node, packages not built). No secrets.
 # Real time in the scenarios (settles, waits, tool delays) is scaled on both sides by
-# OPENUI_CONTRACT_TIME_SCALE (default 3) so a slow runner keeps each step's order of events.
+# OPENUI_CONTRACT_TIME_SCALE (default 3) so a slow runner keeps each step's order of events; hosted
+# runners render several times slower than a laptop, so CI scales by 8.
 
 on:
   workflow_dispatch:
@@ -17,6 +18,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  OPENUI_CONTRACT_TIME_SCALE: "8"
 
 jobs:
   swift:

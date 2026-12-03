@@ -757,7 +757,7 @@ const ACTIONS = [
     program: prog(`root = Button("Docs", @OpenUrl("https://example.com/a?b=1"))`),
     steps: [{ press: "Button" }],
     observe: "onAction {type:'open_url', params:{url}, humanFriendlyMessage:''}.",
-    native: "Swift: links never reach onAction (openURL env); Kotlin: OpenUrl(url) event. react: onAction.",
+    native: "Swift: .openURL(url, _) event to onOpenUIAction; Kotlin: OpenUrl(url) event. react: onAction. None opens the link itself.",
   },
   {
     id: "actions-set-increment",

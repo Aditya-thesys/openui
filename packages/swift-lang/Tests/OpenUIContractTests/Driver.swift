@@ -90,14 +90,6 @@ final class ScenarioRunner {
         }
         return AnyView(
             view
-                .environment(\.openURL, OpenURLAction { url in
-                    MainActor.assumeIsolated {
-                        CRec.record("onAction", ["event": ["type": "open_url", "params": ["url": url.absoluteString],
-                                                           "humanFriendlyMessage": "", "formName": NSNull(),
-                                                           "formState": "<not observable: openURL>"] as [String: Any]])
-                    }
-                    return .handled
-                })
                 .frame(width: 358, alignment: .topLeading)
                 .onPreferenceChange(CTreeKey.self) { tree in MainActor.assumeIsolated { CRec.tree = tree } })
     }

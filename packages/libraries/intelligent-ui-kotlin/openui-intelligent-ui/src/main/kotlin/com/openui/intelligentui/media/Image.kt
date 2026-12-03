@@ -22,7 +22,7 @@ import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIName
 import com.openui.compose.LocalOpenUIIsStreaming
 
-internal enum class OIUImageFit { cover, contain }
+public enum class OIUImageFit { cover, contain }
 
 internal fun imageRatio(value: Double?): Float =
     value?.takeIf { it > 0.2 && it < 5.0 }?.toFloat() ?: 1.5f
@@ -31,7 +31,7 @@ internal fun imageRatio(value: Double?): Float =
 @OpenUIName("Image")
 @OpenUIComponent
 @Composable
-internal fun OIUImage(
+public fun OIUImage(
     src: String,
     alt: String,
     aspectRatio: Double? = null,
@@ -43,8 +43,8 @@ internal fun OIUImage(
     val shape = theme.shape(radius ?: OIURadius.Word(OIURadiusWord.lg)) ?: RectangleShape
     val label = JsWhitespace.trim(alt)
     val source = if (LocalOpenUIIsStreaming.current) null else imageSource(src)
-    val loader = LocalOIUImageLoader.current
-    val cache = LocalOIUImageCache.current ?: remember(loader) { PhotoCache() }
+    val loader = LocalIntelligentUIImageLoader.current
+    val cache = LocalOIUImageCache.current
     val bitmap = source?.let { rememberPhoto(it, loader, cache) }
 
     BoxWithConstraints(modifier) {

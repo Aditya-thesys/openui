@@ -14,30 +14,30 @@ import com.openui.intelligentui.drawing.model.SvgShape
 import com.openui.intelligentui.drawing.model.SvgShapes
 import com.openui.intelligentui.text
 
-internal sealed interface SvgChild {
-    @JvmInline value class Shape(val v: SvgLeaf) : SvgChild
-    @JvmInline value class Group(val v: OIUGComponent) : SvgChild
+public sealed interface SvgChild {
+    @JvmInline public value class Shape(public val v: SvgLeaf) : SvgChild
+    @JvmInline public value class Group(public val v: OIUGComponent) : SvgChild
 }
 
-internal sealed interface SvgLeaf {
-    @JvmInline value class Circle(val v: OIUCircleComponent) : SvgLeaf
-    @JvmInline value class Ellipse(val v: OIUEllipseComponent) : SvgLeaf
-    @JvmInline value class Rect(val v: OIURectComponent) : SvgLeaf
-    @JvmInline value class Line(val v: OIULineComponent) : SvgLeaf
-    @JvmInline value class Path(val v: OIUPathComponent) : SvgLeaf
-    @JvmInline value class Polyline(val v: OIUPolylineComponent) : SvgLeaf
-    @JvmInline value class Polygon(val v: OIUPolygonComponent) : SvgLeaf
-    @JvmInline value class SvgText(val v: OIUSvgTextComponent) : SvgLeaf
+public sealed interface SvgLeaf {
+    @JvmInline public value class Circle(public val v: OIUCircleComponent) : SvgLeaf
+    @JvmInline public value class Ellipse(public val v: OIUEllipseComponent) : SvgLeaf
+    @JvmInline public value class Rect(public val v: OIURectComponent) : SvgLeaf
+    @JvmInline public value class Line(public val v: OIULineComponent) : SvgLeaf
+    @JvmInline public value class Path(public val v: OIUPathComponent) : SvgLeaf
+    @JvmInline public value class Polyline(public val v: OIUPolylineComponent) : SvgLeaf
+    @JvmInline public value class Polygon(public val v: OIUPolygonComponent) : SvgLeaf
+    @JvmInline public value class SvgText(public val v: OIUSvgTextComponent) : SvgLeaf
 }
 
-internal enum class SvgAnchor { start, middle, end }
-internal enum class SvgWeight { normal, medium, semibold }
+public enum class SvgAnchor { start, middle, end }
+public enum class SvgWeight { normal, medium, semibold }
 
 /** A drawing for steps, parts, mechanisms, diagrams and layouts. Scales to its width; its shapes take expressions, so state can move them. label says in a few words what it shows, for screen readers: always give one. */
 @OpenUIName("Svg")
 @OpenUIComponent
 @Composable
-internal fun OIUSvg(
+public fun OIUSvg(
     children: List<SvgChild>,
     viewBox: String,
     label: String? = null,
@@ -64,7 +64,7 @@ internal fun OIUSvg(
 @OpenUIName("G")
 @OpenUIComponent
 @Composable
-internal fun OIUG(
+public fun OIUG(
     children: List<SvgLeaf>,
     transform: String? = null,
     opacity: Double? = null,
@@ -94,7 +94,7 @@ private fun SvgLeaf.shape(): SvgShape.Leaf? = when (this) {
 @OpenUIName("Circle")
 @OpenUIComponent
 @Composable
-internal fun OIUCircle(
+public fun OIUCircle(
     cx: Double,
     cy: Double,
     r: Double,
@@ -114,7 +114,7 @@ internal fun OIUCircle(
 @OpenUIName("Ellipse")
 @OpenUIComponent
 @Composable
-internal fun OIUEllipse(
+public fun OIUEllipse(
     cx: Double,
     cy: Double,
     rx: Double,
@@ -135,7 +135,7 @@ internal fun OIUEllipse(
 @OpenUIName("Rect")
 @OpenUIComponent
 @Composable
-internal fun OIURect(
+public fun OIURect(
     x: Double,
     y: Double,
     width: Double,
@@ -157,7 +157,7 @@ internal fun OIURect(
 @OpenUIName("Line")
 @OpenUIComponent
 @Composable
-internal fun OIULine(
+public fun OIULine(
     x1: Double,
     y1: Double,
     x2: Double,
@@ -177,7 +177,7 @@ internal fun OIULine(
 @OpenUIName("Path")
 @OpenUIComponent
 @Composable
-internal fun OIUPath(
+public fun OIUPath(
     d: String,
     fill: OIUColor? = null,
     stroke: OIUColor? = null,
@@ -195,7 +195,7 @@ internal fun OIUPath(
 @OpenUIName("Polyline")
 @OpenUIComponent
 @Composable
-internal fun OIUPolyline(
+public fun OIUPolyline(
     points: String,
     fill: OIUColor? = null,
     stroke: OIUColor? = null,
@@ -213,7 +213,7 @@ internal fun OIUPolyline(
 @OpenUIName("Polygon")
 @OpenUIComponent
 @Composable
-internal fun OIUPolygon(
+public fun OIUPolygon(
     points: String,
     fill: OIUColor? = null,
     stroke: OIUColor? = null,
@@ -231,7 +231,7 @@ internal fun OIUPolygon(
 @OpenUIName("SvgText")
 @OpenUIComponent
 @Composable
-internal fun OIUSvgText(
+public fun OIUSvgText(
     text: String,
     x: Double,
     y: Double,

@@ -21,7 +21,7 @@ import com.openui.annotations.OpenUIName
 @OpenUIName("Math")
 @OpenUIComponent
 @Composable
-internal fun OIUMath(tex: String, inline: Boolean? = null, modifier: Modifier = Modifier) {
+public fun OIUMath(tex: String, inline: Boolean? = null, modifier: Modifier = Modifier) {
     val style = mathStyle(inheritedTextStyle, IntelligentUITheme.typography.code)
     if (inline == true) {
         BasicText(tex, modifier, style)

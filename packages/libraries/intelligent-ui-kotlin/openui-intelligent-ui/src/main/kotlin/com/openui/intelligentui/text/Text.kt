@@ -23,7 +23,7 @@ public enum class OIUTextWeight { normal, medium, semibold }
 @OpenUIName("Text")
 @OpenUIComponent
 @Composable
-internal fun OIUText(
+public fun OIUText(
     text: OIUSlot,
     size: OIUTextSize? = null,
     color: OIUColor? = null,

@@ -37,7 +37,7 @@ import com.openui.annotations.OpenUIName
 @OpenUIName("Link")
 @OpenUIComponent
 @Composable
-internal fun OIULink(text: String, url: String, modifier: Modifier = Modifier) {
+public fun OIULink(text: String, url: String, modifier: Modifier = Modifier) {
     val style = inheritedTextStyle
     val href = webUrl(url)
     if (href == null) {

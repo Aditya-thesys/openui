@@ -12,7 +12,7 @@ import com.openui.annotations.OpenUIName
 @OpenUIName("Label")
 @OpenUIComponent
 @Composable
-internal fun OIULabel(text: String, modifier: Modifier = Modifier) {
+public fun OIULabel(text: String, modifier: Modifier = Modifier) {
     val theme = IntelligentUITheme.current
     BasicText(text, modifier, theme.typography.label.copy(color = theme.colors.ink))
 }

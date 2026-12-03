@@ -77,6 +77,47 @@ functions. Without an `IntelligentUITheme` the views follow the system's mode by
 sets your own colours, type, radii and spacing. Read the theme in your own components with
 `IntelligentUITheme.colors`, `.typography`, `.radii` and `.spacing`.
 
+### Your own components beside the library's
+
+Every component is a public composable (`OIUButton`, `OIUCard`, ...) with a generated handle
+(`OIUButtonComponent`). Take a handle as a parameter to say which component a slot accepts, and call
+a composable directly when your own component wants the library's look:
+
+```kotlin
+/** A receipt with one action. */
+@OpenUIComponent
+@Composable
+fun Receipt(title: String, total: String, action: OIUButtonComponent? = null, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        OIUBadge("Receipt")          // drawn as the library draws a Badge
+        BasicText("$title  $total")
+        action?.invoke()             // the Button the model put there
+    }
+}
+
+val AppLibrary = OpenUILibrary.IntelligentUI.extend(AppOpenUI)
+```
+
+The model then sees `Receipt(title: string, total: string, action?: Button)`.
+
+### Images through your HTTP client
+
+Image fetches with `java.net` by default. To load through your app's client (its cache, headers and
+certificates), provide a loader; the library decodes and scales what it returns:
+
+```kotlin
+CompositionLocalProvider(LocalIntelligentUIImageLoader provides IntelligentUIImageLoader { url -> myClient.bytes(url) }) {
+    OpenUIView(...)
+}
+```
+
+### State a view keeps
+
+What a reader does inside a view (a Flashcard turned over, a chart series switched off, a running
+Timer, a number half typed) is saved with `rememberSaveable`: it survives a rotation and a scroll out
+of a lazy list and back. Field values live in the runtime's state: keep them across process death
+with `rememberOpenUIState(saved)` and `onStateUpdate`, as the runtime's README shows.
+
 ## Export the spec for your backend
 
 The library exports its spec and nothing else, as any OpenUI for Kotlin library does: no prompt and
@@ -153,16 +194,20 @@ What the app draws:
   default font stands in, and `FontFamily.Monospace` for code. Colours are clamped to sRGB. Title's
   smaller sizes under a 640px viewport are not applied.
 - Math shows the TeX source in the monospaced style; upstream typesets it with KaTeX.
-- Image loads http(s) URLs (with `java.net`, at most 4 MB in 5 s) and `data:` URIs, decodes photos
-  of at most 4 megapixels into a cache of that size, and shows the empty state for anything else, an
-  SVG photo included.
+- Image loads http(s) URLs (with `java.net`, at most 4 MB in 5 s, or with the loader you provide)
+  and `data:` URIs. A photo is decoded to at most 2 megapixels, a larger one scaled down as it is
+  read, and kept in one cache for the app (16 photos, 16 megapixels). It shows the empty state for
+  anything else, an SVG photo included.
 - Chart draws with Compose's Canvas and has exactly upstream's six types: the gallery's Chart-8 and
   Chart-9 (radar and radial, openui-rs's additions) report a type mismatch, as upstream.
 - Popover, Select and DatePicker open Compose `Popup`s.
+- A row whose buttons leave its text less than a word's width breaks into lines; upstream's CSS lets
+  such a row overflow. A chart's x axis shows every second or third label when they do not fit, and
+  never cuts one short. A field is at least 40dp tall and grows with the system font size.
 - A Text clamped with `maxLines` ends in an ellipsis; a Text mixing words and components lays the
   words out with the components in placeholders, with the inline marks, and its links open on a tap.
 
-Known runtime bug (kotlin-lang 0.0.1, not yet fixed there): `OpenUIRender`
+Known runtime bug (kotlin-lang, still there in 0.1.0): `OpenUIRender`
 finds a child's view by the identity of the component value, while a component's typed props can
 keep an older, equal value once a streamed message is parsed again. The library guards every
 container against it (children redraw only for other values; its own composition locals and text

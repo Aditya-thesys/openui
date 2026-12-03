@@ -57,7 +57,7 @@ internal val LocalOIUInsidePressable = compositionLocalOf { false }
 @OpenUIName("Pressable")
 @OpenUIComponent
 @Composable
-internal fun OIUPressable(
+public fun OIUPressable(
     children: List<OIUNode>,
     action: OpenUIActionPlan? = null,
     selected: Boolean? = null,

@@ -1,5 +1,6 @@
 package com.openui.intelligentui.media.table
 
+import androidx.compose.runtime.Immutable
 import com.openui.compose.OpenUIArray
 import com.openui.compose.OpenUIElement
 import com.openui.compose.OpenUIValue
@@ -9,6 +10,7 @@ import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 
+@Immutable
 internal sealed interface TableCell {
     /** Source for inline Markdown. Formatted numbers can be drawn as plain text. */
     data class Text(val text: String, val markdown: Boolean = true) : TableCell
@@ -17,7 +19,9 @@ internal sealed interface TableCell {
     data class Component(val value: OpenUIValue) : TableCell
 }
 
+@Immutable
 internal data class TableColumn(val title: String, val rightAligned: Boolean)
+@Immutable
 internal data class TableData(val columns: List<TableColumn>, val rows: List<List<TableCell>>)
 
 /** Reads evaluated table rows, ignoring non-arrays. Headers are plain text. */

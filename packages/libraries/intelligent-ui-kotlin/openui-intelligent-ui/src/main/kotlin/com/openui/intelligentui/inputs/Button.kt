@@ -43,7 +43,7 @@ public enum class OIUButtonSize { sm, md, lg }
 @OpenUIName("Button")
 @OpenUIComponent
 @Composable
-internal fun OIUButton(
+public fun OIUButton(
     label: String,
     action: OpenUIActionPlan? = null,
     variant: OIUButtonVariant? = null,

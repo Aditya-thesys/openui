@@ -20,7 +20,7 @@ public enum class OIUDirection { row, col }
 @OpenUIName("Box")
 @OpenUIComponent
 @Composable
-internal fun OIUBox(
+public fun OIUBox(
     children: List<OIUNode>? = null,
     direction: OIUDirection? = null,
     gap: Double? = null,

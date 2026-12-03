@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -43,13 +44,16 @@ internal fun TableView(model: TableData, modifier: Modifier = Modifier) {
     val theme = IntelligentUITheme.current
     val body = theme.typography.textSm.copy(color = IntelligentUITheme.contentColor)
     val header = body.copy(fontWeight = theme.typography.semibold)
-    val measurer = rememberTextMeasurer()
-    val textWidths = remember(model, measurer, body, header) {
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    // A streamed table is a new model on every chunk, a row longer each time. The width of a cell's
+    // text is kept by its words, so a chunk measures only the cells it brought.
+    val cellWidths = remember(measurer, body, header) { HashMap<String, Int>() }
+    val textWidths = remember(model, cellWidths) {
         model.columns.mapIndexed { column, spec ->
             var width = measurer.measure(spec.title, header, softWrap = false).size.width
             for (row in model.rows) {
                 val cell = row[column] as? TableCell.Text ?: continue
-                width = maxOf(width, measurer.measure(cell.text, body, softWrap = false).size.width)
+                width = maxOf(width, cellWidths.getOrPut(cell.text) { measurer.measure(cell.text, body, softWrap = false).size.width })
             }
             width
         }
@@ -65,42 +69,64 @@ internal fun TableView(model: TableData, modifier: Modifier = Modifier) {
         val componentLimit = maxWidth
         val density = LocalDensity.current
         val componentWidths = remember(model, componentLimit, density) { mutableStateMapOf<Int, Int>() }
-        val widths = with(density) {
+        val tracks = with(density) {
             val minimums = textWidths.mapIndexed { column, text ->
                 maxOf(text, componentWidths[column] ?: 0) + 2 * inset.toPx()
             }
-            tableTrackWidths(minimums, maxWidth.takeIf { constraints.hasBoundedWidth }?.toPx()).map { it.toDp() }
+            TableTracks(tableTrackWidths(minimums, maxWidth.takeIf { constraints.hasBoundedWidth }?.toPx()).map { it.toDp() })
         }
-        val gridWidth = widths.fold(0.dp, Dp::plus)
+        val gridWidth = tracks.widths.fold(0.dp, Dp::plus)
         val scroll = if (constraints.hasBoundedWidth) Modifier.horizontalScroll(rememberScrollState()) else Modifier
         Column(scroll.width(gridWidth)) {
             Row(Modifier.fillMaxWidth().background(theme.colors.surface), verticalAlignment = Alignment.CenterVertically) {
                 model.columns.forEachIndexed { column, spec ->
-                    TableViewCell(widths[column], inset, 11.dp, spec.rightAligned) {
+                    TableViewCell(tracks.widths[column], inset, 11.dp, spec.rightAligned) {
                         BasicText(spec.title, Modifier.semantics { heading() }, header, softWrap = false)
                     }
                 }
             }
+            val look = TableRowLook(tracks, inset, if (compact) 11.dp else 13.dp, componentLimit, body)
             model.rows.forEach { row ->
                 Box(Modifier.fillMaxWidth().height(1.dp).background(theme.colors.border))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    row.forEachIndexed { column, cell ->
-                        TableViewCell(widths[column], inset, if (compact) 11.dp else 13.dp, model.columns[column].rightAligned) {
-                            when (cell) {
-                                is TableCell.Text -> TableText(cell, body)
-                                is TableCell.Component -> OIUNodeItem(
-                                    OIUNode.Any(cell.value),
-                                    Modifier.wrapContentWidth(Alignment.Start, unbounded = true)
-                                        .widthIn(max = componentLimit)
-                                        .onSizeChanged { size ->
-                                            if (size.width > (componentWidths[column] ?: 0)) {
-                                                componentWidths[column] = size.width
-                                            }
-                                        },
-                                )
-                            }
-                        }
-                    }
+                TableRowView(TableRowCells(row), TableColumns(model.columns), look) { column, width ->
+                    if (width > (componentWidths[column] ?: 0)) componentWidths[column] = width
+                }
+            }
+        }
+    }
+}
+
+/** The column widths of one layout of the table. */
+@Immutable
+private data class TableTracks(val widths: List<Dp>)
+
+@Immutable
+private data class TableRowCells(val cells: List<TableCell>)
+
+@Immutable
+private data class TableColumns(val columns: List<TableColumn>)
+
+/** What every body row of a table shares. */
+@Immutable
+private data class TableRowLook(val tracks: TableTracks, val inset: Dp, val padding: Dp, val componentLimit: Dp, val body: TextStyle)
+
+/**
+ * One body row. Its inputs are immutable values compared by content, so a row that did not change
+ * is skipped when a streamed chunk adds the next one.
+ */
+@Composable
+private fun TableRowView(row: TableRowCells, columns: TableColumns, look: TableRowLook, onComponentWidth: (column: Int, width: Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        row.cells.forEachIndexed { column, cell ->
+            TableViewCell(look.tracks.widths[column], look.inset, look.padding, columns.columns[column].rightAligned) {
+                when (cell) {
+                    is TableCell.Text -> TableText(cell, look.body)
+                    is TableCell.Component -> OIUNodeItem(
+                        OIUNode.Any(cell.value),
+                        Modifier.wrapContentWidth(Alignment.Start, unbounded = true)
+                            .widthIn(max = look.componentLimit)
+                            .onSizeChanged { size -> onComponentWidth(column, size.width) },
+                    )
                 }
             }
         }

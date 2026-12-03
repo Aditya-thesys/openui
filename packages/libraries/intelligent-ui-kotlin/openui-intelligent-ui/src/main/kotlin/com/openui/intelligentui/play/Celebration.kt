@@ -47,7 +47,7 @@ private val fallEasing = CubicBezierEasing(0.2f, 0.6f, 0.4f, 1f)
 @OpenUIName("Celebration")
 @OpenUIComponent
 @Composable
-internal fun OIUCelebration(`when`: Boolean, modifier: Modifier = Modifier) {
+public fun OIUCelebration(`when`: Boolean, modifier: Modifier = Modifier) {
     val paused = LocalOpenUIIsStreaming.current
     val trigger = remember { CelebrationTrigger() }
     val time = remember { mutableFloatStateOf(BURST_MS) }

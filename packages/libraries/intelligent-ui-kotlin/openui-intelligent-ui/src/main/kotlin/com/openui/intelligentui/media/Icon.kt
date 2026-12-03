@@ -7,7 +7,7 @@ import androidx.compose.ui.unit.dp
 import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIName
 
-internal enum class OIUIconSize { sm, md, lg, xl }
+public enum class OIUIconSize { sm, md, lg, xl }
 
 internal fun iconSide(size: OIUIconSize?): Dp = when (size) {
     OIUIconSize.sm -> 14.dp
@@ -20,7 +20,7 @@ internal fun iconSide(size: OIUIconSize?): Dp = when (size) {
 @OpenUIName("Icon")
 @OpenUIComponent
 @Composable
-internal fun OIUIcon(
+public fun OIUIcon(
     name: String,
     size: OIUIconSize? = null,
     color: OIUColor? = null,

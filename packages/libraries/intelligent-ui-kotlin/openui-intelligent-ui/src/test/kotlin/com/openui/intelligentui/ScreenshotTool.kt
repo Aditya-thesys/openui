@@ -71,7 +71,7 @@ class ScreenshotTool {
         val scene = ImageComposeScene((WIDTH_DP * SCALE).toInt(), (heightDp * SCALE).toInt(), Density(SCALE)) {
             CompositionLocalProvider(
                 LocalUriHandler provides RecordingUriHandler(),
-                LocalOIUImageLoader provides OIUImageLoader { null },
+                LocalIntelligentUIImageLoader provides IntelligentUIImageLoader { null },
             ) {
                 IntelligentUITheme(theme = theme) {
                     Box(

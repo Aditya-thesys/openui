@@ -13,7 +13,7 @@ private val SpacerFlex = OIUFlexChild(grow = 1f)
 @OpenUIName("Spacer")
 @OpenUIComponent
 @Composable
-internal fun OIUSpacer(modifier: Modifier = Modifier) {
+public fun OIUSpacer(modifier: Modifier = Modifier) {
     // An empty view: nothing for accessibility to read, as upstream's aria-hidden.
     Spacer(modifier.oiuFlexChild(SpacerFlex))
 }

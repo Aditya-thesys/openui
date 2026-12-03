@@ -1,5 +1,6 @@
 package com.openui.intelligentui
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -41,13 +42,14 @@ import com.openui.annotations.OpenUIName
 @OpenUIName("Flashcard")
 @OpenUIComponent
 @Composable
-internal fun OIUFlashcard(
+public fun OIUFlashcard(
     front: OIUSlot,
     back: OIUSlot,
     hint: String? = null,
     modifier: Modifier = Modifier,
 ) {
-    var flipped by remember { mutableStateOf(false) }
+    // Saved: the card stays turned through a rotation, and when its message scrolls out of a lazy list and back.
+    var flipped by rememberSaveable { mutableStateOf(false) }
     val turn by animateFloatAsState(
         if (flipped) 180f else 0f,
         tween(450, easing = CubicBezierEasing(0.3f, 0.7f, 0.3f, 1f)),

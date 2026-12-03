@@ -15,7 +15,7 @@ import com.openui.annotations.OpenUIName
 @OpenUIName("Divider")
 @OpenUIComponent
 @Composable
-internal fun OIUDivider(modifier: Modifier = Modifier) {
+public fun OIUDivider(modifier: Modifier = Modifier) {
     // react-components' separator: the page's ink at 6%.
     val ink = IntelligentUITheme.colors.ink
     Box(modifier.fillMaxWidth().height(1.dp).background(ink.copy(alpha = ink.alpha * 0.06f)))

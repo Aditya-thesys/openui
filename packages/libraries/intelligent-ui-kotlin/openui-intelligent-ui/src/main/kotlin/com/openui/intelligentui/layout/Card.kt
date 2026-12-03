@@ -24,7 +24,7 @@ public enum class OIUCardVariant { outline, soft }
 @OpenUIName("Card")
 @OpenUIComponent
 @Composable
-internal fun OIUCard(
+public fun OIUCard(
     children: List<OIUNode>,
     variant: OIUCardVariant? = null,
     gap: Double? = null,

@@ -4,6 +4,9 @@
 // supplies SVG; only the primitives present in the catalog are read.
 package com.openui.intelligentui
 
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -88,12 +91,27 @@ internal object Lucide {
     /** The canonical icon (catalog key, e.g. "MapPin") a name draws, with upstream's fallback; null for a blank name. */
     fun canonicalName(name: String): String? = catalog?.match(name, fallback = true)
 
-    /** The parsed artwork [name] draws, or null for a blank name. Parsed on each call: callers `remember` it. */
+    /** Artwork already read into paths, by catalog key: an icon shown many times is read once. */
+    private val parsed = ConcurrentHashMap<String, LucideArtwork>()
+
+    /** The parsed artwork [name] draws, or null for a blank name. */
     fun artwork(name: String): LucideArtwork? {
         val catalog = catalog ?: return null
         val key = catalog.match(name, fallback = true) ?: return null
+        parsed[key]?.let { return it }
         val shapes = catalog.artwork[key]?.let(::readShapes) ?: return null
-        return LucideArtwork(key, shapes)
+        return parsed.getOrPut(key) { LucideArtwork(key, shapes) }
+    }
+
+    private val warming = AtomicBoolean(false)
+
+    /**
+     * Reads the catalog on a background thread, once. The library calls it when it is first used, so
+     * the first icon of a message does not read 470 KB of JSON on the main thread. An icon drawn
+     * before it finishes waits for it ([catalog] is a synchronized lazy), as it did before.
+     */
+    fun warm() {
+        if (warming.compareAndSet(false, true)) thread(isDaemon = true, name = "openui-lucide-catalog") { catalog }
     }
 
     /** The bundled licence text. */

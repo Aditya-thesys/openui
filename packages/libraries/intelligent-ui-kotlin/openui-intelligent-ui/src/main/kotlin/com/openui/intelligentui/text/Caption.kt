@@ -11,7 +11,7 @@ import com.openui.annotations.OpenUIName
 @OpenUIName("Caption")
 @OpenUIComponent
 @Composable
-internal fun OIUCaption(text: String, color: OIUColor? = null, modifier: Modifier = Modifier) {
+public fun OIUCaption(text: String, color: OIUColor? = null, modifier: Modifier = Modifier) {
     val theme = IntelligentUITheme.current
     val ink = theme.fg(color, IntelligentUITheme.contentColor) ?: theme.colors.muted
     // A card sizes its caption (card.styles.ts: the subtitle under an opening title).

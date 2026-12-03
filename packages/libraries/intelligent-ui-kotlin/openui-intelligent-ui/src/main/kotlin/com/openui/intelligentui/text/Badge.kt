@@ -30,7 +30,7 @@ public enum class OIUBadgeColor { neutral, info, success, warning, danger, purpl
 @OpenUIName("Badge")
 @OpenUIComponent
 @Composable
-internal fun OIUBadge(text: String, color: OIUBadgeColor? = null, icon: String? = null, modifier: Modifier = Modifier) {
+public fun OIUBadge(text: String, color: OIUBadgeColor? = null, icon: String? = null, modifier: Modifier = Modifier) {
     val (ink, fill) = badgeTone(color, IntelligentUITheme.colors)
     val theme = IntelligentUITheme.current
     val style = theme.typography.textSm.copy(

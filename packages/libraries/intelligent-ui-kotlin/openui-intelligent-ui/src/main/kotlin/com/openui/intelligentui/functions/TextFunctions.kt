@@ -10,10 +10,10 @@ import kotlin.math.floor
 import kotlin.math.truncate
 
 // `string | number` (Pad's value, a date, a row key).
-internal sealed interface TextOrNumber {
-    @JvmInline value class Text(val v: String) : TextOrNumber
+public sealed interface TextOrNumber {
+    @JvmInline public value class Text(public val v: String) : TextOrNumber
 
-    @JvmInline value class Num(val v: Double) : TextOrNumber
+    @JvmInline public value class Num(public val v: Double) : TextOrNumber
 }
 
 // Format's kinds.

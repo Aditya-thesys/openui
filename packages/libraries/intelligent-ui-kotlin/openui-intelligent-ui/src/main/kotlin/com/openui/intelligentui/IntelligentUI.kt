@@ -20,6 +20,7 @@ private val drawing: List<OpenUIComponentDefinition> = listOf(OIUSvgComponent, O
 private val drawingRegistry: List<OpenUIComponentDefinition> = listOf(OIUSvgComponent, OIUCircleComponent, OIUEllipseComponent, OIURectComponent, OIULineComponent, OIUPathComponent, OIUPolylineComponent, OIUPolygonComponent, OIUSvgTextComponent, OIUGComponent)
 
 private val library: OpenUILibrary by lazy {
+    Lucide.warm()
     OpenUILibrary(
         root = OIUColComponent,
         components = layout + text + inputs + mediaAndData + play + drawingRegistry,

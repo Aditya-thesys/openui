@@ -13,7 +13,7 @@ import com.openui.intelligentui.media.table.tableData
 @OpenUIName("Table")
 @OpenUIComponent
 @Composable
-internal fun OIUTable(
+public fun OIUTable(
     columns: List<String>,
     rows: List<List<OpenUIValue>>,
     modifier: Modifier = Modifier,

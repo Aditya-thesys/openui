@@ -1,8 +1,10 @@
 package com.openui.intelligentui.text.markdown
 
+import androidx.compose.runtime.Immutable
 import com.openui.intelligentui.webUrl
 
 /** A literal text run with inherited inline formatting and an optional validated web destination. */
+@Immutable
 internal data class InlineSpan(
     val text: String,
     val styles: Set<InlineStyle> = emptySet(),

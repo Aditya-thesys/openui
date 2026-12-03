@@ -49,16 +49,16 @@ import com.openui.compose.OpenUIElement
 public enum class OIUListMarker { bullet, number, none }
 
 /** One item of a List: words, or a ListItem. */
-internal sealed interface OIUListEntry {
-    @JvmInline value class Text(val v: String) : OIUListEntry
-    @JvmInline value class Item(val v: OIUListItemComponent) : OIUListEntry
+public sealed interface OIUListEntry {
+    @JvmInline public value class Text(public val v: String) : OIUListEntry
+    @JvmInline public value class Item(public val v: OIUListItemComponent) : OIUListEntry
 }
 
 /** marker replaces the bullet or number, e.g. a time or an emoji. */
 @OpenUIName("ListItem")
 @OpenUIComponent
 @Composable
-internal fun OIUListItem(
+public fun OIUListItem(
     title: String,
     description: String? = null,
     marker: String? = null,
@@ -73,7 +73,7 @@ internal fun OIUListItem(
 @OpenUIName("List")
 @OpenUIComponent
 @Composable
-internal fun OIUList(items: List<OIUListEntry>, marker: OIUListMarker? = null, timeline: Boolean? = null, modifier: Modifier = Modifier) {
+public fun OIUList(items: List<OIUListEntry>, marker: OIUListMarker? = null, timeline: Boolean? = null, modifier: Modifier = Modifier) {
     val plan = remember(items, marker, timeline) { ListPlan.of(items.map { (it as? OIUListEntry.Item)?.v?.marker }, marker, timeline == true) }
     val base = inheritedTextStyle
     val emDp = with(LocalDensity.current) { base.em.toDp() }

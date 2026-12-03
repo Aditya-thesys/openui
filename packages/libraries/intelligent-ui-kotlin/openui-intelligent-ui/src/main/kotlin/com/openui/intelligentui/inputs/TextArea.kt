@@ -15,7 +15,7 @@ import kotlin.math.floor
 @OpenUIName("TextArea")
 @OpenUIComponent
 @Composable
-internal fun OIUTextArea(
+public fun OIUTextArea(
     value: OpenUIBinding<String>,
     label: String? = null,
     placeholder: String? = null,

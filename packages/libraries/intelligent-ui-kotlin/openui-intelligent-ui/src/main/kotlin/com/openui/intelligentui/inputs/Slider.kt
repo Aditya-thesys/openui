@@ -40,13 +40,13 @@ import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt
 
-internal data class OIUSliderMark(val value: Double, val label: String)
+public data class OIUSliderMark(public val value: Double, public val label: String)
 
 /** Shows label and value; unit like "%" or "$" formats the value. */
 @OpenUIName("Slider")
 @OpenUIComponent
 @Composable
-internal fun OIUSlider(
+public fun OIUSlider(
     value: OpenUIBinding<Double>,
     min: Double,
     max: Double,

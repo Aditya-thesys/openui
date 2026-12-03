@@ -30,7 +30,7 @@ import com.openui.compose.OpenUIForm
 @OpenUIName("Form")
 @OpenUIComponent
 @Composable
-internal fun OIUForm(children: List<OIUNode>, modifier: Modifier = Modifier) {
+public fun OIUForm(children: List<OIUNode>, modifier: Modifier = Modifier) {
     val spacing = IntelligentUITheme.spacing
     // Upstream names the form by its statement, else react's useId. An inline Form is "form" here: a
     // name that is the same on every run, so the message state it is saved under restores it.

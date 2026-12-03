@@ -24,7 +24,7 @@ import kotlin.math.roundToInt
 @OpenUIName("Grid")
 @OpenUIComponent
 @Composable
-internal fun OIUGrid(
+public fun OIUGrid(
     children: List<OIUNode>,
     columns: Double? = null,
     minChildWidth: Double? = null,

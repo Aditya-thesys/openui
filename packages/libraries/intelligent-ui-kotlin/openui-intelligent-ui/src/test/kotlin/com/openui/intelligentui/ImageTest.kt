@@ -17,6 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.test.assertFalse
 
 private const val PIXEL = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aH0sAAAAASUVORK5CYII="
@@ -54,6 +55,18 @@ class ImageTest {
     }
 
     @Test
+    fun aLargePhotoIsScaledDownAsItIsDecoded() {
+        Render.assumeAvailable()
+        val bytes = org.jetbrains.skia.Surface.makeRasterN32Premul(3000, 2000).use { surface ->
+            surface.canvas.clear(0xFF3366CC.toInt())
+            surface.makeImageSnapshot().use { it.encodeToData()!!.bytes }
+        }
+        val photo = assertNotNull(decodePhoto(bytes))
+        assertTrue(photo.width.toLong() * photo.height <= PHOTO_PIXELS, "${photo.width} x ${photo.height}")
+        assertEquals(1.5f, photo.width.toFloat() / photo.height, 0.01f)
+    }
+
+    @Test
     fun imagesKeepAltSemantics() = photoScreen {
         show("""root = Col([PhotoFixture([Image("https://example.invalid/ok", " Valid "), Image("bad", "Empty")])])""")
         assertEquals(listOf("Valid", "Empty"), nodes().filter { prop(it, SemanticsProperties.Role) == Role.Image }.map(::description))
@@ -64,12 +77,12 @@ class ImageTest {
     fun injectedBytesReplaceThePlaceholder() {
         Render.assumeAvailable()
         val loads = AtomicInteger()
-        val loader = OIUImageLoader {
+        val loader = IntelligentUIImageLoader {
             loads.incrementAndGet()
             decodeImageData("data:image/png;base64,$PIXEL")
         }
         val scene = ImageComposeScene(120, 100) {
-            CompositionLocalProvider(LocalOIUImageLoader provides loader) {
+            CompositionLocalProvider(LocalIntelligentUIImageLoader provides loader) {
                 OpenUIView(
                     """root = Col([Image("https://example.invalid/ok", "Valid")])""",
                     isStreaming = false,
@@ -111,12 +124,12 @@ class ImageTest {
 internal fun photoFixture(children: List<OIUNode>, modifier: Modifier = Modifier) {
     val cache = remember { PhotoCache() }
     val loader = remember {
-        OIUImageLoader { source ->
+        IntelligentUIImageLoader { source ->
             if (source.endsWith("missing.png") || source.endsWith("drawing.svg")) null
             else decodeImageData("data:image/png;base64,$PIXEL")
         }
     }
-    CompositionLocalProvider(LocalOIUImageLoader provides loader, LocalOIUImageCache provides cache) {
+    CompositionLocalProvider(LocalIntelligentUIImageLoader provides loader, LocalOIUImageCache provides cache) {
         Column(modifier) { OIUNodes(children) }
     }
 }

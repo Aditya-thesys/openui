@@ -55,7 +55,7 @@ import com.openui.compose.rememberOpenUIField
 @OpenUIName("Select")
 @OpenUIComponent
 @Composable
-internal fun OIUSelect(
+public fun OIUSelect(
     value: OpenUIBinding<String>,
     options: List<OIUOption>,
     label: String? = null,

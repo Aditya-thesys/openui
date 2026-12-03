@@ -1,5 +1,9 @@
 package com.openui.intelligentui.media.chart
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -61,7 +65,8 @@ internal fun ChartView(model: ChartData, modifier: Modifier = Modifier) {
     val polar = model.kind.isPolar
     val tooltipShape = RoundedCornerShape(theme.radii.sm)
     val legendKeys = if (polar) model.slices.map { it.label } else model.seriesKeys
-    var hidden by remember(model.kind, legendKeys) { mutableStateOf(emptySet<String>()) }
+    // Saved: the series a reader turned off stay off through a rotation or a scroll out of a lazy list.
+    var hidden by rememberSaveable(model.kind, legendKeys, stateSaver = HiddenSeriesSaver) { mutableStateOf(emptySet<String>()) }
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     val density = LocalDensity.current
     val left = if (polar) 0f else 48f
@@ -72,6 +77,9 @@ internal fun ChartView(model: ChartData, modifier: Modifier = Modifier) {
     val plotHeight = canvasSize.height / density.density - top - bottom
     val geometry = remember(model, plotWidth, plotHeight, hidden) { model.geometry(plotWidth, plotHeight, hidden) }
     var hit by remember(geometry) { mutableStateOf<ChartHit?>(null) }
+    val axisLabels = remember(geometry, measurer, axisStyle, density) {
+        (geometry as? CartesianGeometry)?.let { with(density) { measureAxisLabels(it, measurer, axisStyle, left) } }
+    }
     val visible = geometry.legend.filterNot { it.hidden }
     val summary = buildString {
         append(model.kind.name.replaceFirstChar { it.uppercase() })
@@ -129,8 +137,8 @@ internal fun ChartView(model: ChartData, modifier: Modifier = Modifier) {
                                 is PolarGeometry -> drawPolar(geometry, palette, hit)
                             }
                         }
-                        if (geometry is CartesianGeometry) {
-                            drawAxes(geometry, measurer, axisStyle, left * this.density, right * this.density)
+                        if (geometry is CartesianGeometry && axisLabels != null) {
+                            drawAxes(geometry, axisLabels, left * this.density, right * this.density)
                         }
                     }
                 }
@@ -239,29 +247,40 @@ private fun DrawScope.drawCartesian(
     }
 }
 
-private fun DrawScope.drawAxes(
-    geometry: CartesianGeometry,
-    measurer: TextMeasurer,
-    style: TextStyle,
-    left: Float,
-    right: Float,
-) {
-    val (width, height) = geometry.plot
-    if (width <= 0 || height <= 0) return
-    for (tick in geometry.yTicks) {
-        val label = measurer.measure(tick.label, style, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            constraints = Constraints(maxWidth = (left - 6.dp.toPx()).toInt().coerceAtLeast(1)))
-        drawText(label, topLeft = Offset(-label.size.width - 6.dp.toPx(), tick.position * density - label.size.height / 2f))
+/** The axis labels of one layout of a chart, measured once: drawing only places them. A null x label is one left out. */
+private class ChartAxisLabels(val y: List<TextLayoutResult>, val x: List<TextLayoutResult?>)
+
+/**
+ * Measures the axis labels. The x axis shows every label whole: when they do not fit side by side it
+ * shows every second, third, ... one, as upstream's charts do, and never cuts a label short unless
+ * it alone is wider than the plot.
+ */
+private fun Density.measureAxisLabels(geometry: CartesianGeometry, measurer: TextMeasurer, style: TextStyle, left: Float): ChartAxisLabels {
+    val (width, _) = geometry.plot
+    val yRoom = ((left - 6) * density).toInt().coerceAtLeast(1)
+    val y = geometry.yTicks.map {
+        measurer.measure(it.label, style, maxLines = 1, overflow = TextOverflow.Ellipsis, constraints = Constraints(maxWidth = yRoom))
     }
     val ticks = geometry.xTicks
+    val plotWidth = (width * density).toInt().coerceIn(1, 30_000)
+    val whole = ticks.map {
+        measurer.measure(it.label, style, maxLines = 1, overflow = TextOverflow.Ellipsis, constraints = Constraints(maxWidth = plotWidth))
+    }
     val slot = width * density / maxOf(1, if (geometry.xScale == null) ticks.size else ticks.size - 1)
-    val step = (44.dp.toPx() / slot).let { kotlin.math.ceil(it).toInt() }.coerceAtLeast(1)
-    for ((index, tick) in ticks.withIndex()) {
-        if (index % step != 0) continue
-        val label = measurer.measure(
-            tick.label, style, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            constraints = Constraints(maxWidth = (slot * step - 4.dp.toPx()).toInt().coerceIn(1, 30_000)),
-        )
+    val widest = whole.maxOfOrNull { it.size.width } ?: 0
+    val step = if (slot <= 0f) 1 else kotlin.math.ceil((widest + 8.dp.toPx()) / slot).toInt().coerceAtLeast(1)
+    return ChartAxisLabels(y, whole.mapIndexed { index, label -> label.takeIf { index % step == 0 } })
+}
+
+private fun DrawScope.drawAxes(geometry: CartesianGeometry, labels: ChartAxisLabels, left: Float, right: Float) {
+    val (width, height) = geometry.plot
+    if (width <= 0 || height <= 0) return
+    geometry.yTicks.forEachIndexed { index, tick ->
+        val label = labels.y.getOrNull(index) ?: return@forEachIndexed
+        drawText(label, topLeft = Offset(-label.size.width - 6.dp.toPx(), tick.position * density - label.size.height / 2f))
+    }
+    geometry.xTicks.forEachIndexed { index, tick ->
+        val label = labels.x.getOrNull(index) ?: return@forEachIndexed
         val x = tick.position * density - label.size.width / 2f
         drawText(label, topLeft = Offset(
             x.coerceIn(-left, (width * density + right - label.size.width).coerceAtLeast(-left)),
@@ -299,3 +318,6 @@ private fun DrawScope.drawPolar(geometry: PolarGeometry, palette: List<Color>, h
         }
     }
 }
+
+/** A set of series names as a list, which every platform's saved state can hold. */
+private val HiddenSeriesSaver = listSaver<Set<String>, String>(save = { it.toList() }, restore = { it.toSet() })

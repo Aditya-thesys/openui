@@ -72,7 +72,7 @@ private val GAP = 8.dp
 @OpenUIName("Popover")
 @OpenUIComponent
 @Composable
-internal fun OIUPopover(trigger: OIUSlot, content: OIUSlot, modifier: Modifier = Modifier) {
+public fun OIUPopover(trigger: OIUSlot, content: OIUSlot, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
     // Set when the panel closes by the keyboard: focus goes back to the trigger once it has left.
     var refocus by remember { mutableStateOf(false) }

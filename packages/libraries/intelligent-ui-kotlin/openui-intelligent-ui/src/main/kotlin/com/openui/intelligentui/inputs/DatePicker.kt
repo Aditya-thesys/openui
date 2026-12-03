@@ -1,5 +1,6 @@
 package com.openui.intelligentui
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
@@ -26,7 +27,7 @@ import java.time.YearMonth
 @OpenUIName("DatePicker")
 @OpenUIComponent
 @Composable
-internal fun OIUDatePicker(
+public fun OIUDatePicker(
     value: OpenUIBinding<String>,
     label: String? = null,
     min: String? = null,
@@ -90,7 +91,7 @@ private fun MonthCalendar(bounds: CalendarBounds, selected: LocalDate?, pick: (L
         }
         Row {
             listOf("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa").forEach { day ->
-                Box(Modifier.weight(1f).height(28.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.weight(1f).heightIn(min = 28.dp), contentAlignment = Alignment.Center) {
                     BasicText(day, style = theme.typography.textXs.copy(color = theme.colors.muted))
                 }
             }
@@ -99,7 +100,7 @@ private fun MonthCalendar(bounds: CalendarBounds, selected: LocalDate?, pick: (L
         weeks.forEach { week ->
             Row {
                 week.forEach { day ->
-                    val cell = Modifier.weight(1f).height(36.dp)
+                    val cell = Modifier.weight(1f).heightIn(min = 36.dp)
                     if (day == null) {
                         Spacer(cell)
                     } else {

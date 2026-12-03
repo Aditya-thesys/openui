@@ -17,7 +17,7 @@ import com.openui.intelligentui.media.chart.chartData
 @OpenUIName("Chart")
 @OpenUIComponent
 @Composable
-internal fun OIUChart(
+public fun OIUChart(
     type: ChartKind,
     data: List<Map<String, TextOrNumber>>,
     x: String? = null,

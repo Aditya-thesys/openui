@@ -57,7 +57,7 @@ public enum class OIURadioGroupVariant { list, pills, cards }
 @OpenUIName("RadioGroup")
 @OpenUIComponent
 @Composable
-internal fun OIURadioGroup(
+public fun OIURadioGroup(
     value: OpenUIBinding<String>,
     options: List<OIUChoice>,
     label: String? = null,

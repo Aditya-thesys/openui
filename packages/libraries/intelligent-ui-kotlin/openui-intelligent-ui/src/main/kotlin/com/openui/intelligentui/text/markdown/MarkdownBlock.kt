@@ -1,13 +1,20 @@
 package com.openui.intelligentui.text.markdown
 
+import androidx.compose.runtime.Immutable
 import com.openui.intelligentui.JsWhitespace
 
 /** Parsed inline content and its original Markdown source. */
+@Immutable
 internal data class MarkdownText(val source: String) {
     val spans: List<InlineSpan> = parseInline(source)
 }
 
-/** Flat Markdown blocks in display order, with their upstream top spacing in dp. */
+/**
+ * Flat Markdown blocks in display order, with their upstream top spacing in dp. Immutable values
+ * compared by content: a streamed text is parsed again on every chunk, and the blocks that did not
+ * change equal the ones already drawn, so Compose skips them.
+ */
+@Immutable
 internal sealed interface MarkdownBlock {
     val gapBeforeDp: Int
 
@@ -21,6 +28,7 @@ internal sealed interface MarkdownBlock {
 
     /** [start] is null for a bullet list. Each item carries its ready-to-draw marker. */
     data class Listing(val start: Long?, val items: List<Item>, override val gapBeforeDp: Int) : MarkdownBlock {
+        @Immutable
         data class Item(val marker: String, val content: MarkdownText)
     }
 

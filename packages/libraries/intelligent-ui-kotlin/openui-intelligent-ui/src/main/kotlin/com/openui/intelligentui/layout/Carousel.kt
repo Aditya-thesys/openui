@@ -55,7 +55,7 @@ import kotlin.math.roundToInt
 @OpenUIName("Carousel")
 @OpenUIComponent
 @Composable
-internal fun OIUCarousel(children: List<OIUNode>, itemWidth: Double? = null, gap: Double? = null, modifier: Modifier = Modifier) {
+public fun OIUCarousel(children: List<OIUNode>, itemWidth: Double? = null, gap: Double? = null, modifier: Modifier = Modifier) {
     val gapDp = space(gap) ?: IntelligentUITheme.spacing.group
     BoxWithConstraints(modifier.fillMaxWidth()) {
         // An item is at most 85% of the track, so the next one always peeks in.

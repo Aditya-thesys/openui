@@ -10,7 +10,7 @@ import com.openui.annotations.OpenUIName
 @OpenUIName("Row")
 @OpenUIComponent
 @Composable
-internal fun OIURow(
+public fun OIURow(
     children: List<OIUNode>,
     gap: Double? = null,
     align: OIUAlign? = null,

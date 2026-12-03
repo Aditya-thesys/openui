@@ -69,8 +69,8 @@ internal fun oiuFieldTextStyle(): TextStyle =
 
 /**
  * Draws the field look around this element: fill, border and the focus or error ring, in the md
- * radius, then the field's padding. [height] fixes the box's height (40dp for a one-line control);
- * null lets the content decide.
+ * radius, then the field's padding. [height] is the box's least height (40dp for a one-line control):
+ * the box grows with its text when the system font size is large. Null lets the content decide.
  */
 @Composable
 internal fun Modifier.oiuFieldBox(state: OIUFieldBoxState, height: Dp? = OIUFieldBoxDefaults.Height): Modifier {
@@ -98,7 +98,7 @@ internal fun Modifier.oiuFieldBox(state: OIUFieldBoxState, height: Dp? = OIUFiel
     }
     return this
         .fillMaxWidth()
-        .then(if (height != null) Modifier.height(height) else Modifier)
+        .then(if (height != null) Modifier.heightIn(min = height) else Modifier)
         .drawBehind {
             // A 2.5dp ring just outside the border (CSS box-shadow 0 0 0 2.5px), drawn outside the bounds.
             if (ring != null) {

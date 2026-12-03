@@ -31,7 +31,7 @@ import com.openui.compose.rememberOpenUIField
 @OpenUIName("SegmentedControl")
 @OpenUIComponent
 @Composable
-internal fun OIUSegmentedControl(
+public fun OIUSegmentedControl(
     value: OpenUIBinding<String>,
     options: List<OIUOption>,
     block: Boolean? = null,

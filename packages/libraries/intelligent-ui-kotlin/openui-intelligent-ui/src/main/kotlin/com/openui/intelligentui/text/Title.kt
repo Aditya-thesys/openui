@@ -16,7 +16,7 @@ public enum class OIUTitleSize { sm, md, lg, xl, @OpenUIName("2xl") xl2, @OpenUI
 @OpenUIName("Title")
 @OpenUIComponent
 @Composable
-internal fun OIUTitle(text: String, size: OIUTitleSize? = null, color: OIUColor? = null, modifier: Modifier = Modifier) {
+public fun OIUTitle(text: String, size: OIUTitleSize? = null, color: OIUColor? = null, modifier: Modifier = Modifier) {
     val theme = IntelligentUITheme.current
     val style = when (size) {
         OIUTitleSize.sm -> theme.typography.titleSm

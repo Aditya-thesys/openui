@@ -37,7 +37,7 @@ import com.openui.intelligentui.text.markdown.parseMarkdown
 @OpenUIName("Markdown")
 @OpenUIComponent
 @Composable
-internal fun OIUMarkdown(text: String, modifier: Modifier = Modifier) {
+public fun OIUMarkdown(text: String, modifier: Modifier = Modifier) {
     val blocks = remember(text) { parseMarkdown(text) }
     val body = IntelligentUITheme.textStyle.copy(lineHeight = 26.4.sp)
     Column(modifier.fillMaxWidth().clipToBounds()) {

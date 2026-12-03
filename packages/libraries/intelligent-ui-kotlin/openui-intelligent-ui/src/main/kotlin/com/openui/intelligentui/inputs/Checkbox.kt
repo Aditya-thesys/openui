@@ -36,7 +36,7 @@ import com.openui.compose.rememberOpenUIField
 @OpenUIName("Checkbox")
 @OpenUIComponent
 @Composable
-internal fun OIUCheckbox(
+public fun OIUCheckbox(
     checked: OpenUIBinding<Boolean>,
     label: String,
     lineThrough: Boolean? = null,

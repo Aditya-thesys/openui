@@ -47,7 +47,7 @@ import kotlinx.coroutines.delay
 @OpenUIName("Code")
 @OpenUIComponent
 @Composable
-internal fun OIUCode(code: String, language: String? = null, modifier: Modifier = Modifier) {
+public fun OIUCode(code: String, language: String? = null, modifier: Modifier = Modifier) {
     val theme = IntelligentUITheme.current
     val shape = RoundedCornerShape(theme.radii.lg)
     Column(

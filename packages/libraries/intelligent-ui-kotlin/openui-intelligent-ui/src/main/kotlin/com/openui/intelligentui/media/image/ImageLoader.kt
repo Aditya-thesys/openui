@@ -1,6 +1,7 @@
 package com.openui.intelligentui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.key
@@ -14,33 +15,50 @@ import java.net.HttpURLConnection
 import java.net.URI
 import java.util.Base64
 
-internal fun interface OIUImageLoader {
-    suspend fun load(source: String): ByteArray?
+/**
+ * Fetches the bytes of an Image's source: an http(s) URL or a `data:` URI. Provide your own with
+ * [LocalIntelligentUIImageLoader] to load through your app's HTTP client (its cache, headers and
+ * certificates); the library decodes and scales the bytes. Called off the main thread; return null
+ * for a source that cannot be loaded.
+ */
+public fun interface IntelligentUIImageLoader {
+    public suspend fun load(source: String): ByteArray?
 }
 
-internal val LocalOIUImageLoader = staticCompositionLocalOf<OIUImageLoader> {
-    OIUImageLoader(::loadImageBytes)
+/** The loader Image uses. The default reads with `java.net`: at most 4 MB, in at most 5 s. */
+public val LocalIntelligentUIImageLoader: ProvidableCompositionLocal<IntelligentUIImageLoader> = staticCompositionLocalOf {
+    IntelligentUIImageLoader(::loadImageBytes)
 }
 
-internal val LocalOIUImageCache = staticCompositionLocalOf<PhotoCache?> { null }
+/** The photos already decoded. One cache for the whole app by default, so a photo scrolled away and back is not loaded again. */
+internal val LocalOIUImageCache = staticCompositionLocalOf { SharedPhotoCache }
 
 private const val MAX_BYTES = 4 * 1024 * 1024
-private const val MAX_PIXELS = 4_000_000L
 private const val TIMEOUT_MS = 5_000
 
-internal class PhotoCache(private val pixelLimit: Long = MAX_PIXELS) {
+/** A photo is decoded to at most this many pixels: a larger one is scaled down as it is decoded. */
+internal const val PHOTO_PIXELS = 2_000_000L
+
+/** A source declaring more pixels than this is not decoded at all. */
+internal const val MAX_SOURCE_PIXELS = 64_000_000L
+
+private const val CACHE_PIXELS = 8 * PHOTO_PIXELS
+private const val CACHE_PHOTOS = 16
+
+/** Decoded photos by source, the least recently used dropped first, within a pixel budget. */
+internal class PhotoCache(private val pixelLimit: Long = CACHE_PIXELS, private val countLimit: Int = CACHE_PHOTOS) {
     private val photos = LinkedHashMap<String, ImageBitmap>(8, 0.75f, true)
     private var pixels = 0L
 
-    internal operator fun get(source: String): ImageBitmap? = photos[source]
+    internal operator fun get(source: String): ImageBitmap? = synchronized(this) { photos[source] }
 
-    internal fun put(source: String, bitmap: ImageBitmap) {
+    internal fun put(source: String, bitmap: ImageBitmap): Unit = synchronized(this) {
         val area = bitmap.width.toLong() * bitmap.height
         if (area > pixelLimit) return
         photos.put(source, bitmap)?.let { pixels -= it.width.toLong() * it.height }
         pixels += area
         val entries = photos.entries.iterator()
-        while (photos.size > 8 || pixels > pixelLimit) {
+        while (photos.size > countLimit || pixels > pixelLimit) {
             val old = entries.next().value
             pixels -= old.width.toLong() * old.height
             entries.remove()
@@ -48,8 +66,10 @@ internal class PhotoCache(private val pixelLimit: Long = MAX_PIXELS) {
     }
 }
 
+private val SharedPhotoCache = PhotoCache()
+
 @Composable
-internal fun rememberPhoto(source: String, loader: OIUImageLoader, cache: PhotoCache): ImageBitmap? {
+internal fun rememberPhoto(source: String, loader: IntelligentUIImageLoader, cache: PhotoCache): ImageBitmap? {
     return key(source, loader, cache) {
         val photo by produceState(cache[source], source) {
             if (value == null) {
@@ -84,7 +104,7 @@ internal fun imageSource(value: String): String? {
 internal fun decodePhoto(bytes: ByteArray): ImageBitmap? {
     if (bytes.isEmpty() || bytes.size > MAX_BYTES) return null
     return try {
-        decodeImageBitmap(bytes, MAX_PIXELS)
+        decodeImageBitmap(bytes, PHOTO_PIXELS)
     } catch (_: Exception) {
         null
     }

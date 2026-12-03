@@ -4,6 +4,7 @@
 // null when emptied; leaving the field ends the draft and checks the field's rules (upstream's onBlur).
 package com.openui.intelligentui
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,7 +31,7 @@ public sealed interface OIUInputValue {
 @OpenUIName("Input")
 @OpenUIComponent
 @Composable
-internal fun OIUInput(
+public fun OIUInput(
     value: OpenUIBinding<OIUInputValue>,
     label: String? = null,
     type: OIUInputType? = null,
@@ -42,7 +43,7 @@ internal fun OIUInput(
     val field = rememberOpenUIField(name, value, rules)
     val numeric = type == OIUInputType.number
     // A number field shows what is typed ("1." or "-") until it parses.
-    var draft by remember { mutableStateOf<String?>(null) }
+    var draft by rememberSaveable { mutableStateOf<String?>(null) }
     OIUField(label, modifier, required = rules.marksRequired(), error = field.error) {
         OIUTextFieldBox(
             value = draft ?: field.value.text,

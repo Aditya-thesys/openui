@@ -31,7 +31,7 @@ public enum class OIUIconButtonVariant { outline, ghost, solid }
 @OpenUIName("IconButton")
 @OpenUIComponent
 @Composable
-internal fun OIUIconButton(
+public fun OIUIconButton(
     icon: String,
     action: OpenUIActionPlan? = null,
     label: String? = null,

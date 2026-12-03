@@ -23,7 +23,7 @@ import com.openui.annotations.OpenUIName
 @OpenUIName("Quote")
 @OpenUIComponent
 @Composable
-internal fun OIUQuote(text: String, cite: String? = null, modifier: Modifier = Modifier) {
+public fun OIUQuote(text: String, cite: String? = null, modifier: Modifier = Modifier) {
     val theme = IntelligentUITheme.current
     val rule = theme.colors.ink
     val body = theme.typography.body.copy(color = theme.colors.ink)

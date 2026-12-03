@@ -1,5 +1,6 @@
 package com.openui.intelligentui
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -21,7 +22,7 @@ import kotlin.math.floor
 @OpenUIName("Timer")
 @OpenUIComponent
 @Composable
-internal fun OIUTimer(
+public fun OIUTimer(
     seconds: OpenUIBinding<Double>,
     label: String? = null,
     modifier: Modifier = Modifier,
@@ -29,8 +30,9 @@ internal fun OIUTimer(
     val field = rememberOpenUIField(rememberOIUFieldName(label), seconds)
     val liveField by rememberUpdatedState(field)
     val left = timerSeconds(field.value)
-    var startedAt by remember { mutableStateOf<Double?>(null) }
-    var running by remember { mutableStateOf(false) }
+    // Saved: a running timer keeps running through a rotation (the seconds left are the field's value).
+    var startedAt by rememberSaveable { mutableStateOf<Double?>(null) }
+    var running by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(running, field.enabled) {
         if (!running || !field.enabled) return@LaunchedEffect
         var previous = withFrameNanos { it }

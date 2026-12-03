@@ -54,7 +54,7 @@ const RULES = {
   "onStateUpdate-once":
     "react fires onStateUpdate twice per field edit, the same payload back to back; natively once (owner verdict f): react's adjacent repeats in a step count once",
   "open-url-form":
-    "Swift sends links to SwiftUI's openURL: an open_url action's formName and formState are not observable, so neither side's is compared",
+    "an open_url action's formName and formState are not compared (Swift used to open links itself, where they were not observable; it now delivers them to onAction and matches react with them compared)",
   "react-console": "react's console warnings (kind `console`) have no native counterpart",
   "plan-completion":
     "react's planDone / planThrew (when a pressed plan's promise settled) have no native counterpart; what the plan did is in the events",

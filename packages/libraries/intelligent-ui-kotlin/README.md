@@ -1,0 +1,156 @@
+# Intelligent UI for Jetpack Compose
+
+Upstream's Intelligent UI library (`@openuidev/intelligent-ui-library`, React) as Compose views, on
+OpenUI for Kotlin (`packages/kotlin-lang`). The model sees the same library as upstream's, apart from
+two components left out on purpose (YouTube and HtmlView, which need a web view): 50 components in the
+same six groups with root `Col`, the same props in the same order, the same descriptions and notes,
+and the same 59 `@functions`. `SpecParityTest` checks that `OpenUILibrary.IntelligentUI.specJson`
+equals upstream's spec with those two taken out (`fixtures/expected-spec.json`), with no other
+difference.
+
+It uses Compose runtime, ui and foundation only: no Material, no web view, no other dependency. The
+same library exists for SwiftUI (`packages/libraries/intelligent-ui-swift`).
+
+## Install
+
+Not published yet. Build it with this repository's runtime: include it as a build and depend on it
+next to the `com.openui` Gradle plugin, which adds the runtime and its processor.
+
+```kotlin
+// settings.gradle.kts
+includeBuild("../openui/packages/libraries/intelligent-ui-kotlin")   // the path to this folder
+
+// app/build.gradle.kts
+plugins {
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("com.openui") version "0.0.1"
+}
+dependencies {
+    implementation("com.openui:openui-intelligent-ui:0.0.1")
+}
+```
+
+The runtime's README (`packages/kotlin-lang/README.md`) lists the plugin's setup and the supported
+Kotlin, Compose and Gradle versions.
+
+## Use
+
+```kotlin
+import com.openui.compose.OpenUILibrary
+import com.openui.compose.OpenUIView
+import com.openui.intelligentui.IntelligentUI
+import com.openui.intelligentui.IntelligentUITheme
+
+@Composable
+fun AssistantMessage(text: String, streaming: Boolean, send: (String) -> Unit) {
+    IntelligentUITheme {                         // optional: follows the system's light or dark mode
+        OpenUIView(text, streaming, OpenUILibrary.IntelligentUI, onAction = { send(it.humanFriendlyMessage) })
+    }
+}
+```
+
+`OpenUILibrary.IntelligentUI` is an `OpenUILibrary`: `extend` it to add your own components and
+functions. Without an `IntelligentUITheme` the views follow the system's mode by themselves;
+`IntelligentUITheme(darkTheme = true)` forces one, and `IntelligentUITheme(theme = IntelligentTheme.Light.copy(...))`
+sets your own colours, type, radii and spacing. Read the theme in your own components with
+`IntelligentUITheme.colors`, `.typography`, `.radii` and `.spacing`.
+
+The runtime writes no prompt: the backend builds it from the exported spec with lang-core's
+`generateSystemPrompt`, as for any OpenUI library. Use this library's spec (`specJson`, or the
+plugin's `openuiExportSpec`), not upstream's JS package, which offers YouTube and HtmlView. This
+library holds no prompt options: take upstream's `promptOptions`, less the clause naming HtmlView
+(see `fixtures/reference.mjs`).
+
+## Components
+
+| Group | Components |
+| --- | --- |
+| Layout | Col, Row, Box, Grid, Card, Carousel, Popover, Divider, Spacer |
+| Text | Title, Text, Caption, Label, Badge, Link, List, ListItem, Markdown, Quote, Code, Math |
+| Inputs | Button, IconButton, Pressable, Input, TextArea, Select, SegmentedControl, Slider, Checkbox, RadioGroup, DatePicker, Timer, Form |
+| Media and data | Image, Icon, Table, Chart |
+| Play | Flashcard, Celebration |
+| Drawing | Svg, G, Circle, Ellipse, Rect, Line, Path, Polyline, Polygon, SvgText |
+
+## Functions
+
+| Group | Functions |
+| --- | --- |
+| Lists | Append, Prepend, Concat, Remove, RemoveAt, Update, Toggle, Includes, Find, IndexOf, Take, Slice, Unique, Reverse, Range, Pick, Shuffle, Flatten, Chunk |
+| Numbers | Pow, Sqrt, Random, Clamp, Percent, Lerp, Allocate, Payment, Convert |
+| Text | Format, Join, Plural, Pad, Upper, Lower, Trim, Capitalize, Split, Replace, Duration, Default |
+| Colors | MixColor |
+| Dates | Now, Today, FormatDate, AddDays, AddMonths, DaysBetween, MonthsBetween, StartOf |
+| Data | GroupBy, Pivot, Top, Between, Bucket, Cumulative, MovingAvg, Change, Histogram, Stats |
+
+They follow upstream's JavaScript: number text, Intl's en-US output whatever the device's locale,
+`Date` parsing, and a bad argument making a call null. `@Now`, `@Today` and the dates read the
+system clock and time zone, `@Random`, `@Pick` and `@Shuffle` `Math.random()`.
+
+## Differences from upstream
+
+What the model sees:
+
+- YouTube and HtmlView are left out (they need a web view), from the components, the "Media and
+  data" and "Drawing" groups and the schema. Nothing else differs from upstream's spec.
+
+What the app draws:
+
+- A slot (Text's `text`, Popover's `trigger` and `content`, Flashcard's faces, printed
+  `string | Node[]`) takes a text or a list. A lone component, `Popover(Icon("info", "sm"), "Details")`,
+  which upstream's `renderSlot` draws, is a `type-mismatch` in the runtime and that Popover draws
+  nothing: write `[Icon("info", "sm")]`. The gallery's Popover-1 has such a trigger and reports it.
+- An option of Select, SegmentedControl and RadioGroup is a text or an object with a string `value`
+  and `label`; upstream's `toOption` also takes an object with only a label, or a number value, which
+  the typed union drops.
+- Checkbox's `required` fails only a box never ticked nor given a value: the runtime's field counts
+  `false` as a value, where upstream validates `checked || ""`.
+- An emptied number Input stores null through its `$variable`; given a literal value, the field keeps
+  its last number (the runtime's field cannot hold null for a required binding).
+- Celebration fires on its condition turning true after the message settled; the runtime exposes no
+  message-wide input observer, so a state change from outside the message can fire it too.
+- Links (Link, inline Markdown, a link in a Text) open through Compose's `LocalUriHandler`, absolute
+  http and https URLs only; upstream opens a new tab.
+- Light or dark follows the system by default; upstream draws light when no mode is set.
+- Upstream's web font Inter is not bundled (its OFL licence is not approved here): the platform's
+  default font stands in, and `FontFamily.Monospace` for code. Colours are clamped to sRGB. Title's
+  smaller sizes under a 640px viewport are not applied.
+- Math shows the TeX source in the monospaced style; upstream typesets it with KaTeX.
+- Image loads http(s) URLs (with `java.net`, at most 4 MB in 5 s) and `data:` URIs, decodes photos
+  of at most 4 megapixels into a cache of that size, and shows the empty state for anything else, an
+  SVG photo included.
+- Chart draws with Compose's Canvas and has exactly upstream's six types: the gallery's Chart-8 and
+  Chart-9 (radar and radial, openui-rs's additions) report a type mismatch, as upstream.
+- Popover, Select and DatePicker open Compose `Popup`s.
+- A Text clamped with `maxLines` ends in an ellipsis; a Text mixing words and components lays the
+  words out with the components in placeholders, with the inline marks, and its links open on a tap.
+
+Known runtime bug (kotlin-lang 0.0.1, not yet fixed there): `OpenUIRender`
+finds a child's view by the identity of the component value, while a component's typed props can
+keep an older, equal value once a streamed message is parsed again. The library guards every
+container against it (children redraw only for other values; its own composition locals and text
+style are dynamic), but content drawn for the first time after streaming ended is not covered: a
+Popover that streamed in opens with the components of its panel missing. `StreamingTest` describes
+the cause and holds the reproduction (`@Disabled` until the runtime is fixed).
+
+## Develop
+
+```sh
+./gradlew :openui-intelligent-ui:test
+```
+
+The tests render through `OpenUIView` on the desktop JVM with Skia (`RenderHarness.kt`):
+`SpecParityTest` (the spec), `GalleryTest` (every program of `fixtures/Examples`, shown whole and
+streamed), `StreamingTest`, and each group's own tests. If KSP reports "Number of loaded files in
+snapshots differs", run `./gradlew :openui-intelligent-ui:clean` first.
+
+Screenshots of every example program, light and dark, 800dp wide at scale 2:
+
+```sh
+./gradlew :openui-intelligent-ui:test --tests '*ScreenshotTool*' -Poiu.shots=/path/to/folder
+```
+
+## Third-party material
+
+The Lucide icon artwork (ISC, with MIT for the parts from Feather) ships in the library's resources;
+see [openui-intelligent-ui/THIRD_PARTY.md](openui-intelligent-ui/THIRD_PARTY.md).

@@ -15,6 +15,16 @@ npx @openuidev/cli@latest create
 
 The setup asks which agent framework to use, then creates the project, installs its dependencies, and can start the development server for you. See the [CLI reference](/docs/api-reference/cli) for framework options and deploying a preview.
 
+The default app uses Next.js and React. For Svelte, Vue, or Angular, pass a template:
+
+```bash
+npx @openuidev/cli@latest create --template svelte   # SvelteKit
+npx @openuidev/cli@latest create --template vue      # Nuxt
+npx @openuidev/cli@latest create --template angular  # Angular
+```
+
+Each template is a chat app with a component library, tool calls, and validated forms. Its AI SDK route answers through OpenUI Cloud with `THESYS_API_KEY`, or through any OpenAI-compatible provider when you set `OPENAI_API_KEY` instead. The templates match the [Svelte](https://github.com/thesysdev/openui/tree/main/examples/app-frameworks/svelte), [Vue](https://github.com/thesysdev/openui/tree/main/examples/app-frameworks/vue), and [Angular](https://github.com/thesysdev/openui/tree/main/examples/app-frameworks/angular) examples.
+
 ## End-to-end integration
 
 Add OpenUI to an existing application: define the components the model can use, call a model with a system prompt generated from them, and render the response.

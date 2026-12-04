@@ -68,6 +68,7 @@ openui create [directory] [options]
 | Flag                              | Description                                                                                              |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `-n, --name <string>`             | Project name (default: `openui-agent`)                                                                   |
+| `-t, --template <template>`       | Template: `openui-cloud` (Next.js, default), `svelte`, `vue`, or `angular`                               |
 | `--backend-framework <framework>` | Backend framework: `langgraph` (default), `vercel-ai-sdk`, or `vercel-eve`                               |
 | `-e, --example <example>`         | Scaffold an [OpenUI example](https://github.com/thesysdev/openui/blob/main/examples) instead             |
 | `--no-skill`                      | Skip the [OpenUI agent skill](/docs/mcp#install-via-the-skills-cli-recommended) for AI coding assistants |
@@ -76,7 +77,7 @@ openui create [directory] [options]
 | `--no-immediate`                  | Install dependencies without starting the development server                                             |
 | `--no-interactive`                | Never prompt; use defaults for anything not passed                                                       |
 
-`--example` cannot be combined with `--backend-framework`. `--immediate` and `--no-immediate` cannot be used together.
+`--example` cannot be combined with `--backend-framework` or `--template`. `--immediate` and `--no-immediate` cannot be used together.
 
 **Interactive and non-interactive runs**
 
@@ -90,6 +91,17 @@ When nobody can answer prompts, `create` takes the defaults instead: `langgraph`
 An explicit `--name` that already exists is an error in non-interactive runs.
 
 Pass `.` as the directory (`openui create .`) to scaffold into the current folder instead; it must be empty apart from editor or agent folders such as `.git`, `.vscode` or `.claude`, and the project is named after the folder.
+
+**Templates**
+
+| Value          | Description                                                                              |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| `openui-cloud` | Next.js chat with Agent Interface (default)                                              |
+| `svelte`       | SvelteKit chat rendered with [`@openuidev/svelte-lang`](/docs/api-reference/svelte-lang) |
+| `vue`          | Nuxt chat rendered with [`@openuidev/vue-lang`](/docs/api-reference/vue-lang)            |
+| `angular`      | Angular chat rendered with [`@openuidev/angular-lang`](/docs/api-reference/angular-lang) |
+
+The `svelte`, `vue`, and `angular` templates have one backend, a Vercel AI SDK route that answers through OpenUI Cloud (or any OpenAI-compatible provider with `OPENAI_API_KEY`), and match the [Svelte](https://github.com/thesysdev/openui/tree/main/examples/app-frameworks/svelte), [Vue](https://github.com/thesysdev/openui/tree/main/examples/app-frameworks/vue), and [Angular](https://github.com/thesysdev/openui/tree/main/examples/app-frameworks/angular) examples.
 
 **Backend frameworks**
 
@@ -113,6 +125,12 @@ pnpx @openuidev/cli@latest create
 pnpx @openuidev/cli@latest create --name my-app --backend-framework vercel-ai-sdk
 pnpx @openuidev/cli@latest create --name my-app --example shadcn
 
+# Start from the Svelte, Vue, or Angular template
+npx @openuidev/cli@latest create --name my-app --template svelte
+
+# Start from the Svelte, Vue, or Angular template
+pnpx @openuidev/cli@latest create --name my-app --template svelte
+
 # Never prompt, then add the key
 pnpx @openuidev/cli@latest create --no-interactive --name my-app
 cd my-app && pnpx @openuidev/cli@latest generate-api-key
@@ -125,6 +143,9 @@ bunx @openuidev/cli@latest create
 # Pick a backend framework, or start from an example
 bunx @openuidev/cli@latest create --name my-app --backend-framework vercel-ai-sdk
 bunx @openuidev/cli@latest create --name my-app --example shadcn
+
+# Start from the Svelte, Vue, or Angular template
+bunx @openuidev/cli@latest create --name my-app --template svelte
 
 # Never prompt, then add the key
 bunx @openuidev/cli@latest create --no-interactive --name my-app
@@ -139,6 +160,9 @@ yarn dlx @openuidev/cli@latest create
 yarn dlx @openuidev/cli@latest create --name my-app --backend-framework vercel-ai-sdk
 yarn dlx @openuidev/cli@latest create --name my-app --example shadcn
 
+# Start from the Svelte, Vue, or Angular template
+yarn dlx @openuidev/cli@latest create --name my-app --template svelte
+
 # Never prompt, then add the key
 yarn dlx @openuidev/cli@latest create --no-interactive --name my-app
 cd my-app && yarn dlx @openuidev/cli@latest generate-api-key
@@ -151,6 +175,9 @@ npx @openuidev/cli@latest create
 # Pick a backend framework, or start from an example
 npx @openuidev/cli@latest create --name my-app --backend-framework vercel-ai-sdk
 npx @openuidev/cli@latest create --name my-app --example shadcn
+
+# Start from the Svelte, Vue, or Angular template
+npx @openuidev/cli@latest create --name my-app --template svelte
 
 # Never prompt, then add the key
 npx @openuidev/cli@latest create --no-interactive --name my-app

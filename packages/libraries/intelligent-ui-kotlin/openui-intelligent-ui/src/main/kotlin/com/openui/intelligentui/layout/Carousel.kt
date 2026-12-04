@@ -11,7 +11,6 @@ import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,7 +34,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -43,6 +42,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIName
@@ -57,47 +57,59 @@ import kotlin.math.roundToInt
 @Composable
 public fun OIUCarousel(children: List<OIUNode>, itemWidth: Double? = null, gap: Double? = null, modifier: Modifier = Modifier) {
     val gapDp = space(gap) ?: IntelligentUITheme.spacing.group
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        // An item is at most 85% of the track, so the next one always peeks in.
-        val item = if (constraints.hasBoundedWidth) minOf(carouselItemWidth(itemWidth), maxWidth * 0.85f) else carouselItemWidth(itemWidth)
-        val scroll = rememberScrollState()
-        val density = LocalDensity.current
-        val step = with(density) { (item + gapDp).toPx() }
-        val snap = remember(scroll, step) { CarouselSnap(scroll, step) }
-        val fade = with(density) { minOf(40.dp, maxWidth / 2).toPx() }
-        Box {
-            val items = rememberOIUItemSlots(children)
-            CompositionLocalProvider(LocalOIUCell provides true) {
-                Layout(
-                    contents = items,
-                    modifier = Modifier
-                        .semantics { role = Role.Carousel }
-                        .carouselFade(scroll, fade)
-                        .horizontalScroll(scroll, flingBehavior = rememberSnapFlingBehavior(snap)),
-                ) { slots, constraints ->
-                    val w = item.roundToPx()
-                    val g = gapDp.roundToPx()
-                    val placeables = slots.flatten().map { it.measure(Constraints(w, w, 0, constraints.maxHeight)) }
-                    val width = placeables.size * w + max(0, placeables.size - 1) * g
-                    val height = placeables.maxOfOrNull { it.height } ?: 0
-                    layout(width, height) { placeables.forEachIndexed { i, p -> p.placeRelative(i * (w + g), 0) } }
-                }
+    val wanted = carouselItemWidth(itemWidth)
+    val scroll = rememberScrollState()
+    // The items are composed here, with the rest of the message, and sized when the track is measured:
+    // composing them while measuring (BoxWithConstraints) draws them a pass late, when a streamed
+    // message's values may already have been made again (see rememberOIUDraw).
+    val track = remember { CarouselTrack() }
+    val snap = remember(scroll, track) { CarouselSnap(scroll, track) }
+    Box(modifier.fillMaxWidth()) {
+        val items = rememberOIUItemSlots(children)
+        CompositionLocalProvider(LocalOIUCell provides true) {
+            Layout(
+                contents = items,
+                modifier = Modifier
+                    .semantics { role = Role.Carousel }
+                    .carouselFade(scroll)
+                    // The width the items are sized against, read before the scroll unbounds it.
+                    .layout { measurable, constraints ->
+                        track.viewport = constraints.maxWidth
+                        val placeable = measurable.measure(constraints)
+                        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                    }
+                    .horizontalScroll(scroll, flingBehavior = rememberSnapFlingBehavior(snap)),
+            ) { slots, constraints ->
+                // An item is at most 85% of the track, so the next one always peeks in.
+                val w = wanted.roundToPx().let { if (track.viewport == Constraints.Infinity) it else minOf(it, (track.viewport * 0.85f).roundToInt()) }
+                val g = gapDp.roundToPx()
+                track.step = (w + g).toFloat()
+                val placeables = slots.flatten().map { it.measure(Constraints(w, w, 0, constraints.maxHeight)) }
+                val width = placeables.size * w + max(0, placeables.size - 1) * g
+                val height = placeables.maxOfOrNull { it.height } ?: 0
+                layout(width, height) { placeables.forEachIndexed { i, p -> p.placeRelative(i * (w + g), 0) } }
             }
-            if (LocalInputModeManager.current.inputMode != InputMode.Touch) {
-                val scope = rememberCoroutineScope()
-                fun go(forward: Boolean) = scope.launch { scroll.animateScrollTo(carouselTarget(scroll.value, scroll.maxValue, step, forward)) }
-                // Read as derived state: the arrows come and go at the ends, not on every scrolled pixel.
-                val behind by remember(scroll) { derivedStateOf { scroll.value > 0 } }
-                val ahead by remember(scroll) { derivedStateOf { scroll.value < scroll.maxValue } }
-                if (behind) {
-                    CarouselArrow(previous = true, onClick = { go(forward = false) }, Modifier.align(Alignment.CenterStart))
-                }
-                if (ahead) {
-                    CarouselArrow(previous = false, onClick = { go(forward = true) }, Modifier.align(Alignment.CenterEnd))
-                }
+        }
+        if (LocalInputModeManager.current.inputMode != InputMode.Touch) {
+            val scope = rememberCoroutineScope()
+            fun go(forward: Boolean) = scope.launch { scroll.animateScrollTo(carouselTarget(scroll.value, scroll.maxValue, track.step, forward)) }
+            // Read as derived state: the arrows come and go at the ends, not on every scrolled pixel.
+            val behind by remember(scroll) { derivedStateOf { scroll.value > 0 } }
+            val ahead by remember(scroll) { derivedStateOf { scroll.value < scroll.maxValue } }
+            if (behind) {
+                CarouselArrow(previous = true, onClick = { go(forward = false) }, Modifier.align(Alignment.CenterStart))
+            }
+            if (ahead) {
+                CarouselArrow(previous = false, onClick = { go(forward = true) }, Modifier.align(Alignment.CenterEnd))
             }
         }
     }
+}
+
+/** The track as last measured: the width its items are sized against, and the distance from one item to the next, in px. */
+private class CarouselTrack {
+    var viewport: Int = Constraints.Infinity
+    var step: Float = 0f
 }
 
 /** Upstream's item width: itemWidth px, 80 to 640, 240 by default. */
@@ -121,8 +133,9 @@ internal fun carouselTarget(position: Int, max: Int, step: Float, forward: Boole
 }
 
 /** Snaps the track to an item's leading edge, in the fling's direction. */
-private class CarouselSnap(private val scroll: ScrollState, private val step: Float) : SnapLayoutInfoProvider {
+private class CarouselSnap(private val scroll: ScrollState, private val track: CarouselTrack) : SnapLayoutInfoProvider {
     override fun calculateSnapOffset(velocity: Float): Float {
+        val step = track.step
         if (step <= 0f) return 0f
         val position = scroll.value.toFloat()
         val before = floor(position / step) * step - position
@@ -136,14 +149,19 @@ private class CarouselSnap(private val scroll: ScrollState, private val step: Fl
     }
 }
 
-/** Fades an edge of the track out where more items lie behind it. */
-private fun Modifier.carouselFade(scroll: ScrollState, width: Float): Modifier =
+/** Fades an edge of the track out where more items lie behind it: 40dp, at most half the track. */
+private fun Modifier.carouselFade(scroll: ScrollState): Modifier =
     graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
         drawContent()
-        if (scroll.value > 0) {
+        val width = minOf(40.dp.toPx(), size.width / 2)
+        // The track starts at the right in a right-to-left layout: items scrolled past are there.
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        val fadeLeft = if (rtl) scroll.value < scroll.maxValue else scroll.value > 0
+        val fadeRight = if (rtl) scroll.value > 0 else scroll.value < scroll.maxValue
+        if (fadeLeft) {
             drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), 0f, width), size = Size(width, size.height), blendMode = BlendMode.DstIn)
         }
-        if (scroll.value < scroll.maxValue) {
+        if (fadeRight) {
             val left = size.width - width
             drawRect(Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), left, size.width), Offset(left, 0f), Size(width, size.height), blendMode = BlendMode.DstIn)
         }

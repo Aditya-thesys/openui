@@ -4,40 +4,37 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.collectionInfo
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.openui.intelligentui.IntelligentUITheme
 import com.openui.intelligentui.OIUInlineText
 import com.openui.intelligentui.OIUNode
 import com.openui.intelligentui.OIUNodeItem
 import com.openui.intelligentui.OIUPlace
+import kotlin.math.roundToInt
 
 @Composable
 internal fun TableView(model: TableData, modifier: Modifier = Modifier) {
@@ -61,45 +58,45 @@ internal fun TableView(model: TableData, modifier: Modifier = Modifier) {
     }
 
     val shape = RoundedCornerShape(theme.radii.xl)
-    BoxWithConstraints(
-        modifier.fillMaxWidth().clip(shape).border(1.dp, theme.colors.border, shape)
-            .padding(1.dp).semantics { collectionInfo = CollectionInfo(model.rows.size + 1, model.columns.size) },
-    ) {
-        val compact = maxWidth <= 640.dp
-        val inset = if (compact) 12.dp else 16.dp
-        val componentLimit = maxWidth
-        val density = LocalDensity.current
-        val componentWidths = remember(model, componentLimit, density) { mutableStateMapOf<Int, Int>() }
-        val tracks = with(density) {
-            val minimums = textWidths.mapIndexed { column, text ->
-                maxOf(text, componentWidths[column] ?: 0) + 2 * inset.toPx()
-            }
-            TableTracks(tableTrackWidths(minimums, maxWidth.takeIf { constraints.hasBoundedWidth }?.toPx()).map { it.toDp() })
-        }
-        val gridWidth = tracks.widths.fold(0.dp, Dp::plus)
-        val scroll = if (constraints.hasBoundedWidth) Modifier.horizontalScroll(rememberScrollState()) else Modifier
-        Column(scroll.width(gridWidth)) {
-            Row(Modifier.fillMaxWidth().background(theme.colors.surface), verticalAlignment = Alignment.CenterVertically) {
-                model.columns.forEachIndexed { column, spec ->
-                    TableViewCell(tracks.widths[column], inset, 11.dp, spec.rightAligned) {
-                        BasicText(spec.title, Modifier.semantics { heading() }, header, softWrap = false)
-                    }
+    val columns = remember(model.columns) { TableColumns(model.columns) }
+    // The cells are composed here, with the rest of the message, and the columns are sized when the
+    // table is measured: composing them while measuring (BoxWithConstraints) draws them a pass late,
+    // when a streamed message's values may already have been made again (see rememberOIUDraw).
+    val viewport = remember { TableViewport() }
+    val policy = remember(textWidths, columns, viewport) { TablePolicy(textWidths, columns, viewport) }
+    Layout(
+        content = {
+            Box(Modifier.layoutId(TableSlot.HeaderBackground).background(theme.colors.surface))
+            model.columns.forEach { spec ->
+                Box(Modifier.layoutId(TableSlot.Text)) {
+                    BasicText(spec.title, Modifier.semantics { heading() }, header, softWrap = false)
                 }
             }
-            val look = TableRowLook(tracks, inset, if (compact) 11.dp else 13.dp, componentLimit, body)
             model.rows.forEachIndexed { index, row ->
-                Box(Modifier.fillMaxWidth().height(1.dp).background(theme.colors.border))
-                TableRowView(index, TableRowCells(row), TableColumns(model.columns), look) { column, width ->
-                    if (width > (componentWidths[column] ?: 0)) componentWidths[column] = width
-                }
+                Box(Modifier.layoutId(TableSlot.Separator).background(theme.colors.border))
+                TableRowView(index, TableRowCells(row), body)
             }
-        }
-    }
+        },
+        modifier = modifier.fillMaxWidth().clip(shape).border(1.dp, theme.colors.border, shape)
+            .padding(1.dp).semantics { collectionInfo = CollectionInfo(model.rows.size + 1, model.columns.size) }
+            // The width the columns share, read before the scroll unbounds it. With no width to fill
+            // the table is as wide as its columns need.
+            .layout { measurable, constraints ->
+                viewport.width = constraints.maxWidth
+                val bounded = if (constraints.hasBoundedWidth) constraints else constraints.copy(maxWidth = measurable.maxIntrinsicWidth(constraints.maxHeight))
+                val placeable = measurable.measure(bounded)
+                layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+            }
+            .horizontalScroll(rememberScrollState()),
+        measurePolicy = policy,
+    )
 }
 
-/** The column widths of one layout of the table. */
-@Immutable
-private data class TableTracks(val widths: List<Dp>)
+/** What a child of the table's layout is. */
+private enum class TableSlot { HeaderBackground, Separator, Text, Component }
+
+/** The width the table has to fill as last measured, in px ([Constraints.Infinity] for none). */
+private class TableViewport { var width: Int = Constraints.Infinity }
 
 @Immutable
 private data class TableRowCells(val cells: List<TableCell>)
@@ -107,47 +104,90 @@ private data class TableRowCells(val cells: List<TableCell>)
 @Immutable
 private data class TableColumns(val columns: List<TableColumn>)
 
-/** What every body row of a table shares. */
-@Immutable
-private data class TableRowLook(val tracks: TableTracks, val inset: Dp, val padding: Dp, val componentLimit: Dp, val body: TextStyle)
-
 /**
- * One body row. Its inputs are immutable values compared by content, so a row that did not change
- * is skipped when a streamed chunk adds the next one.
+ * The table's grid: a header row on the surface colour, then the body rows, a 1dp line above each.
+ * A column is as wide as its widest text or component plus the cell's insets, and the columns share
+ * any width left equally; a cell sits at the start of its column (a number column at the end),
+ * centred in its row. At most 640dp wide the table is compact: smaller insets and rows.
  */
-@Composable
-private fun TableRowView(index: Int, row: TableRowCells, columns: TableColumns, look: TableRowLook, onComponentWidth: (column: Int, width: Int) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        row.cells.forEachIndexed { column, cell ->
-            TableViewCell(look.tracks.widths[column], look.inset, look.padding, columns.columns[column].rightAligned) {
-                when (cell) {
-                    is TableCell.Text -> TableText(cell, look.body)
-                    is TableCell.Component -> OIUPlace("$index-$column") {
-                        OIUNodeItem(
-                            OIUNode.Any(cell.value),
-                            Modifier.wrapContentWidth(Alignment.Start, unbounded = true)
-                                .widthIn(max = look.componentLimit)
-                                .onSizeChanged { size -> onComponentWidth(column, size.width) },
-                        )
-                    }
+private class TablePolicy(
+    private val textWidths: List<Int>,
+    private val columns: TableColumns,
+    private val viewport: TableViewport,
+) : MeasurePolicy {
+    override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
+        val count = columns.columns.size
+        val available = viewport.width.takeIf { it != Constraints.Infinity }
+        val compact = available != null && available <= 640.dp.roundToPx()
+        val inset = (if (compact) 12.dp else 16.dp).roundToPx()
+        val headerPadding = 11.dp.roundToPx()
+        val bodyPadding = (if (compact) 11.dp else 13.dp).roundToPx()
+        val line = 1.dp.roundToPx()
+
+        // A cell is measured at the width it needs: text on one line, a component at most as wide as
+        // the table's room.
+        val room = Constraints(maxWidth = available ?: Constraints.Infinity)
+        val placeables = measurables.mapNotNull {
+            when (it.layoutId) {
+                TableSlot.Text -> it.measure(Constraints())
+                TableSlot.Component -> it.measure(room)
+                else -> null
+            }
+        }
+        val minimums = List(count) { column ->
+            var width = textWidths.getOrElse(column) { 0 }
+            var i = column
+            while (i < placeables.size) { width = maxOf(width, placeables[i].width); i += count }
+            (width + 2 * inset).toFloat()
+        }
+        val tracks = tableTrackWidths(minimums, available?.toFloat())
+        // Column edges rounded from the running sum, so the columns add up to the table's width.
+        val edges = IntArray(count + 1)
+        var sum = 0f
+        for (column in 0 until count) { sum += tracks[column]; edges[column + 1] = sum.roundToInt() }
+        val width = edges[count]
+
+        val rows = placeables.chunked(count)
+        val heights = rows.mapIndexed { row, cellsOfRow ->
+            (cellsOfRow.maxOfOrNull { it.height } ?: 0) + 2 * if (row == 0) headerPadding else bodyPadding
+        }
+        val headerHeight = heights.firstOrNull() ?: 0
+        val background = measurables.firstOrNull { it.layoutId == TableSlot.HeaderBackground }?.measure(Constraints.fixed(width, headerHeight))
+        val separators = measurables.filter { it.layoutId == TableSlot.Separator }.map { it.measure(Constraints.fixed(width, line)) }
+        val height = heights.sum() + separators.size * line
+
+        return layout(width, height) {
+            background?.placeRelative(0, 0)
+            var y = 0
+            rows.forEachIndexed { row, cellsOfRow ->
+                if (row > 0) {
+                    separators.getOrNull(row - 1)?.placeRelative(0, y)
+                    y += line
                 }
+                cellsOfRow.forEachIndexed { column, cell ->
+                    val x = if (columns.columns[column].rightAligned) edges[column + 1] - inset - cell.width else edges[column] + inset
+                    cell.placeRelative(x, y + ((heights[row] - cell.height) / 2f).roundToInt())
+                }
+                y += heights[row]
             }
         }
     }
 }
 
+/**
+ * The cells of one body row. Its inputs are immutable values compared by content, so a row that did
+ * not change is skipped when a streamed chunk adds the next one.
+ */
 @Composable
-private fun TableViewCell(
-    width: Dp,
-    inset: Dp,
-    padding: Dp,
-    rightAligned: Boolean,
-    content: @Composable () -> Unit,
-) {
-    Box(
-        Modifier.width(width).padding(horizontal = inset, vertical = padding),
-        contentAlignment = if (rightAligned) Alignment.CenterEnd else Alignment.CenterStart,
-    ) { content() }
+private fun TableRowView(index: Int, row: TableRowCells, body: TextStyle) {
+    row.cells.forEachIndexed { column, cell ->
+        when (cell) {
+            is TableCell.Text -> Box(Modifier.layoutId(TableSlot.Text)) { TableText(cell, body) }
+            is TableCell.Component -> Box(Modifier.layoutId(TableSlot.Component)) {
+                OIUPlace("$index-$column") { OIUNodeItem(OIUNode.Any(cell.value)) }
+            }
+        }
+    }
 }
 
 @Composable

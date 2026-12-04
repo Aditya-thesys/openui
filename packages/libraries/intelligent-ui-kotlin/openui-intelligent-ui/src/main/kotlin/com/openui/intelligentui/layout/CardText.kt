@@ -49,13 +49,14 @@ internal val LocalOIUCardText = compositionLocalOf<OIUCardText?> { null }
 @Composable
 @ReadOnlyComposable
 internal fun TextStyle.withCardText(colored: Boolean = false): TextStyle {
-    val t = LocalOIUCardText.current ?: return this
-    return copy(
+    val t = LocalOIUCardText.current
+    val muted = IntelligentUITheme.colors.muted
+    return if (t == null) this else copy(
         fontSize = t.fontSize,
         lineHeight = t.lineHeight,
         fontWeight = t.weight ?: fontWeight,
         letterSpacing = t.letterSpacing ?: letterSpacing,
-        color = if (t.muted && !colored) IntelligentUITheme.colors.muted else color,
+        color = if (t.muted && !colored) muted else color,
     )
 }
 

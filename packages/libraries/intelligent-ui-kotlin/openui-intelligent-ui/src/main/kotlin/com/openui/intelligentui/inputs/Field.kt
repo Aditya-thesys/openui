@@ -21,17 +21,18 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.openui.compose.LocalOpenUIStatementId
-import java.util.UUID
 
 /**
- * The state key of a control: its statement name, else its label, else an id made once.
+ * The state key of a control: its statement name, else its label, else a name made from its place in
+ * the message (see [LocalOIUPlace]), so the value kept under it is found again after a rotation, a
+ * scroll out of a lazy list and back, a restored process, a cold start from saved state and the
+ * message streamed again.
  * A statement name is unique in a program; a label is not, so two inline fields with one label
  * in one Form share a key, as they do upstream.
  */
 @Composable
 internal fun rememberOIUFieldName(label: String?): String {
-    val generated = remember { "field-${UUID.randomUUID()}" }
-    return LocalOpenUIStatementId.current?.takeIf { it.isNotEmpty() } ?: label?.takeIf { it.isNotEmpty() } ?: generated
+    return LocalOpenUIStatementId.current?.takeIf { it.isNotEmpty() } ?: label?.takeIf { it.isNotEmpty() } ?: "field-${LocalOIUPlace.current}"
 }
 
 /** Wraps a control in its label and error, or draws it bare when it has neither. */

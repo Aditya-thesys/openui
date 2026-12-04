@@ -37,6 +37,7 @@ import com.openui.intelligentui.IntelligentUITheme
 import com.openui.intelligentui.OIUInlineText
 import com.openui.intelligentui.OIUNode
 import com.openui.intelligentui.OIUNodeItem
+import com.openui.intelligentui.OIUPlace
 
 @Composable
 internal fun TableView(model: TableData, modifier: Modifier = Modifier) {
@@ -86,9 +87,9 @@ internal fun TableView(model: TableData, modifier: Modifier = Modifier) {
                 }
             }
             val look = TableRowLook(tracks, inset, if (compact) 11.dp else 13.dp, componentLimit, body)
-            model.rows.forEach { row ->
+            model.rows.forEachIndexed { index, row ->
                 Box(Modifier.fillMaxWidth().height(1.dp).background(theme.colors.border))
-                TableRowView(TableRowCells(row), TableColumns(model.columns), look) { column, width ->
+                TableRowView(index, TableRowCells(row), TableColumns(model.columns), look) { column, width ->
                     if (width > (componentWidths[column] ?: 0)) componentWidths[column] = width
                 }
             }
@@ -115,18 +116,20 @@ private data class TableRowLook(val tracks: TableTracks, val inset: Dp, val padd
  * is skipped when a streamed chunk adds the next one.
  */
 @Composable
-private fun TableRowView(row: TableRowCells, columns: TableColumns, look: TableRowLook, onComponentWidth: (column: Int, width: Int) -> Unit) {
+private fun TableRowView(index: Int, row: TableRowCells, columns: TableColumns, look: TableRowLook, onComponentWidth: (column: Int, width: Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         row.cells.forEachIndexed { column, cell ->
             TableViewCell(look.tracks.widths[column], look.inset, look.padding, columns.columns[column].rightAligned) {
                 when (cell) {
                     is TableCell.Text -> TableText(cell, look.body)
-                    is TableCell.Component -> OIUNodeItem(
-                        OIUNode.Any(cell.value),
-                        Modifier.wrapContentWidth(Alignment.Start, unbounded = true)
-                            .widthIn(max = look.componentLimit)
-                            .onSizeChanged { size -> onComponentWidth(column, size.width) },
-                    )
+                    is TableCell.Component -> OIUPlace("$index-$column") {
+                        OIUNodeItem(
+                            OIUNode.Any(cell.value),
+                            Modifier.wrapContentWidth(Alignment.Start, unbounded = true)
+                                .widthIn(max = look.componentLimit)
+                                .onSizeChanged { size -> onComponentWidth(column, size.width) },
+                        )
+                    }
                 }
             }
         }

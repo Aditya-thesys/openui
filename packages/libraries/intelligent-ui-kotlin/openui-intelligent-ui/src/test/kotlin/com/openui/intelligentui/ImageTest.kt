@@ -52,6 +52,12 @@ class ImageTest {
         assertNull(cache["two"])
         assertEquals(bitmap, cache["one"])
         assertEquals(bitmap, cache["three"])
+        // What the platform asks for when memory runs low.
+        cache.clear()
+        assertNull(cache["one"])
+        assertNull(cache["three"])
+        cache.put("four", bitmap)
+        assertEquals(bitmap, cache["four"])
     }
 
     @Test

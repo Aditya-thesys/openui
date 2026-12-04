@@ -69,6 +69,16 @@ class TextDrawingTest {
         assertTrue(cut.size.height <= line * 2 + 1, "${cut.size}")
     }
 
+    // A device with no browser: the platform throws for a URL nothing opens. The press does nothing.
+    @Test
+    fun aLinkNothingCanOpenDoesNotThrow() = screen {
+        links.nothingOpens = true
+        show("root = Col([Link(\"Read more\", \"https://example.com/story\")])\n")
+        click("Read more")
+        assertEquals(listOf("https://example.com/story"), links.opened)
+        assertEquals(emptyList(), lastErrors.map { it.message })
+    }
+
     @Test
     fun aLinkOpensItsWebUrlThroughTheUriHandler() = screen {
         show("root = Col([Link(\"Read more\", \" https://example.com/story \"), Link(\"\", \"https://Example.org/a\"), Link(\"Not a link\", \"javascript:alert(1)\")])\n")

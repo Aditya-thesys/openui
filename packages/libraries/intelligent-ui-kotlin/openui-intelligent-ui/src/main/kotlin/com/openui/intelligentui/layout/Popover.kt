@@ -106,7 +106,7 @@ public fun OIUPopover(trigger: OIUSlot, content: OIUSlot, modifier: Modifier = M
             verticalAlignment = Alignment.CenterVertically,
         ) {
             OIUContentColor(if (hovered) theme.colors.muted else IntelligentUITheme.contentColor) {
-                PopoverTrigger(trigger)
+                OIUPlace("trigger") { PopoverTrigger(trigger) }
             }
         }
         if (open) {
@@ -237,11 +237,11 @@ private fun PopoverTrigger(trigger: OIUSlot) {
     when (trigger) {
         is OIUSlot.Text -> OIUInlineText(trigger.v, IntelligentUITheme.textStyle.copy(color = IntelligentUITheme.contentColor))
         // Keyed by the very values given: they must be drawn as given (see rememberOIUDraw).
-        is OIUSlot.Nodes -> for (part in remember(OIUSameValues(trigger.v)) { plainTrigger(trigger.v) }) when (part) {
-            is TriggerPart.Values -> OIUNodes(part.values.map(OIUNode::Any))
+        is OIUSlot.Nodes -> remember(OIUSameValues(trigger.v)) { plainTrigger(trigger.v) }.forEachIndexed { i, part -> when (part) {
+            is TriggerPart.Values -> OIUPlace(i) { OIUNodes(part.values.map(OIUNode::Any)) }
             // Upstream's `Icon(name: its icon, size: "sm")`.
             is TriggerPart.Icon -> LucideIcon(part.name, 14.dp, IntelligentUITheme.contentColor)
-        }
+        } }
     }
 }
 

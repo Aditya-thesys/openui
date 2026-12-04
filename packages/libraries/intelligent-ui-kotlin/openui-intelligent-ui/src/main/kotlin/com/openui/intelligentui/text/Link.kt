@@ -76,7 +76,7 @@ public fun OIULink(text: String, url: String, modifier: Modifier = Modifier) {
                 interactionSource = interaction,
                 indication = rememberOIUPressIndication(wash = false),
                 onClickLabel = "Open link",
-            ) { uriHandler.openUri(href) }
+            ) { uriHandler.openOrIgnore(href) }
             // The label alone, without the arrow's placeholder character.
             .clearAndSetSemantics { this.text = AnnotatedString(label) }
             .drawBehind {

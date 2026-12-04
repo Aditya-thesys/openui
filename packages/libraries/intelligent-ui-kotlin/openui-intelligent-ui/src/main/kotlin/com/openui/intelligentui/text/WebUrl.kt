@@ -5,9 +5,22 @@
 // and the inline Markdown links.
 package com.openui.intelligentui
 
+import androidx.compose.ui.platform.UriHandler
 import java.net.IDN
 import java.net.URI
 import java.net.URLDecoder
+
+/**
+ * Opens [url], or does nothing when the device has nothing that opens it (no browser, a scheme no
+ * app handles): the platform's handler throws then, and a press on model-written text must never
+ * crash the app.
+ */
+internal fun UriHandler.openOrIgnore(url: String) {
+    try {
+        openUri(url)
+    } catch (_: Exception) {
+    }
+}
 
 /** [value] trimmed when it is an absolute http or https URL with a valid host; null otherwise. */
 internal fun webUrl(value: String): String? {

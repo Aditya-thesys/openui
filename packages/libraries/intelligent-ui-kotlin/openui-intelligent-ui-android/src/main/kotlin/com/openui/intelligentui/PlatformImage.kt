@@ -2,9 +2,15 @@
 // everything else in the library is one set of sources built for both.
 package com.openui.intelligentui
 
+import android.content.ComponentCallbacks2
+import android.content.res.Configuration
 import android.graphics.BitmapFactory
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Decodes an image file's bytes into at most [maxPixels] pixels, scaling a larger image down.
@@ -22,4 +28,32 @@ internal fun decodeImageBitmap(bytes: ByteArray, maxPixels: Long): ImageBitmap? 
     while ((width / sample).toLong() * (height / sample) > maxPixels) sample *= 2
     val options = BitmapFactory.Options().apply { inSampleSize = sample }
     return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)?.asImageBitmap()
+}
+
+/**
+ * The pixels the app-wide photo cache may hold: an eighth of the app's heap limit as bitmaps
+ * (4 bytes a pixel), between one photo and 8 MP (32 MB).
+ */
+internal fun photoCachePixels(): Long =
+    (Runtime.getRuntime().maxMemory() / 8 / 4).coerceIn(PHOTO_PIXELS, 4 * PHOTO_PIXELS)
+
+private val trimRegistered = AtomicBoolean(false)
+
+/** Registers, once for the app, to empty the photo cache when the system asks for memory back. */
+@Composable
+internal fun PhotoMemoryEffect() {
+    val app = LocalContext.current.applicationContext
+    LaunchedEffect(app) {
+        if (trimRegistered.compareAndSet(false, true)) {
+            app.registerComponentCallbacks(object : ComponentCallbacks2 {
+                override fun onTrimMemory(level: Int) {
+                    // The app left the screen, or the system is short of memory while it runs.
+                    if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) clearSharedPhotos()
+                }
+                override fun onConfigurationChanged(newConfig: Configuration) = Unit
+                @Deprecated("Deprecated in Java")
+                override fun onLowMemory() = clearSharedPhotos()
+            })
+        }
+    }
 }

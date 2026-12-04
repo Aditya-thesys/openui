@@ -58,18 +58,34 @@ Kotlin, Compose, Gradle and Android Gradle plugin versions.
 ## Use
 
 ```kotlin
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalUriHandler
+import com.openui.compose.OpenUIActionEvent
 import com.openui.compose.OpenUILibrary
 import com.openui.compose.OpenUIView
 import com.openui.intelligentui.IntelligentUI
 import com.openui.intelligentui.IntelligentUITheme
 
 @Composable
-fun AssistantMessage(text: String, streaming: Boolean, send: (String) -> Unit) {
+fun AssistantMessage(text: String, streaming: Boolean, send: (message: String, formState: String?) -> Unit) {
+    val uriHandler = LocalUriHandler.current
     IntelligentUITheme {                         // optional: follows the system's light or dark mode
-        OpenUIView(text, streaming, OpenUILibrary.IntelligentUI, onAction = { send(it.humanFriendlyMessage) })
+        OpenUIView(text, streaming, OpenUILibrary.IntelligentUI, onAction = { action ->
+            when (action) {
+                // A press is the next user turn. A form's values are in formState, not in the message:
+                // send them with it, or the model never sees what the user filled in.
+                is OpenUIActionEvent.ContinueConversation -> send(action.message, action.formState?.toJson())
+                // The renderer does not open a URL itself: the app does.
+                is OpenUIActionEvent.OpenUrl -> runCatching { uriHandler.openUri(action.url) }
+                is OpenUIActionEvent.Custom -> Unit   // your own @OpenUIAction types
+            }
+        })
     }
 }
 ```
+
+`onAction` gets every press. Handle all three kinds: `humanFriendlyMessage` alone is empty for an
+`OpenUrl` and carries no form values.
 
 `OpenUILibrary.IntelligentUI` is an `OpenUILibrary`: `extend` it to add your own components and
 functions. Without an `IntelligentUITheme` the views follow the system's mode by themselves;

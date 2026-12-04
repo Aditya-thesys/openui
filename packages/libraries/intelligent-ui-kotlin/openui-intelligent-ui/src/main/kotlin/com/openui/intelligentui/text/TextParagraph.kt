@@ -79,7 +79,7 @@ internal fun OIUTextParagraph(parts: List<OIUNode>, style: TextStyle, lines: Int
             ) {
                 // One box per component, so each is measured and placed on its own placeholder. A
                 // statement listed twice in one paragraph draws the same view in both places.
-                components.forEachIndexed { i, node -> OIUNodeItem(node, Modifier.layoutId(i)) }
+                components.forEachIndexed { i, node -> OIUPlace(i) { OIUNodeItem(node, Modifier.layoutId(i)) } }
             }
         },
         modifier = modifier
@@ -89,7 +89,7 @@ internal fun OIUTextParagraph(parts: List<OIUNode>, style: TextStyle, lines: Int
                     val layout = laidOut ?: return@detectTapGestures
                     val offset = layout.getOffsetForPosition(at)
                     val link = layout.layoutInput.text.getLinkAnnotations(offset, offset + 1).firstOrNull()?.item
-                    (link as? LinkAnnotation.Url)?.let { uriHandler.openUri(it.url) }
+                    (link as? LinkAnnotation.Url)?.let { uriHandler.openOrIgnore(it.url) }
                 }
             }
             .drawBehind { laidOut?.let { drawText(it) } },

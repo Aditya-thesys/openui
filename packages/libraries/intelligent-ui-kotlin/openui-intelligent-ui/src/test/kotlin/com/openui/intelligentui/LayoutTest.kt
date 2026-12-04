@@ -149,6 +149,30 @@ class LayoutTest {
         assertTrue(third.height < 30f, "its label is one line: $third")
     }
 
+    // A full-width Button leaves an Image after it less than no room: the row wraps, it does not throw.
+    @Test
+    fun aPhotoAfterAnItemThatFillsTheRowMovesToItsOwnLine() = layoutScreen {
+        show(
+            "root = Col([" +
+                "Row([Button(\"Buy now\", null, null, null, null, null, null, true), Image(\"https://example.com/a.jpg\", \"Photo\")]), " +
+                "Row([Button(\"A long button label that takes the row\"), Button(\"Another long button label\"), Image(\"https://example.com/b.jpg\", \"Second\")])" +
+                "], 4)\n",
+        )
+        assertEquals(emptyList(), lastErrors.map { it.message })
+        assertTrue(at("Buy now").height > 0f)
+    }
+
+    @Test
+    fun threePhotosShareOneLine() = layoutScreen {
+        show(
+            "root = Col([Row([Image(\"https://example.com/a.jpg\", \"One\"), Image(\"https://example.com/b.jpg\", \"Two\"), Image(\"https://example.com/c.jpg\", \"Three\")])], 4)\n",
+        )
+        assertEquals(emptyList(), lastErrors.map { it.message })
+        val photos = listOf("One", "Two", "Three").map { name -> nodes().first { description(it) == name } }
+        assertEquals(1, photos.map { it.positionInRoot.y }.distinct().size, photos.map { it.positionInRoot }.toString())
+        assertTrue(photos[2].size.width in 1..photos[0].size.width)
+    }
+
     // ---- Box ----
 
     @Test

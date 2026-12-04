@@ -31,6 +31,7 @@ import com.openui.compose.OpenUIArray
 import com.openui.compose.OpenUIElement
 import com.openui.compose.OpenUIObject
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 // ---- What a container tells its children ----
@@ -184,7 +185,7 @@ internal fun OIUPanel(children: List<OIUNode>, spec: OIUPanelSpec, modifier: Mod
                             LocalOIUCardText provides now?.text,
                             LocalOIUOpeningRow provides (opening.value || now?.opensCard == true),
                             LocalOIUCell provides false,
-                        ) { OIUNodeItem(node) }
+                        ) { OIUPlace(i) { OIUNodeItem(node) } }
                     }
                 }
             }
@@ -256,7 +257,7 @@ internal fun rememberOIUItemSlots(children: List<OIUNode>): List<@Composable () 
     if (items.hasRepeatedElement()) {
         listOf { OIUNodes(children) }
     } else {
-        items.mapIndexed { i, node -> @Composable { key(i) { OIUNodeItem(node) } } }
+        items.mapIndexed { i, node -> @Composable { key(i) { OIUPlace(i) { OIUNodeItem(node) } } } }
     }
 }
 
@@ -375,7 +376,11 @@ private class OIUFlexPolicy(
             for (e in entries) if (e.grow <= 0f && (e.role == OIUFlexRole.Rigid || e.role == OIUFlexRole.Photo)) {
                 // A rigid item is measured against the whole row, never against what is left of it: squeezed
                 // into the leftover it would break its label into a tower of short lines.
-                val max = if (e.role == OIUFlexRole.Photo) (c.maxWidth / 3).coerceIn(120.dp.roundToPx(), 200.dp.roundToPx()).coerceAtMost(remaining) else c.maxWidth
+                // A photo shrinks into what is left of the line (the third of three photos, short by the
+                // gaps). With nothing left it keeps its size and the row wraps (below): what is left can be
+                // less than nothing after a full-width Button.
+                val photo = (c.maxWidth / 3).coerceIn(120.dp.roundToPx(), 200.dp.roundToPx()).coerceAtMost(c.maxWidth)
+                val max = if (e.role != OIUFlexRole.Photo) c.maxWidth else if (remaining > 0) min(photo, remaining) else photo
                 val min = if (e.role == OIUFlexRole.Photo) max else 0
                 e.placeable = e.measurable.measure(Constraints(min, max, 0, c.maxHeight)).also { remaining -= it.width }
             }

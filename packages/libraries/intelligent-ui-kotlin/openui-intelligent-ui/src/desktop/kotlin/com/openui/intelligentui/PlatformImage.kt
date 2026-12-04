@@ -37,3 +37,11 @@ internal fun decodeImageBitmap(bytes: ByteArray, maxPixels: Long): ImageBitmap? 
             }
         }
     }
+
+/** The pixels the app-wide photo cache may hold: 16 MP, 64 MB of bitmaps. */
+internal fun photoCachePixels(): Long = 8 * PHOTO_PIXELS
+
+/** Nothing on the desktop: the JVM's heap is the app's own to size. */
+@androidx.compose.runtime.Composable
+internal fun PhotoMemoryEffect() {
+}

@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
@@ -74,7 +75,10 @@ public fun OIUListItem(
 @OpenUIComponent
 @Composable
 public fun OIUList(items: List<OIUListEntry>, marker: OIUListMarker? = null, timeline: Boolean? = null, modifier: Modifier = Modifier) {
-    val plan = remember(items, marker, timeline) { ListPlan.of(items.map { (it as? OIUListEntry.Item)?.v?.marker }, marker, timeline == true) }
+    // Read here, not inside remember: an item whose marker changed is still an equal item, so the
+    // markers themselves key the plan.
+    val markers = items.map { (it as? OIUListEntry.Item)?.v?.marker }
+    val plan = remember(markers, marker, timeline) { ListPlan.of(markers, marker, timeline == true) }
     val base = inheritedTextStyle
     val emDp = with(LocalDensity.current) { base.em.toDp() }
     val inheritedRich = LocalOIURichListTitle.current
@@ -90,36 +94,101 @@ public fun OIUList(items: List<OIUListEntry>, marker: OIUListMarker? = null, tim
                 rich -> 4.dp
                 else -> 0.dp
             }
-            val body: @Composable (Modifier) -> Unit = { m ->
-                if (item != null) {
-                    CompositionLocalProvider(LocalOIURichListTitle provides (rich || inheritedRich)) {
-                        ListItemBody(item.title, item.description, item.children, m)
-                    }
-                } else {
-                    OIUInlineText((entry as OIUListEntry.Text).v, base, m)
-                }
-            }
             val rowModifier = Modifier
                 .fillMaxWidth()
                 .then(if (plan.line && !last) Modifier.drawBehind { drawTimelineLine(plan, emDp, colors) } else Modifier)
                 .then(if (row.timeDot) Modifier.drawBehind { drawTimeDot(plan, emDp, colors) } else Modifier)
                 .padding(bottom = bottom)
-            when {
-                // One column: a custom marker above its body (grid auto-placement), else the body alone.
-                plan.layout == ListLayout.Stack -> Column(rowModifier) {
-                    if (row.custom != null) MarkerCell(plan, row, i, emDp)
-                    body(Modifier.fillMaxWidth())
-                }
-                // A hidden marker leaves the body as the grid's first cell: in the marker lane.
-                row.hidden -> Box(rowModifier) { body(Modifier.width(plan.lane)) }
-                else -> Row(rowModifier, horizontalArrangement = Arrangement.spacedBy(plan.gap)) {
-                    MarkerCell(plan, row, i, emDp)
-                    body(Modifier.weight(1f))
+            val place = when {
+                plan.layout == ListLayout.Stack -> ListRowPlace.Stack
+                row.hidden -> ListRowPlace.InLane
+                else -> ListRowPlace.Beside
+            }
+            // One layout for every kind of row, so the body keeps its place in the composition when the
+            // kind changes: while a message streams the marker argument arrives after the items, so a
+            // "none" list starts as a bulleted one, and a body composed anew at that point would lose
+            // the views of its children.
+            ListRowLayout(
+                place,
+                plan.lane,
+                plan.gap,
+                rowModifier,
+                marker = { if (place == ListRowPlace.Beside || (place == ListRowPlace.Stack && row.custom != null)) MarkerCell(plan, row, i, emDp) },
+            ) {
+                when (entry) {
+                    // Each item is a place of its own, so unnamed Forms and inputs in two items keep apart.
+                    is OIUListEntry.Item -> CompositionLocalProvider(LocalOIURichListTitle provides (rich || inheritedRich)) {
+                        OIUPlace(i) { ListItemBody(entry.v.title, entry.v.description, entry.v.children, Modifier) }
+                    }
+                    is OIUListEntry.Text -> OIUInlineText(entry.v, inheritedTextStyle)
                 }
             }
         }
     }
 }
+
+/** Where a row puts its body: under its marker, in the marker lane (a hidden marker), or beside the marker. */
+private enum class ListRowPlace { Stack, InLane, Beside }
+
+/**
+ * One row of a List, as wide as it is allowed: [marker] (which may draw nothing) and [body], which
+ * each draw at most one view.
+ */
+@Composable
+private fun ListRowLayout(
+    place: ListRowPlace,
+    lane: Dp,
+    gap: Dp,
+    modifier: Modifier,
+    marker: @Composable () -> Unit,
+    body: @Composable () -> Unit,
+) {
+    Layout(
+        {
+            Box(Modifier.layoutId(ListRowSlot.Marker)) { marker() }
+            Box(Modifier.layoutId(ListRowSlot.Body), propagateMinConstraints = true) { body() }
+        },
+        modifier,
+    ) { measurables, constraints ->
+        val markerBox = measurables.first { it.layoutId == ListRowSlot.Marker }
+        val bodyBox = measurables.first { it.layoutId == ListRowSlot.Body }
+        val bounded = constraints.hasBoundedWidth
+        val width = constraints.maxWidth
+        fun exactly(w: Int) = if (bounded) Constraints.fixedWidth(w.coerceIn(0, width)) else Constraints()
+        val m = markerBox.measure(Constraints(maxWidth = width))
+        val b: Placeable
+        val bodyX: Int
+        val bodyY: Int
+        when (place) {
+            // One column: a custom marker above its body (grid auto-placement), else the body alone.
+            ListRowPlace.Stack -> {
+                b = bodyBox.measure(exactly(width))
+                bodyX = 0
+                bodyY = m.height
+            }
+            // A hidden marker leaves the body as the grid's first cell: in the marker lane.
+            ListRowPlace.InLane -> {
+                b = bodyBox.measure(Constraints.fixedWidth(lane.roundToPx().coerceAtMost(width)))
+                bodyX = 0
+                bodyY = 0
+            }
+            ListRowPlace.Beside -> {
+                val x = m.width + gap.roundToPx()
+                b = bodyBox.measure(exactly(width - x))
+                bodyX = x
+                bodyY = 0
+            }
+        }
+        val w = if (bounded) width else maxOf(m.width, bodyX + b.width)
+        val h = maxOf(m.height, bodyY + b.height)
+        layout(w.coerceIn(constraints.minWidth, constraints.maxWidth), h.coerceIn(constraints.minHeight, constraints.maxHeight)) {
+            m.placeRelative(0, 0)
+            b.placeRelative(bodyX, bodyY)
+        }
+    }
+}
+
+private enum class ListRowSlot { Marker, Body }
 
 /** How a List lays out its marker lane (upstream's layout classes). */
 internal enum class ListLayout { Stack, Dots, Lane, Wide, WideTimeline }

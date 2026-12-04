@@ -41,7 +41,13 @@ internal object Render {
 /** A UriHandler that opens nothing and records what it was asked to open: links never reach a real browser. */
 internal class RecordingUriHandler : UriHandler {
     val opened = ArrayList<String>()
-    override fun openUri(uri: String) { opened.add(uri) }
+
+    /** As a device with nothing that opens the URL (no browser): the platform's handler throws. */
+    var nothingOpens = false
+    override fun openUri(uri: String) {
+        opened.add(uri)
+        if (nothingOpens) throw IllegalArgumentException("Can't open $uri.")
+    }
 }
 
 /** One message on a screen [width] x [height] dp: what it drew, and the actions and errors it reported. */

@@ -127,6 +127,6 @@ private fun FlashcardFace(slot: OIUSlot, modifier: Modifier = Modifier, back: Bo
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(theme.spacing.inner),
     ) {
-        OIUSlotContent(slot, style.copy(color = theme.colors.ink, textAlign = TextAlign.Center))
+        OIUPlace(if (back) "back" else "front") { OIUSlotContent(slot, style.copy(color = theme.colors.ink, textAlign = TextAlign.Center)) }
     }
 }

@@ -32,9 +32,11 @@ import com.openui.compose.OpenUIForm
 @Composable
 public fun OIUForm(children: List<OIUNode>, modifier: Modifier = Modifier) {
     val spacing = IntelligentUITheme.spacing
-    // Upstream names the form by its statement, else react's useId. An inline Form is "form" here: a
-    // name that is the same on every run, so the message state it is saved under restores it.
-    val name = LocalOpenUIStatementId.current?.takeIf { it.isNotEmpty() } ?: "form"
+    // Upstream names the form by its statement, else react's useId: an inline Form gets a name of its
+    // own (two inline Forms in one message must not share their fields), made from its place in the
+    // message, so the state kept under it is found again after a rotation, a restored process, a cold
+    // start from saved state and the message streamed again (see LocalOIUPlace).
+    val name = LocalOpenUIStatementId.current?.takeIf { it.isNotEmpty() } ?: "form-${LocalOIUPlace.current}"
     val closing = remember(children) { children.endsInAction() }
     val policy = remember(spacing.fieldGap, spacing.actionGap, closing) {
         FormMeasurePolicy(spacing.fieldGap, if (closing) spacing.actionGap - spacing.fieldGap else 0.dp)

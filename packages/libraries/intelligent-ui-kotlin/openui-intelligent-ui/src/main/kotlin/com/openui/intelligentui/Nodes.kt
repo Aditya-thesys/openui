@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -15,6 +16,27 @@ import com.openui.compose.OpenUIArray
 import com.openui.compose.OpenUIElement
 import com.openui.compose.OpenUIRender
 import com.openui.compose.OpenUIValue
+
+/**
+ * Where the component being drawn sits in its message: the index of each child on the way down from
+ * the root ("0-2-1"), empty at the root. It depends only on the message's text, so it is the same
+ * after a rotation, a restored process, a cold start from saved state and a message streamed again;
+ * the runtime's own node ids and Compose's position hashes are not (a streamed message and the same
+ * message parsed whole number their nodes differently). A component with no statement name and no
+ * label keeps its state under it (see `rememberOIUFieldName` and `OIUForm`).
+ *
+ * Every place the library draws children extends it ([OIUPlace]). A component of an app's own that
+ * draws its children with the runtime's `OpenUIRender` does not, so two unnamed Forms directly in
+ * two of its slots share a place: name one of them (`f = Form(...)`).
+ */
+internal val LocalOIUPlace = compositionLocalOf { "" }
+
+/** Draws [content] one step further down the message: child [part] of the component being drawn. */
+@Composable
+internal fun OIUPlace(part: Any, content: @Composable () -> Unit) {
+    val parent = LocalOIUPlace.current
+    CompositionLocalProvider(LocalOIUPlace provides if (parent.isEmpty()) part.toString() else "$parent-$part", content = content)
+}
 
 /** The value the model wrote for this node: a component, a scalar, a nested list, or null. */
 internal val OIUNode.value: OpenUIValue get() = when (this) { is OIUNode.Any -> v }
@@ -65,7 +87,7 @@ internal fun OIUNodes(nodes: List<OIUNode>) {
         val draw = rememberOIUDraw(nodes) { OpenUIRender(OpenUIArray(nodes.map { it.value })) }
         CompositionLocalProvider(LocalOpenUITextStyle provides inheritedTextStyle, content = draw)
     } else {
-        items.forEachIndexed { i, item -> key(i) { OIUNodeItem(item) } }
+        items.forEachIndexed { i, item -> key(i) { OIUPlace(i) { OIUNodeItem(item) } } }
     }
 }
 

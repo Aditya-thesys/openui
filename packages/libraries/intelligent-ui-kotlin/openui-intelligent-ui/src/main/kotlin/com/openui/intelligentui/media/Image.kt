@@ -45,6 +45,7 @@ public fun OIUImage(
     val source = if (LocalOpenUIIsStreaming.current) null else imageSource(src)
     val loader = LocalIntelligentUIImageLoader.current
     val cache = LocalOIUImageCache.current
+    PhotoMemoryEffect()
     val bitmap = source?.let { rememberPhoto(it, loader, cache) }
 
     BoxWithConstraints(modifier) {

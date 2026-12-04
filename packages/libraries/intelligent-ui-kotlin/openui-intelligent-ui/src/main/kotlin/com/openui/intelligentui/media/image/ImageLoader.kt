@@ -42,11 +42,10 @@ internal const val PHOTO_PIXELS = 2_000_000L
 /** A source declaring more pixels than this is not decoded at all. */
 internal const val MAX_SOURCE_PIXELS = 64_000_000L
 
-private const val CACHE_PIXELS = 8 * PHOTO_PIXELS
 private const val CACHE_PHOTOS = 16
 
 /** Decoded photos by source, the least recently used dropped first, within a pixel budget. */
-internal class PhotoCache(private val pixelLimit: Long = CACHE_PIXELS, private val countLimit: Int = CACHE_PHOTOS) {
+internal class PhotoCache(private val pixelLimit: Long = photoCachePixels(), private val countLimit: Int = CACHE_PHOTOS) {
     private val photos = LinkedHashMap<String, ImageBitmap>(8, 0.75f, true)
     private var pixels = 0L
 
@@ -57,8 +56,15 @@ internal class PhotoCache(private val pixelLimit: Long = CACHE_PIXELS, private v
         if (area > pixelLimit) return
         photos.put(source, bitmap)?.let { pixels -= it.width.toLong() * it.height }
         pixels += area
+        trimTo(pixelLimit)
+    }
+
+    /** Drops every photo: one on screen stays with its view and is decoded again when next asked for. */
+    internal fun clear(): Unit = synchronized(this) { trimTo(0) }
+
+    private fun trimTo(limit: Long) {
         val entries = photos.entries.iterator()
-        while (photos.size > countLimit || pixels > pixelLimit) {
+        while (entries.hasNext() && (photos.size > countLimit || pixels > limit)) {
             val old = entries.next().value
             pixels -= old.width.toLong() * old.height
             entries.remove()
@@ -67,6 +73,9 @@ internal class PhotoCache(private val pixelLimit: Long = CACHE_PIXELS, private v
 }
 
 private val SharedPhotoCache = PhotoCache()
+
+/** Empties the app-wide photo cache: what the platform half calls when the system runs low on memory. */
+internal fun clearSharedPhotos(): Unit = SharedPhotoCache.clear()
 
 @Composable
 internal fun rememberPhoto(source: String, loader: IntelligentUIImageLoader, cache: PhotoCache): ImageBitmap? {

@@ -1,79 +1,107 @@
-# OpenUI Svelte Chat
+# OpenUI + Svelte
 
-A chat application built with [SvelteKit](https://svelte.dev/docs/kit), [Vercel AI SDK](https://ai-sdk.dev), and [`@openuidev/svelte-lang`](../../../packages/svelte-lang/) — demonstrating how to render structured LLM output as live Svelte components.
+A chat app where the model answers with live Svelte components: cards, stat tiles, charts, tables and forms that render while the response streams in. Built with [`@openuidev/svelte-lang`](../../../packages/svelte-lang/).
+
+## Kit
+
+- [SvelteKit](https://svelte.dev/docs/kit) for the app and the `/api/chat` endpoint
+- [AI SDK](https://ai-sdk.dev) (`ai`, [`@ai-sdk/svelte`](https://ai-sdk.dev/docs/getting-started/svelte) `Chat`) for chat state, streaming and tools
+- [shadcn-svelte](https://shadcn-svelte.com) components (copied into `src/lib/components/ui`) on [Tailwind CSS v4](https://tailwindcss.com), with charts by [LayerChart](https://layerchart.com)
+- [`@openuidev/svelte-lang`](../../../packages/svelte-lang/README.md) to define the component library, generate the system prompt and render OpenUI Lang
 
 ## How it works
 
-1. **User sends a message** via the chat input
-2. **Server streams a response** using the Vercel AI SDK with OpenAI, guided by a system prompt written in openui-lang syntax
-3. **`@openuidev/svelte-lang` Renderer** parses the streaming openui-lang text and renders it as Svelte components in real time
-4. **Tool calls** (weather, stocks, math, web search) are displayed inline with status indicators
+1. The user sends a message, or clicks a starter.
+2. `src/routes/api/chat/+server.ts` streams the answer with the AI SDK. The system prompt is generated from the component library, so the model knows every component and its arguments.
+3. The model writes OpenUI Lang, `root = Stack(...)` first, then the children.
+4. `<Renderer>` from `@openuidev/svelte-lang` parses the stream and renders the components as each line arrives.
+5. Buttons send follow-up turns. A form's primary button validates the fields first, then sends the form values with the message.
+6. Tool calls (weather, stock prices, web search, all mocked) show as rows with their input and output.
 
-## Setup
+## Prerequisites
 
-### Prerequisites
+- Node.js 20+
+- pnpm 10
+- An OpenUI Cloud API key ([console.thesys.dev/keys](https://console.thesys.dev/keys)), or a key for any OpenAI-compatible provider
 
-- Node.js 18+
-- pnpm, npm, or Bun
-- An OpenUI Cloud API key (https://console.thesys.dev/keys)
+## Run
 
-### Install dependencies
+Until `@openuidev/svelte-lang` 1.3.0 is published on npm, this example links the packages in this repo. Build them once from the repo root:
 
-From this example directory:
+```bash
+pnpm install --frozen-lockfile --filter @openuidev/svelte-lang...
+pnpm --filter @openuidev/svelte-lang... run build
+```
+
+Then, from this example directory:
 
 ```bash
 pnpm install --ignore-workspace
-```
-
-### Configure environment
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env` and add your OpenUI Cloud API key:
-
-```
-THESYS_API_KEY=sk-th-...
-```
-
-### Run
-
-```bash
+cp .env.example .env   # then add your key
 pnpm dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173).
+Open [http://localhost:5173](http://localhost:5173). The dev server uses `PORT` when it is set.
+
+## Environment
+
+| Variable          | Description                                                                                       |
+| :---------------- | :------------------------------------------------------------------------------------------------ |
+| `THESYS_API_KEY`  | OpenUI Cloud key. When set, the app uses OpenUI Cloud (default model `google/gemini-3.6-flash-free`). |
+| `OPENAI_API_KEY`  | Used when `THESYS_API_KEY` is empty: any OpenAI-compatible provider (default model `gpt-5.4-mini`). |
+| `OPENAI_BASE_URL` | Optional base URL for that provider, e.g. a local or self-hosted server.                          |
+| `OPENUI_MODEL`    | Optional: override the model.                                                                     |
+
+`pnpm generate:apiKey` creates an OpenUI Cloud key from the terminal.
 
 ## Project structure
 
 ```
 src/
+├── app.css                      # Tailwind + shadcn-svelte theme (light and dark)
+├── app.html                     # Applies the saved theme before first paint
 ├── routes/
-│   ├── +page.svelte           # Chat UI with AI SDK Chat class + OpenUI Renderer
-│   ├── +layout.svelte         # Root layout (imports Tailwind)
-│   ├── +layout.ts             # Disables SSR (client-side rendering)
-│   └── api/chat/+server.ts    # AI SDK streaming endpoint
-├── lib/
-│   ├── library.ts             # OpenUI component definitions (Stack, Card, TextContent, Button)
-│   ├── tools.ts               # AI tool definitions (weather, stocks, math, search)
-│   └── components/            # Svelte component renderers
-│       ├── Stack.svelte
-│       ├── Card.svelte
-│       ├── TextContent.svelte
-│       └── Button.svelte
+│   ├── +page.svelte             # Chat: AI SDK Chat, messages, actions, errors
+│   ├── +layout.svelte           # Global styles, follows the OS theme
+│   └── api/chat/+server.ts      # Streams the model's answer with tools
+└── lib/
+    ├── openui/
+    │   ├── library.ts           # The component library and prompt options
+    │   ├── schemas.ts           # Zod props for each component (argument order)
+    │   └── components/          # Svelte renderers: Stack, Row, Card, Chart, Form, ...
+    ├── chat/                    # Chat UI: header, welcome, messages, tool calls, composer
+    ├── components/ui/           # shadcn-svelte components
+    └── tools.ts                 # Mock tools: get_weather, get_stock_price, search_web
 ```
 
-## Adding components
+## Components
 
-1. Create a Svelte component in `src/lib/components/`
-2. Define it with `defineComponent()` in `src/lib/library.ts`
-3. Export it from `src/lib/library.ts`; the API builds the system prompt from the library at runtime
+| Component                                          | Use                                     |
+| :------------------------------------------------- | :-------------------------------------- |
+| `Stack(children, gap?)`                            | Root, vertical layout                   |
+| `Row(children)`                                    | Stat tiles, Buttons or Cards side by side |
+| `Card(title, children, description?)`              | Group related content                   |
+| `TextContent(text)`                                | Markdown text                           |
+| `Callout(variant, title, description?)`            | Info, success, warning or error message |
+| `Stat(label, value, change?, trend?)`              | KPI tile                                |
+| `Table(columns, rows, caption?)`                   | Data table                              |
+| `Chart(type, labels, series, title?)`              | bar, line, area or pie chart            |
+| `Form(name, fields, buttons)`                      | Form with validation                    |
+| `Input`, `Select`, `Textarea`                      | Form fields with `rules`                |
+| `Button(label, action?, variant?)`                 | Runs an action, e.g. `@ToAssistant("...")` |
+
+## Add a component
+
+1. Add its props schema to `src/lib/openui/schemas.ts`. The key order is the argument order in OpenUI Lang.
+2. Create the renderer in `src/lib/openui/components/`, typed with `ComponentRenderProps<YourProps>`. Render children with `{@render renderNode(props.children)}`; read and write values with `useStateField`.
+3. Register it in `src/lib/openui/library.ts` with `defineComponent({ name, props, description, component })`, and add it to the children of the containers that may hold it.
+
+The system prompt is generated from the library, so the model sees the new component on the next request. To build on a library instead of editing it, use `library.extend({ components: { add: [MyComponent] } })`.
 
 See the [`@openuidev/svelte-lang` README](../../../packages/svelte-lang/README.md) for the full API.
 
 ## Verify
 
 ```bash
-pnpm verify
+pnpm verify   # typecheck, lint and build
 ```

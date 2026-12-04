@@ -1,7 +1,8 @@
-# OpenUI for Kotlin and Jetpack Compose 0.1.0
+# OpenUI for Kotlin and Jetpack Compose 1.3.0
 
 Render OpenUI Lang, the compact UI language an LLM streams, as native Compose views. Text renders while the model
-writes; buttons, forms, state, queries and mutations behave as in `@openuidev/react-lang` 1.3 with `react-ui`.
+writes; buttons, forms, state, queries and mutations behave as in `@openuidev/react-lang` 1.3 with `react-ui`. The version
+follows the openui-lang spec (1.3); fixes ship as 1.3.x patch releases.
 
 | Artifact | What |
 | --- | --- |
@@ -14,23 +15,34 @@ each library owns its look.
 
 ## Install
 
-Not yet published: the libraries go to Maven Central and the plugin to the Gradle Plugin Portal later. Until then,
-build from source and publish to your local Maven repository:
+The libraries and the plugin are on Maven Central (group `com.openui`). Resolve the plugin from it:
 
-```sh
-cd packages/kotlin-lang
-./gradlew publishToMavenLocal   # or publishAllToLocalRepository -Popenui.localRepo=/path/to/folder
+```kotlin
+// settings.gradle.kts
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+        google()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
 ```
 
-Then add `mavenLocal()` to `pluginManagement.repositories` and `dependencyResolutionManagement.repositories` (next to
-`google()`, `mavenCentral()` and `gradlePluginPortal()`):
+To build from source instead: `./gradlew publishToMavenLocal` in `packages/kotlin-lang` (or
+`publishAllToLocalRepository -Popenui.localRepo=/path/to/folder`), and add `mavenLocal()` to both repository lists.
 
 ```kotlin
 // app/build.gradle.kts
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")   // required; the build says so when it is missing
-    id("com.openui") version "0.1.0"            // adds com.openui:openui, KSP and openui-ksp
+    id("com.openui") version "1.3.0"            // adds com.openui:openui, KSP and openui-ksp
 }
 openui { library = "AppLibrary" }               // the library openuiExportSpec writes
 ```
@@ -38,7 +50,7 @@ openui { library = "AppLibrary" }               // the library openuiExportSpec 
 Add no KSP plugin line, `com.openui:openui` or `openui-ksp`: the plugin adds them at its version. Supported versions
 (only these): Gradle 9.8.2 (JDK 17+), Kotlin and the Compose compiler 2.4.21, Android Gradle plugin 9.5.3, KSP
 2.3.14 (from the plugin; a newer one your build applies wins), Compose Multiplatform 1.12.2 (on Android, AndroidX Compose 1.12.1+ or the Compose BOM),
-minSdk 26, compileSdk 37.2, Java 17 bytecode. Without the plugin: KSP 2.3.14, `implementation("com.openui:openui")`,
+minSdk 26, compileSdk 37 or newer, Java 17 bytecode. Without the plugin: KSP 2.3.14, `implementation("com.openui:openui")`,
 `ksp("com.openui:openui-ksp")`, `ksp("org.jetbrains.kotlin:kotlin-compiler-embeddable:<your Kotlin>")`, KSP options
 `openui.library` and `openui.moduleName` (without it no module object).
 
@@ -52,13 +64,22 @@ fun FlightCard(from: String, to: String, onBook: OpenUIActionPlan? = null, modif
 }
 val ChatLibrary = OpenUILibrary(root = FlightCardComponent, components = listOf(FlightCardComponent))   // generated
 @Composable
+fun FirstRender() = OpenUIView("root = FlightCard(\"LHR\", \"CDG\")", false, ChatLibrary)   // no backend yet
+@Composable
 fun AssistantMessage(message: ChatMessage, vm: ChatViewModel) {
     val state = rememberOpenUIState(message.savedState)
     OpenUIView(message.source, message.isStreaming, ChatLibrary, state = state,
         onAction = { vm.send(it.humanFriendlyMessage, it.formState?.toJson()) },   // a press is the next user turn
         onStateUpdate = { vm.saveState(message.id, state.toJson()) })
 }
+@Composable
+fun Chat(messages: List<ChatMessage>, vm: ChatViewModel) = LazyColumn {
+    items(messages, key = { it.id }) { AssistantMessage(it, vm) }
+}
 ```
+
+Key the list by message id: an unkeyed list gives a message's slot to the next one, and the new message
+inherits its state and results.
 
 One assistant message is one `OpenUIView`. The model writes statements (`root = FlightCard(from, "CDG",
 Action([@ToAssistant("Book it")]))`, `from = "LHR"`); `root` is drawn, a name may be used before its statement
@@ -80,10 +101,12 @@ You annotate a declaration; openui-ksp generates one value for it, which you reg
 
 - Register generated values only (`::FlightCard`, `Series::class` are rejected): no reflection, no runtime lookup,
   no R8 keep rules. Names are red in the IDE until the first build. A processor error points at the declaration or
-  parameter with its fix, and nothing is generated for it.
-- Each is generated in its declaration's package with its visibility. The module object is named from the Gradle
-  path (`:feature:flights` is `FeatureFlightsOpenUI`) or `openui { moduleName = "Flights" }`; test compilations add
-  their kind (`AppTestOpenUI`, `AppAndroidTestOpenUI`). Annotations are in `com.openui.annotations`, the rest in
+  parameter with its fix and fails the build (its `<Name>Component` handle is still generated). Read the first
+  error: the ones after it are usually "Unresolved reference" follow-ons of the same cause.
+- Each is generated in its declaration's package with its visibility. The module object goes in the longest package
+  prefix all declarations share (`openui.generated` if none), so a declaration in another package can move it. It
+  is named from the Gradle path (`:feature:flights` is `FeatureFlightsOpenUI`) or `openui { moduleName = "Flights" }`. The plugin
+  runs the processor on main and unit-test sources; the test one is `AppTestOpenUI`. Annotations are in `com.openui.annotations`, the rest in
   `com.openui.compose`. A component library's default library is an extension property on `OpenUILibrary`'s
   companion (`OpenUILibrary.Standard`).
 
@@ -246,13 +269,16 @@ calls the function with it). A `List<OpenUIValue>` keeps its `null` items.
 ## Tools
 
 ```kotlin
-/** The weather in a city. @property city the city name */
+/**
+ * The weather in a city.
+ * @property city the city name
+ */
 @OpenUITool data class GetWeather(val city: String) : OpenUITool.Returns<Weather>
 val AppTools = openUITools { on(GetWeatherTool) { args -> api.weather(args.city) } }   // suspend is fine
 ```
 
 - Name: snake_case of the class (`GetURLPreview` is `get_url_preview`) or `@OpenUIName`; KDoc summary and
-  `@property` texts go to the spec. `Returns<Unit>` has no result; an `object` takes no arguments.
+  `@property` texts go to the spec; each tag must start its own line. `Returns<Unit>` has no result; an `object` takes no arguments.
 - Types as props, encoded by OpenUI (no `@Serializable` needed; an existing one works). A handler of the wrong
   return type does not compile. Use string IDs: numbers lose precision above 2^53.
 - Handlers run on the main thread. An exception is `tool-error` with the handler's own message appended, as
@@ -332,6 +358,8 @@ OpenUIView(text, streaming, AppLibrary) {
 val (top-level or in a top-level object); `-Popenui.specFile=...` sets the path, `-Popenui.variant=paidRelease` (or
 `openui { variant = ... }`) the Android variant. Run alone without a library it fails; across all modules it skips
 those. In CI, export and `git diff --exit-code` the file. In your own code the same JSON is `library.specJson`.
+The export loads the library on the JVM, without Android: if it fails with `NoClassDefFoundError: android/...`, a
+top-level declaration in the library's file touches Android; keep top-level declarations there Android-free.
 
 The file is lang-core's LibrarySpec plus `tools`; the app never sends it. On the backend, build the system
 prompt with lang-core:
@@ -408,7 +436,7 @@ openui-ksp/src/test/incremental/check.sh          # KSP incremental processing k
 ```
 
 The Gradle plugin (`openui-gradle-plugin/`, an included build) has no tests, and `build` does not compile it; the
-publish tasks build it.
+publish tasks build it. Releasing to Maven Central: [PUBLISHING.md](PUBLISHING.md).
 
 The parity tests compute their references in Node at test time from this repository's packages: the shared
 fixture's prompt (lang-core's `generateSystemPrompt`) and onError through `packages/react-lang`, the streaming

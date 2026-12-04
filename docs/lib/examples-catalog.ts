@@ -266,6 +266,20 @@ const EXTERNAL_INTEGRATIONS: RepoExample[] = [
     runnable: false,
     firstParty: false,
   },
+  // In this repo, but not in examples.json: the app builds the Kotlin library from this repository
+  // as an included build, so a copy made by `openui create --example` would not build.
+  {
+    name: "jetpack-compose-example",
+    title: "Jetpack Compose example app",
+    description:
+      "An Android chat app that renders streamed OpenUI Lang with its own composables: a list of orders from a tool query, a bar chart, a form whose submit sends the next turn, and links opened in the browser.",
+    category: "app-frameworks",
+    sourceUrl: `${EXAMPLES_REPO_URL}/app-frameworks/jetpack-compose`,
+    logo: "https://cdn.simpleicons.org/jetpackcompose",
+    logoIsDark: false,
+    runnable: false,
+    firstParty: true,
+  },
   {
     name: "openui-elixir",
     title: "Elixir (openui_lang)",

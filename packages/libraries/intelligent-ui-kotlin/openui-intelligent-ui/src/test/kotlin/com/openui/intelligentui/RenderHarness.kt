@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.Density
 import com.openui.compose.OpenUIActionEvent
 import com.openui.compose.OpenUIError
 import com.openui.compose.OpenUILibrary
+import com.openui.compose.OpenUIToolProvider
 import com.openui.compose.OpenUIView
 import org.junit.jupiter.api.Assumptions
 
@@ -51,7 +52,7 @@ internal class RecordingUriHandler : UriHandler {
 }
 
 /** One message on a screen [width] x [height] dp: what it drew, and the actions and errors it reported. */
-internal class Screen(width: Int = 390, height: Int = 2000, private val density: Float = 2f, library: OpenUILibrary = OpenUILibrary.IntelligentUI) : AutoCloseable {
+internal class Screen(width: Int = 390, height: Int = 2000, private val density: Float = 2f, library: OpenUILibrary = OpenUILibrary.IntelligentUI, tools: OpenUIToolProvider? = null) : AutoCloseable {
     val actions = ArrayList<OpenUIActionEvent>()
     val errors = ArrayList<List<OpenUIError>>()
     val links = RecordingUriHandler()
@@ -64,7 +65,7 @@ internal class Screen(width: Int = 390, height: Int = 2000, private val density:
     val scene = ImageComposeScene((width * density).toInt(), (height * density).toInt(), Density(density)) {
         CompositionLocalProvider(LocalUriHandler provides links) {
             val mode = dark
-            val view = @Composable { OpenUIView(source, streaming, library, onAction = { actions.add(it) }, onError = { errors.add(it) }) }
+            val view = @Composable { OpenUIView(source, streaming, library, tools = tools, onAction = { actions.add(it) }, onError = { errors.add(it) }) }
             if (mode == null) view() else IntelligentUITheme(darkTheme = mode) { view() }
         }
     }

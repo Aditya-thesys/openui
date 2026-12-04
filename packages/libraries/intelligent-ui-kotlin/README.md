@@ -25,10 +25,10 @@ includeBuild("../openui/packages/libraries/intelligent-ui-kotlin")   // the path
 // app/build.gradle.kts
 plugins {
     id("org.jetbrains.kotlin.plugin.compose")
-    id("com.openui") version "0.1.0"
+    id("com.openui") version "1.3.0"
 }
 dependencies {
-    implementation("com.openui:openui-intelligent-ui:0.1.0")
+    implementation("com.openui:openui-intelligent-ui:1.3.0")
 }
 ```
 
@@ -46,7 +46,7 @@ different classes on the two platforms, so the desktop jar fails on a device wit
 ```kotlin
 // app/build.gradle.kts of an Android app (minSdk 26)
 dependencies {
-    implementation("com.openui:openui-intelligent-ui-android:0.1.0")
+    implementation("com.openui:openui-intelligent-ui-android:1.3.0")
 }
 ```
 
@@ -223,7 +223,7 @@ What the app draws:
 - A Text clamped with `maxLines` ends in an ellipsis; a Text mixing words and components lays the
   words out with the components in placeholders, with the inline marks, and its links open on a tap.
 
-Known runtime bug (kotlin-lang, still there in 0.1.0): `OpenUIRender`
+Known runtime bug (kotlin-lang, still there in 1.3.0): `OpenUIRender`
 finds a child's view by the identity of the component value, while a component's typed props can
 keep an older, equal value once a streamed message is parsed again. The library guards every
 container against it (children redraw only for other values; its own composition locals and text

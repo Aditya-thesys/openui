@@ -639,6 +639,20 @@ const EXTERNAL_INTEGRATIONS: RepoExample[] = [
     runnable: false,
     firstParty: false,
   },
+  // In this repo, but not in examples.json: the app builds the Swift package from this repository
+  // by path, so a copy made by `openui create --example` would not build.
+  {
+    name: "swiftui-example",
+    title: "SwiftUI example app",
+    description:
+      "An iOS chat app that renders streamed OpenUI Lang with its own SwiftUI views: a list of orders from a tool query, a Swift Charts bar chart, a form whose submit sends the next turn, and links opened in Safari.",
+    category: "app-frameworks",
+    sourceUrl: `${EXAMPLES_REPO_URL}/app-frameworks/swiftui`,
+    logo: "https://cdn.simpleicons.org/swift",
+    logoIsDark: false,
+    runnable: false,
+    firstParty: true,
+  },
 ];
 
 export function getExamplesInCategory(category: ExampleCategoryId): RepoExample[] {

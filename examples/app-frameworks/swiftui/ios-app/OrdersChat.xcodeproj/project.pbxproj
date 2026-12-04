@@ -1,0 +1,462 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1512008FCDE9B020D166D500 /* OrdersChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9B08B86CF2AE47639FBB235 /* OrdersChatApp.swift */; };
+		2CCB812591965577E0C1E4DC /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC4D27AB98E0E72049EF1021 /* ChatView.swift */; };
+		8573BE668A983A83371EC2C8 /* OpenUI in Frameworks */ = {isa = PBXBuildFile; productRef = B20DB4DF838255FA13C43CBB /* OpenUI */; };
+		9DD4504B8157ED6BEFB1B4C2 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9197FF7690B80E42AFD71DAF /* Components.swift */; };
+		B92A531121BC6424FC6E8BC8 /* SpecExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7199B19228783C2D669FB9E2 /* SpecExportTests.swift */; };
+		C5F8F0DDEB7B67075A3F4782 /* AppLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4D006AAA29298166608184F /* AppLibrary.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		23728207BAE7E72A0E018AAA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8932D57990401BFBD045CD16 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 71FCAA585AA8DEFEEBCDE0CD;
+			remoteInfo = OrdersChat;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		509F634B656DA7FCAAC88966 /* OrdersChatTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = OrdersChatTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7199B19228783C2D669FB9E2 /* SpecExportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpecExportTests.swift; sourceTree = "<group>"; };
+		9197FF7690B80E42AFD71DAF /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		989271408EED7AF15E89A996 /* ex-swiftui */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "ex-swiftui"; path = ../../../..; sourceTree = SOURCE_ROOT; };
+		A8212BE00E8D9E5A96A5B914 /* OrdersChat.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OrdersChat.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CC4D27AB98E0E72049EF1021 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
+		E4D006AAA29298166608184F /* AppLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLibrary.swift; sourceTree = "<group>"; };
+		F9B08B86CF2AE47639FBB235 /* OrdersChatApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrdersChatApp.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2EE76715ED31C649D7F74E77 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8573BE668A983A83371EC2C8 /* OpenUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1CA4D792F7B0F824E6B25848 = {
+			isa = PBXGroup;
+			children = (
+				8C157F4A5D3056C38A26679E /* OrdersChat */,
+				40CEB327C86E18A602343DCC /* OrdersChatTests */,
+				FF5C7EA5CD3638AE1CC1EFEB /* Packages */,
+				4E76E462BFCE3C5108234A79 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		40CEB327C86E18A602343DCC /* OrdersChatTests */ = {
+			isa = PBXGroup;
+			children = (
+				7199B19228783C2D669FB9E2 /* SpecExportTests.swift */,
+			);
+			path = OrdersChatTests;
+			sourceTree = "<group>";
+		};
+		4E76E462BFCE3C5108234A79 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A8212BE00E8D9E5A96A5B914 /* OrdersChat.app */,
+				509F634B656DA7FCAAC88966 /* OrdersChatTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8C157F4A5D3056C38A26679E /* OrdersChat */ = {
+			isa = PBXGroup;
+			children = (
+				E4D006AAA29298166608184F /* AppLibrary.swift */,
+				CC4D27AB98E0E72049EF1021 /* ChatView.swift */,
+				9197FF7690B80E42AFD71DAF /* Components.swift */,
+				F9B08B86CF2AE47639FBB235 /* OrdersChatApp.swift */,
+			);
+			path = OrdersChat;
+			sourceTree = "<group>";
+		};
+		FF5C7EA5CD3638AE1CC1EFEB /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				989271408EED7AF15E89A996 /* ex-swiftui */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		71FCAA585AA8DEFEEBCDE0CD /* OrdersChat */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 595C4E9DE59CE31B7E908CA7 /* Build configuration list for PBXNativeTarget "OrdersChat" */;
+			buildPhases = (
+				AA7E0713F3C65492AC2DB3ED /* Sources */,
+				2EE76715ED31C649D7F74E77 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OrdersChat;
+			packageProductDependencies = (
+				B20DB4DF838255FA13C43CBB /* OpenUI */,
+			);
+			productName = OrdersChat;
+			productReference = A8212BE00E8D9E5A96A5B914 /* OrdersChat.app */;
+			productType = "com.apple.product-type.application";
+		};
+		FF69DA411C90672ADBEE5A30 /* OrdersChatTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 61440FAAC60C51A94C120EDB /* Build configuration list for PBXNativeTarget "OrdersChatTests" */;
+			buildPhases = (
+				6D8BF935442370446380B437 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3C30529C3CDEFCA0D4DDAD1D /* PBXTargetDependency */,
+			);
+			name = OrdersChatTests;
+			packageProductDependencies = (
+			);
+			productName = OrdersChatTests;
+			productReference = 509F634B656DA7FCAAC88966 /* OrdersChatTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8932D57990401BFBD045CD16 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					71FCAA585AA8DEFEEBCDE0CD = {
+						ProvisioningStyle = Automatic;
+					};
+					FF69DA411C90672ADBEE5A30 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 860296D2DA99F3CDFD950609 /* Build configuration list for PBXProject "OrdersChat" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 1CA4D792F7B0F824E6B25848;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				588EA51D442FD9163C905BCF /* XCLocalSwiftPackageReference "../../../.." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4E76E462BFCE3C5108234A79 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				71FCAA585AA8DEFEEBCDE0CD /* OrdersChat */,
+				FF69DA411C90672ADBEE5A30 /* OrdersChatTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		6D8BF935442370446380B437 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B92A531121BC6424FC6E8BC8 /* SpecExportTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA7E0713F3C65492AC2DB3ED /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C5F8F0DDEB7B67075A3F4782 /* AppLibrary.swift in Sources */,
+				2CCB812591965577E0C1E4DC /* ChatView.swift in Sources */,
+				9DD4504B8157ED6BEFB1B4C2 /* Components.swift in Sources */,
+				1512008FCDE9B020D166D500 /* OrdersChatApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3C30529C3CDEFCA0D4DDAD1D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 71FCAA585AA8DEFEEBCDE0CD /* OrdersChat */;
+			targetProxy = 23728207BAE7E72A0E018AAA /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0B3B673889FC1C18E29DCFF3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		1BCC4C86EA6D0DAEFD123FAF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "OpenUI Orders";
+				INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.openui.examples.OrdersChat;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		2483990365D049E74ABD6CDD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.openui.examples.OrdersChatTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/OrdersChat.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/OrdersChat";
+			};
+			name = Debug;
+		};
+		3D5EA0145AC027E2F1F3E9FD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.openui.examples.OrdersChatTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/OrdersChat.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/OrdersChat";
+			};
+			name = Release;
+		};
+		5F5D9F773B80B478D93E2C6E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		62E2A1A8BAB8181E667E4EEE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "OpenUI Orders";
+				INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.openui.examples.OrdersChat;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		595C4E9DE59CE31B7E908CA7 /* Build configuration list for PBXNativeTarget "OrdersChat" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1BCC4C86EA6D0DAEFD123FAF /* Debug */,
+				62E2A1A8BAB8181E667E4EEE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		61440FAAC60C51A94C120EDB /* Build configuration list for PBXNativeTarget "OrdersChatTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2483990365D049E74ABD6CDD /* Debug */,
+				3D5EA0145AC027E2F1F3E9FD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		860296D2DA99F3CDFD950609 /* Build configuration list for PBXProject "OrdersChat" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0B3B673889FC1C18E29DCFF3 /* Debug */,
+				5F5D9F773B80B478D93E2C6E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		588EA51D442FD9163C905BCF /* XCLocalSwiftPackageReference "../../../.." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../../..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B20DB4DF838255FA13C43CBB /* OpenUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = OpenUI;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 8932D57990401BFBD045CD16 /* Project object */;
+}

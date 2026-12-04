@@ -54,7 +54,8 @@ openui create [directory] [options]
 Options:
 
 - `-n, --name <string>`: Project name (default: `openui-agent`)
-- `--backend-framework <framework>`: `langgraph` (default), `vercel-ai-sdk`, or `vercel-eve`
+- `-t, --template <template>`: `openui-cloud` (Next.js, default), `svelte` (SvelteKit), `vue` (Nuxt), or `angular`
+- `--backend-framework <framework>`: `langgraph` (default), `vercel-ai-sdk`, or `vercel-eve`. The `svelte`, `vue` and `angular` templates have one backend, `vercel-ai-sdk`
 - `-e, --example <example>`: Scaffold an OpenUI example instead (see below)
 - `--no-skill`: Skip the [OpenUI agent skill](https://www.openui.com/docs/mcp#install-via-the-skills-cli-recommended) for AI coding assistants
 - `--no-install`: Scaffold without installing dependencies
@@ -69,7 +70,7 @@ Backend frameworks:
 | `vercel-ai-sdk` | Vercel AI SDK agent                        |
 | `vercel-eve`    | Eve agent rendered through Agent Interface |
 
-Examples are loaded from [OpenUI Examples](https://github.com/thesysdev/openui/blob/main/examples). Pass `--example <name>` with any catalog folder name; it can't be combined with `--backend-framework`.
+Examples are loaded from [OpenUI Examples](https://github.com/thesysdev/openui/blob/main/examples). Pass `--example <name>` with any catalog folder name; it can't be combined with `--backend-framework` or `--template`.
 
 In a terminal, `create` prompts for anything you didn't pass and installs dependencies. As the last step, it asks you to press any key to sign in with Thesys, mints an API key into `.env`, and starts the development server. Press `Esc` there instead to finish without a key; it then shows how to add one with `generate-api-key`. A `THESYS_API_KEY` already exported in your shell skips sign-in. Examples work the same way, except ones with several apps (such as `fastapi` or `react-native`), which print the steps for each app instead.
 
@@ -83,6 +84,7 @@ Examples:
 openui create
 openui create .
 openui create --name my-app --backend-framework vercel-ai-sdk
+openui create --name my-app --template svelte
 openui create --name my-app --example shadcn
 openui create --no-interactive --name my-app
 ```

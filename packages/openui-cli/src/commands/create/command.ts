@@ -17,6 +17,10 @@ export const createCommand = new Command("create")
   )
   .argument("[directory]", "Folder to create the project in; . uses the current folder")
   .option("-n, --name <string>", "Project name (default: openui-agent)")
+  .option(
+    "-t, --template <template>",
+    "Template from templates/templates.json: openui-cloud (Next.js, default), svelte, vue or angular",
+  )
   .option("--backend-framework <framework>", "Backend framework to use (default: langgraph)")
   .option("-e, --example <example>", "Create from an example in examples/examples.json")
   .option("--no-skill", "Don't add AGENTS.md (the OpenUI skill for coding agents) to the project")
@@ -31,6 +35,7 @@ export const createCommand = new Command("create")
       directory: string | undefined,
       options: {
         name?: string;
+        template?: string;
         backendFramework?: string;
         example?: string;
         skill: boolean;
@@ -57,11 +62,13 @@ export const createCommand = new Command("create")
       rejectConflictingScaffoldSelectors({
         example: options.example,
         backendFramework: options.backendFramework,
+        template: options.template,
       });
 
       await runCreateApp(
         {
           name: directory ?? options.name,
+          template: options.template,
           backendFramework: options.backendFramework,
           example: options.example,
           noInstall: !options.install,

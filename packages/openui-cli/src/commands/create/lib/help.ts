@@ -45,6 +45,12 @@ async function loadCreateHelpText(): Promise<string> {
     const templates = await loadTemplatesCatalog();
     sections.push(
       formatSection(
+        "Templates (--template):",
+        templates.map((template) => ({ key: template.key, description: template.name })),
+      ),
+    );
+    sections.push(
+      formatSection(
         "Backend frameworks:",
         uniqueOverlays(templates).map((overlay) => ({
           key: overlay.key,

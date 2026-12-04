@@ -17,12 +17,14 @@
     "lint:fix": "eslint ./src --fix",
     "format:fix": "prettier --write './src/**'",
     "format:check": "prettier --check './src/**'",
+    "test": "vitest run",
     "prepare": "pnpm run build",
-    "ci": "pnpm run lint:check && pnpm run format:check"
+    "ci": "pnpm run lint:check && pnpm run format:check && pnpm run test"
   },
   "devDependencies": {
     "@types/cross-spawn": "^6.0.6",
-    "@types/node": "catalog:"
+    "@types/node": "catalog:",
+    "vitest": "^4.1.0"
   },
   "keywords": [
     "openui",

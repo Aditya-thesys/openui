@@ -7,6 +7,8 @@ export type OverlayName = string;
 
 export interface CreateAppOptions {
   name?: string;
+  /** Template key; omitted means `openui-cloud`. */
+  template?: TemplateName;
   backendFramework?: OverlayName;
   example?: string;
   noInstall?: boolean;

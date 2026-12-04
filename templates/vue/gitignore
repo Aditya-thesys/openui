@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# nuxt build output
+.nuxt/
+.output/
+.data/
+.cache/
+dist/
+
+# env files (the CLI writes .env with your THESYS_API_KEY)
+.env*
+!.env.example
+
+# misc
+.DS_Store
+*.tsbuildinfo
+npm-debug.log*
+pnpm-debug.log*

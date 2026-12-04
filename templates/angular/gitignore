@@ -1,0 +1,15 @@
+# dependencies
+node_modules
+
+# Angular output and cache
+dist
+out-tsc
+.angular
+
+# env files (the CLI writes .env with your key)
+.env*
+!.env.example
+
+# misc
+.DS_Store
+*.log

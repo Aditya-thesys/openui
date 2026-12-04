@@ -43,6 +43,42 @@
           "description": "Eve agent rendered through Agent Interface"
         }
       ]
+    },
+    {
+      "name": "Svelte",
+      "key": "svelte",
+      "description": "SvelteKit chat rendered with @openuidev/svelte-lang and shadcn-svelte components, answering through OpenUI Cloud or any OpenAI-compatible provider.",
+      "overlays": [
+        {
+          "name": "Vercel AI SDK (default)",
+          "key": "vercel-ai-sdk",
+          "description": "Vercel AI SDK route in the SvelteKit app"
+        }
+      ]
+    },
+    {
+      "name": "Vue",
+      "key": "vue",
+      "description": "Nuxt chat rendered with @openuidev/vue-lang and shadcn-vue components, answering through OpenUI Cloud or any OpenAI-compatible provider.",
+      "overlays": [
+        {
+          "name": "Vercel AI SDK (default)",
+          "key": "vercel-ai-sdk",
+          "description": "Vercel AI SDK route in the Nuxt server"
+        }
+      ]
+    },
+    {
+      "name": "Angular",
+      "key": "angular",
+      "description": "Angular chat rendered with @openuidev/angular-lang and spartan/ui components, answering through OpenUI Cloud or any OpenAI-compatible provider.",
+      "overlays": [
+        {
+          "name": "Vercel AI SDK (default)",
+          "key": "vercel-ai-sdk",
+          "description": "Vercel AI SDK route in a Node server next to the Angular app"
+        }
+      ]
     }
   ]
 }

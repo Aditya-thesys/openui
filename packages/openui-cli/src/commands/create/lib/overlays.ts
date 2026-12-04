@@ -68,6 +68,7 @@ export function listOverlays(templateDir: string): OverlayChoice[] {
 export function resolveOverlay(
   templateDir: string,
   overlayName: string,
+  baseOverlay?: string,
 ): TemplateOverlay | undefined {
   const overlayDir = path.join(templateDir, OVERLAYS_DIR, overlayName);
   const manifestPath = path.join(overlayDir, OVERLAY_MANIFEST);
@@ -77,6 +78,8 @@ export function resolveOverlay(
     if (overlayName === "langgraph" && fs.existsSync(path.join(templateDir, "src/agent.ts"))) {
       return undefined;
     }
+    // Likewise the template's default backend (its first catalog overlay).
+    if (overlayName === baseOverlay) return undefined;
     const available = listOverlays(templateDir)
       .map((overlay) => overlay.name)
       .join(" | ");

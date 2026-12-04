@@ -43,6 +43,7 @@ export async function runCreateApp(options: CreateAppOptions, ctx: CliContext): 
   const catalogStartedAt = Date.now();
   const catalog = await loadCreateCatalog({
     example: options.example,
+    template: options.template,
     backendFramework: options.backendFramework,
     interactive,
     onRetry: sourceRetryReporter,
@@ -83,7 +84,7 @@ export async function runCreateApp(options: CreateAppOptions, ctx: CliContext): 
   if (!template || !templateEntry) {
     throw new CreateError(
       "args_resolution",
-      "The OpenUI Cloud template is missing from the template catalog.",
+      `The ${options.template ?? "OpenUI Cloud"} template is missing from the template catalog.`,
       "network",
       "TEMPLATE_NOT_FOUND",
     );
@@ -126,6 +127,7 @@ export async function runCreateApp(options: CreateAppOptions, ctx: CliContext): 
         name,
         packageManager: packageManager.name,
         backendFramework,
+        baseOverlay: templateEntry.overlays[0]?.key,
       });
       // Write APP_ID and DEMO_USER_ID now, with THESYS_API_KEY left empty.
       // Sign-in at the end only fills in the key, so a run that stops before

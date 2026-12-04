@@ -44,7 +44,8 @@ function createFunnelProps(stepKey: CreateFunnelStep): Record<string, string> {
 }
 
 export function aiSetupFromTemplate(template: TemplateName): AiSetup {
-  return template === "openui-cloud" ? "openui_cloud" : "openai_compatible_provider";
+  // Every template except the self-hosted one answers through OpenUI Cloud.
+  return template === "openui-self-hosted" ? "openai_compatible_provider" : "openui_cloud";
 }
 
 export class CreateTelemetryClient extends Telemetry {

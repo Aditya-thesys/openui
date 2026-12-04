@@ -17,8 +17,10 @@ export function applyScaffoldFiles(params: {
   name: string;
   packageManager: PackageManagerName;
   backendFramework: string;
+  /** The template's default backend, which lives in the base template rather than an overlay. */
+  baseOverlay?: string;
 }): TemplateOverlay | undefined {
-  const overlay = resolveOverlay(params.templateDir, params.backendFramework);
+  const overlay = resolveOverlay(params.templateDir, params.backendFramework, params.baseOverlay);
   copyTemplate(params.templateDir, params.targetDir);
   applyOverlay(params.targetDir, overlay);
   rewritePackageJson(

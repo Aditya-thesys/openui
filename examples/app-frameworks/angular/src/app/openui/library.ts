@@ -1,45 +1,34 @@
 import { createLibrary, defineComponent } from "@openuidev/angular-lang";
-import { z } from "zod/v4";
-import {
-  BarChartComponent,
-  CalloutComponent,
-  ChecklistComponent,
-  ChoiceFormComponent,
-  DataTableComponent,
-  FollowUpsComponent,
-  HeadingComponent,
-  MetricsComponent,
-  ParagraphComponent,
-  ResponseComponent,
-} from "./components";
+import { ChartView } from "./components/chart";
+import { CalloutView, StatView, TableView, TextContentView } from "./components/content";
+import { ButtonView, FormView, InputView, SelectView, TextareaView } from "./components/form";
+import { CardView, RowView, StackView } from "./components/layout";
 import { definitions } from "./schema";
 
-const renderers = {
-  Heading: HeadingComponent,
-  Paragraph: ParagraphComponent,
-  Metrics: MetricsComponent,
-  BarChart: BarChartComponent,
-  DataTable: DataTableComponent,
-  Callout: CalloutComponent,
-  Checklist: ChecklistComponent,
-  FollowUps: FollowUpsComponent,
-  ChoiceForm: ChoiceFormComponent,
-};
-const blocks = Object.entries(definitions).map(([name, definition]) =>
-  defineComponent<z.ZodObject>({
-    name,
-    ...definition,
-    component: renderers[name as keyof typeof renderers],
-  }),
-);
-const Response = defineComponent({
-  name: "Response",
-  description: "Root container for every assistant message.",
-  props: z.object({ children: z.array(z.union(blocks.map((block) => block.ref))) }),
-  component: ResponseComponent,
-});
+/**
+ * The components the model may use: each schema and description from schema.ts (shared with the
+ * server's prompt) bound to its Angular view. Built once at module scope and shared by every
+ * message. defineComponent checks at compile time that each view's props accept its schema.
+ */
 export const library = createLibrary({
-  id: "angular-agent-chat",
-  root: "Response",
-  components: [Response, ...blocks],
+  root: "Stack",
+  components: [
+    defineComponent({ name: "Stack", ...definitions.Stack, component: StackView }),
+    defineComponent({ name: "Row", ...definitions.Row, component: RowView }),
+    defineComponent({ name: "Card", ...definitions.Card, component: CardView }),
+    defineComponent({
+      name: "TextContent",
+      ...definitions.TextContent,
+      component: TextContentView,
+    }),
+    defineComponent({ name: "Callout", ...definitions.Callout, component: CalloutView }),
+    defineComponent({ name: "Stat", ...definitions.Stat, component: StatView }),
+    defineComponent({ name: "Table", ...definitions.Table, component: TableView }),
+    defineComponent({ name: "Chart", ...definitions.Chart, component: ChartView }),
+    defineComponent({ name: "Form", ...definitions.Form, component: FormView }),
+    defineComponent({ name: "Input", ...definitions.Input, component: InputView }),
+    defineComponent({ name: "Select", ...definitions.Select, component: SelectView }),
+    defineComponent({ name: "Textarea", ...definitions.Textarea, component: TextareaView }),
+    defineComponent({ name: "Button", ...definitions.Button, component: ButtonView }),
+  ],
 });

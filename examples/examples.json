@@ -58,7 +58,7 @@
     },
     {
       "title": "Angular",
-      "description": "An NG-ZORRO X chat interface rendering OpenUI Cloud responses with the Angular runtime.",
+      "description": "A spartan/ui chat app with the AI SDK where answers stream in as Angular components: charts, tables and forms.",
       "path": "app-frameworks/angular",
       "env": {
         "file": ".env",

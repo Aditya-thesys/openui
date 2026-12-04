@@ -46,30 +46,16 @@
           "options": {
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
-            "allowedCommonJsDependencies": ["ci-info"],
-            "styles": [
-              "node_modules/ng-zorro-antd/style/index.min.css",
-              "node_modules/ng-zorro-antd/button/style/index.min.css",
-              "node_modules/ng-zorro-antd/avatar/style/index.min.css",
-              "node_modules/ng-zorro-antd/dropdown/style/index.min.css",
-              "node_modules/ng-zorro-antd/menu/style/index.min.css",
-              "node_modules/ng-zorro-antd/typography/style/index.min.css",
-              "node_modules/ng-zorro-antd/input/style/index.min.css",
-              "node_modules/ng-zorro-antd/icon/style/index.min.css",
-              "node_modules/ng-zorro-antd/flex/style/index.min.css",
-              "node_modules/ng-zorro-x/bubble/style/index.min.css",
-              "node_modules/ng-zorro-x/sender/style/index.min.css",
-              "node_modules/ng-zorro-x/conversations/style/index.min.css",
-              "src/styles.css"
-            ]
+            "allowedCommonJsDependencies": ["ci-info", "@vercel/oidc"],
+            "styles": ["src/styles.css"]
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "1.3MB",
-                  "maximumError": "1.5MB"
+                  "maximumWarning": "1.5MB",
+                  "maximumError": "2MB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -100,8 +86,7 @@
           "defaultConfiguration": "development",
           "options": {
             "proxyConfig": "proxy.conf.mjs",
-            "host": "127.0.0.1",
-            "port": 4200
+            "prebundle": false
           }
         }
       }

@@ -1,350 +1,189 @@
-import { Component, TemplateRef, computed, signal, viewChild } from "@angular/core";
-import { Renderer, type ActionEvent, type OpenUIError } from "@openuidev/angular-lang";
 import {
-  NxBubbleListComponent,
-  type NxBubbleListItem,
-  type NxBubbleSlotType,
-} from "ng-zorro-x/bubble";
+  ChangeDetectionStrategy,
+  Component,
+  type ElementRef,
+  computed,
+  effect,
+  viewChild,
+} from "@angular/core";
+import { Chat } from "@ai-sdk/angular";
+import { NgIcon, provideIcons } from "@ng-icons/core";
+import { lucideCircleAlert, lucideRotateCw } from "@ng-icons/lucide";
+import type { ActionEvent } from "@openuidev/angular-lang";
+import { HlmAlertImports } from "@spartan-ng/helm/alert";
+import { HlmButton } from "@spartan-ng/helm/button";
 import {
-  NxConversationsComponent,
-  type NxConversation,
-  type NxConversationMenuProps,
-} from "ng-zorro-x/conversations";
-import { NxSenderComponent } from "ng-zorro-x/sender";
-import { library } from "./openui/library";
-
-type Message = {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  status?: "streaming" | "done" | "stopped" | "error";
-  error?: string;
-  renderErrors?: string[];
-};
-type Thread = { id: string; title: string; messages: Message[]; updatedAt: number };
-const storageKey = "openui-angular-agent-chat-v1";
-const newThread = (): Thread => ({
-  id: crypto.randomUUID(),
-  title: "New conversation",
-  messages: [],
-  updatedAt: Date.now(),
-});
+  DefaultChatTransport,
+  type DynamicToolUIPart,
+  type ToolUIPart,
+  type UIMessage,
+  isToolUIPart,
+} from "ai";
+import { displayText, runChatAction } from "./shell/actions";
+import { AssistantMessage } from "./shell/assistant-message";
+import { Composer } from "./shell/composer";
+import { Header } from "./shell/header";
+import { loadMessages, saveMessages } from "./shell/storage";
+import { Welcome } from "./shell/welcome";
 
 @Component({
   selector: "app-root",
-  imports: [Renderer, NxBubbleListComponent, NxSenderComponent, NxConversationsComponent],
-  templateUrl: "./app.html",
-})
-export class App {
-  private readonly composer = viewChild(NxSenderComponent);
-  private readonly assistantContent = viewChild<TemplateRef<NxBubbleSlotType>>("assistantContent");
-  private readonly assistantHeader = viewChild<TemplateRef<NxBubbleSlotType>>("assistantHeader");
-  readonly library = library;
-  readonly threads = signal<Thread[]>([]);
-  readonly activeId = signal("");
-  readonly current = computed(() => this.threads().find((thread) => thread.id === this.activeId()));
-  readonly draft = signal("");
-  readonly busy = signal(false);
-  readonly sidebarOpen = signal(false);
-  readonly connection = signal<{ configured: boolean; model: string } | null>(null);
-  readonly connectionError = signal("");
-  readonly storageWarning = signal("");
-  private controller?: AbortController;
-  readonly conversationItems = computed<NxConversation[]>(() =>
-    this.threads().map((thread) => ({
-      key: thread.id,
-      label: thread.title,
-      timestamp: thread.updatedAt,
-    })),
-  );
-  readonly conversationMenu = (conversation: NxConversation): NxConversationMenuProps => ({
-    items: [{ key: "delete", label: "Delete conversation", danger: true }],
-    onClick: () => this.deleteThread(conversation.key),
-  });
-  readonly bubbleItems = computed<NxBubbleListItem[]>(() =>
-    (this.current()?.messages ?? []).map((message) => ({
-      key: message.id,
-      role: message.role,
-      content: message.content,
-      placement: message.role === "user" ? "end" : "start",
-      variant: message.role === "user" ? "filled" : "borderless",
-      shape: "corner",
-      typing: false,
-      loading: message.role === "assistant" && message.status === "streaming" && !message.content,
-      headerRender: message.role === "assistant" ? this.assistantHeader() : undefined,
-      messageRender: message.role === "assistant" ? this.assistantContent() : undefined,
-    })),
-  );
-  getMessage(key: string | number | undefined): Message | undefined {
-    return this.current()?.messages.find((message) => message.id === key);
-  }
-  readonly starters = [
-    {
-      icon: "▥",
-      label: "Make sense of my data",
-      description: "Turn numbers into a clear story",
-      prompt:
-        "Analyze our monthly signups: January 120, February 165, March 148, April 210, May 260, June 315. Show a bar chart, key metrics, and useful next steps.",
-    },
-    {
-      icon: "⇄",
-      label: "Compare my options",
-      description: "See the tradeoffs side by side",
-      prompt:
-        "Compare Angular, React, and Vue for a small team building an internal business dashboard. Show a practical comparison table and ask me about my team's needs.",
-    },
-    {
-      icon: "✓",
-      label: "Put a plan together",
-      description: "Go from an idea to next steps",
-      prompt:
-        "Help me plan a focused two-week sprint to launch a personal portfolio. Give me an interactive checklist and a simple schedule.",
-    },
-    {
-      icon: "↗",
-      label: "Plan a weekend away",
-      description: "Start with what matters to you",
-      prompt:
-        "Help me plan a weekend getaway. First ask about my departure city, budget, and interests using a short form.",
-    },
-  ];
+  imports: [AssistantMessage, Composer, Header, HlmAlertImports, HlmButton, NgIcon, Welcome],
+  providers: [provideIcons({ lucideCircleAlert, lucideRotateCw })],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: "flex h-dvh flex-col bg-background text-foreground" },
+  template: `
+    <app-header (newChat)="newChat()" />
 
-  constructor() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
-      if (saved && Array.isArray(saved.threads)) {
-        const restored = saved.threads
-          .filter(
-            (thread: any) =>
-              typeof thread?.id === "string" &&
-              typeof thread.title === "string" &&
-              Array.isArray(thread.messages),
-          )
-          .slice(0, 30)
-          .map((thread: Thread) => ({
-            ...thread,
-            messages: thread.messages
-              .filter(
-                (message) =>
-                  message &&
-                  ["user", "assistant"].includes(message.role) &&
-                  typeof message.content === "string" &&
-                  typeof message.id === "string",
-              )
-              .map((message) => ({
-                ...message,
-                status: message.status === "streaming" ? ("stopped" as const) : message.status,
-              })),
-          }));
-        this.threads.set(restored);
-        this.activeId.set(
-          restored.some((thread: Thread) => thread.id === saved.activeId)
-            ? saved.activeId
-            : (restored[0]?.id ?? ""),
-        );
-      }
-    } catch {
-      this.storageWarning.set("Conversation storage is unavailable in this browser.");
-    }
-    if (!this.threads().length) this.newChat();
-    void this.checkConnection();
-  }
-
-  async checkConnection(): Promise<void> {
-    try {
-      const response = await fetch("/api/health");
-      if (!response.ok) throw new Error();
-      this.connection.set(await response.json());
-      this.connectionError.set("");
-    } catch {
-      this.connectionError.set(
-        "The local chat server is unavailable. Restart the development server to reconnect.",
-      );
-    }
-  }
-
-  newChat(): void {
-    this.stop();
-    const empty = this.threads().find((thread) => !thread.messages.length);
-    const thread = empty ?? newThread();
-    if (!empty) this.threads.update((threads) => [thread, ...threads].slice(0, 30));
-    this.activeId.set(thread.id);
-    this.draft.set("");
-    this.sidebarOpen.set(false);
-    this.persist();
-    this.focusComposer();
-  }
-  selectThread(id: string): void {
-    this.stop();
-    this.activeId.set(id);
-    this.sidebarOpen.set(false);
-    this.draft.set("");
-    this.persist();
-  }
-  deleteThread(id: string): void {
-    if (id === this.activeId()) this.stop();
-    this.threads.update((threads) => threads.filter((thread) => thread.id !== id));
-    if (id === this.activeId()) this.activeId.set(this.threads()[0]?.id ?? "");
-    if (!this.threads().length) this.newChat();
-    this.persist();
-  }
-  stop(): void {
-    this.controller?.abort();
-  }
-  onAction(event: ActionEvent): void {
-    if (!this.busy() && event.humanFriendlyMessage) void this.send(event.humanFriendlyMessage);
-  }
-  onRenderErrors(id: string, errors: OpenUIError[]): void {
-    const thread = this.current();
-    const message = thread?.messages.find((item) => item.id === id);
-    const next = errors.map((error) => error.message);
-    if (thread && message && JSON.stringify(message.renderErrors ?? []) !== JSON.stringify(next))
-      this.updateMessage(thread.id, id, { renderErrors: next });
-  }
-  retry(id: string): void {
-    if (this.busy()) return;
-    const thread = this.current();
-    const index = thread?.messages.findIndex((message) => message.id === id) ?? -1;
-    if (!thread || index < 1 || index !== thread.messages.length - 1) return;
-    const user = thread.messages[index - 1];
-    if (user.role !== "user") return;
-    this.threads.update((threads) =>
-      threads.map((item) =>
-        item.id === thread.id ? { ...item, messages: item.messages.slice(0, index - 1) } : item,
-      ),
-    );
-    void this.send(user.content);
-  }
-
-  async send(value = this.draft()): Promise<void> {
-    const text = value.trim();
-    if (!text || this.busy()) return;
-    const thread = this.current();
-    if (!thread) return;
-    const controller = new AbortController();
-    this.controller = controller;
-    const user: Message = { id: crypto.randomUUID(), role: "user", content: text };
-    const assistant: Message = {
-      id: crypto.randomUUID(),
-      role: "assistant",
-      content: "",
-      status: "streaming",
-    };
-    const history = [
-      ...thread.messages.filter((message) => message.role === "user" || message.status === "done"),
-      user,
-    ]
-      .slice(-39)
-      .map(({ role, content }) => ({ role, content }));
-    this.threads.update((threads) =>
-      threads.map((item) =>
-        item.id === thread.id
-          ? {
-              ...item,
-              title: item.messages.length ? item.title : text.slice(0, 65),
-              updatedAt: Date.now(),
-              messages: [...item.messages, user, assistant],
-            }
-          : item,
-      ),
-    );
-    this.draft.set("");
-    this.busy.set(true);
-    this.persist();
-    let content = "";
-    let completed = false;
-    try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history }),
-        signal: controller.signal,
-      });
-      if (!response.ok) {
-        const error = await response.json().catch(() => null);
-        throw new Error(error?.error ?? `Chat request failed (${response.status}).`);
-      }
-      if (!response.body) throw new Error("The chat server returned an empty response.");
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      const handle = (line: string): void => {
-        if (!line.trim()) return;
-        const event = JSON.parse(line);
-        if (event.type === "delta") {
-          content += event.text;
-          this.updateMessage(thread.id, assistant.id, { content });
-        } else if (event.type === "done") completed = true;
-        else if (event.type === "error") throw new Error(event.message);
-      };
-      try {
-        while (true) {
-          const chunk = await reader.read();
-          if (chunk.done) break;
-          buffer += decoder.decode(chunk.value, { stream: true });
-          let newline;
-          while ((newline = buffer.indexOf("\n")) !== -1) {
-            handle(buffer.slice(0, newline));
-            buffer = buffer.slice(newline + 1);
+    <main #scroller class="flex min-h-0 flex-1 flex-col overflow-y-auto" (scroll)="onScroll()">
+      <div class="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6">
+        @if (!chat.messages.length) {
+          <app-welcome (pick)="send($event)" />
+        }
+        @for (message of chat.messages; track message.id; let last = $last) {
+          @if (message.role === "user") {
+            <div class="flex justify-end" data-role="user">
+              <div
+                class="bg-primary text-primary-foreground max-w-[85%] rounded-2xl rounded-br-md px-4 py-2.5 text-sm break-words whitespace-pre-wrap"
+                [textContent]="userText(message)"
+              ></div>
+            </div>
+          } @else {
+            <app-assistant-message
+              data-role="assistant"
+              [text]="textOf(message)"
+              [tools]="toolsOf(message)"
+              [streaming]="last && busy()"
+              (action)="onAction($event)"
+            />
           }
         }
-        buffer += decoder.decode();
-        handle(buffer);
-      } finally {
-        await reader.cancel().catch(() => {});
-        reader.releaseLock();
-      }
-      if (!completed)
-        throw new Error("The connection ended before the reply finished. Please retry.");
-      this.updateMessage(thread.id, assistant.id, { status: "done" });
-    } catch (error) {
-      this.updateMessage(
-        thread.id,
-        assistant.id,
-        controller.signal.aborted
-          ? { status: "stopped" }
-          : {
-              status: "error",
-              error: error instanceof Error ? error.message : "Something went wrong. Please retry.",
-            },
-      );
-    } finally {
-      if (this.controller === controller) {
-        this.controller = undefined;
-        this.busy.set(false);
-      }
-      this.persist();
-      this.focusComposer();
+        @if (chat.status === "submitted" && lastIsUser()) {
+          <div class="text-muted-foreground flex items-center gap-2 text-sm" role="status">
+            <span class="flex gap-1" aria-hidden="true">
+              <span class="bg-muted-foreground/60 size-1.5 animate-bounce rounded-full"></span>
+              <span
+                class="bg-muted-foreground/60 size-1.5 animate-bounce rounded-full [animation-delay:150ms]"
+              ></span>
+              <span
+                class="bg-muted-foreground/60 size-1.5 animate-bounce rounded-full [animation-delay:300ms]"
+              ></span>
+            </span>
+            Thinking…
+          </div>
+        }
+        @if (chat.error) {
+          <div hlmAlert variant="destructive" data-testid="chat-error">
+            <ng-icon name="lucideCircleAlert" aria-hidden="true" />
+            <h4 hlmAlertTitle>Something went wrong</h4>
+            <p hlmAlertDescription class="break-words">{{ errorText() }}</p>
+            <div hlmAlertAction>
+              <button hlmBtn variant="outline" size="sm" type="button" (click)="retry()">
+                <ng-icon name="lucideRotateCw" data-icon="inline-start" />
+                Retry
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </main>
+
+    <div class="shrink-0 px-4 pt-2 pb-4">
+      <div class="mx-auto w-full max-w-3xl">
+        <app-composer [busy]="busy()" (send)="send($event)" (stop)="chat.stop()" />
+        <p class="text-muted-foreground mt-2 text-center text-xs">
+          Generated UI can be wrong. Check important information.
+        </p>
+      </div>
+    </div>
+  `,
+})
+export class App {
+  readonly chat = new Chat<UIMessage>({
+    transport: new DefaultChatTransport({ api: "/api/chat" }),
+    messages: loadMessages(),
+  });
+  protected readonly busy = computed(
+    () => this.chat.status === "submitted" || this.chat.status === "streaming",
+  );
+  protected readonly lastIsUser = computed(() => this.chat.messages.at(-1)?.role === "user");
+  /** The server answers errors as JSON ({ error }); show its message, not the raw body. */
+  protected readonly errorText = computed(() => {
+    const message = this.chat.error?.message ?? "";
+    try {
+      const parsed: unknown = JSON.parse(message);
+      if (parsed && typeof parsed === "object" && "error" in parsed) return String(parsed.error);
+    } catch {
+      // Not JSON: a stream error carries the provider's message as text.
     }
+    return message || "The request failed.";
+  });
+
+  private readonly scroller = viewChild.required<ElementRef<HTMLElement>>("scroller");
+  private readonly composer = viewChild.required(Composer);
+  private stickToBottom = true;
+
+  constructor() {
+    // Persist finished turns; keep following the stream while the user is at the bottom.
+    effect(() => {
+      const messages = this.chat.messages;
+      if (!this.busy()) saveMessages(messages);
+    });
+    effect(() => {
+      void this.chat.messages;
+      void this.chat.status;
+      if (this.stickToBottom) queueMicrotask(() => this.scrollToBottom());
+    });
   }
 
-  private updateMessage(threadId: string, messageId: string, patch: Partial<Message>): void {
-    this.threads.update((threads) =>
-      threads.map((thread) =>
-        thread.id === threadId
-          ? {
-              ...thread,
-              messages: thread.messages.map((message) =>
-                message.id === messageId ? { ...message, ...patch } : message,
-              ),
-            }
-          : thread,
-      ),
-    );
+  /** The OpenUI Lang program of an assistant message (one text part per step). */
+  protected textOf(message: UIMessage): string {
+    return message.parts
+      .map((part) => (part.type === "text" ? part.text : ""))
+      .filter(Boolean)
+      .join("\n");
   }
-  private persist(): void {
-    try {
-      localStorage.setItem(
-        storageKey,
-        JSON.stringify({ threads: this.threads(), activeId: this.activeId() }),
-      );
-    } catch {
-      this.storageWarning.set(
-        "Browser storage is full or unavailable. This conversation may not survive a reload.",
-      );
-    }
+
+  protected toolsOf(message: UIMessage): (ToolUIPart | DynamicToolUIPart)[] {
+    return message.parts
+      .filter((part): part is ToolUIPart | DynamicToolUIPart => isToolUIPart(part))
+      .map((part) => ({ ...part }));
   }
-  private focusComposer(): void {
-    requestAnimationFrame(() => this.composer()?.focus({ preventScroll: true }));
+
+  protected userText(message: UIMessage): string {
+    return displayText(this.textOf(message)) || "Submitted the form";
+  }
+
+  protected send(text: string): void {
+    if (this.busy()) return;
+    this.stickToBottom = true;
+    void this.chat.sendMessage({ text });
+  }
+
+  protected onAction(event: ActionEvent): void {
+    if (this.busy()) return;
+    runChatAction(event, (text) => this.send(text));
+  }
+
+  protected retry(): void {
+    this.chat.clearError();
+    void this.chat.regenerate();
+  }
+
+  protected newChat(): void {
+    if (this.busy()) void this.chat.stop();
+    this.chat.clearError();
+    this.chat.messages = [];
+    this.composer().focus();
+  }
+
+  protected onScroll(): void {
+    const element = this.scroller().nativeElement;
+    this.stickToBottom = element.scrollHeight - element.scrollTop - element.clientHeight < 80;
+  }
+
+  private scrollToBottom(): void {
+    const element = this.scroller().nativeElement;
+    element.scrollTop = element.scrollHeight;
   }
 }

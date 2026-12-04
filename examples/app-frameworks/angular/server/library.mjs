@@ -1,18 +1,16 @@
-import { createLibrary, defineComponent } from "@openuidev/lang-core";
-import { z } from "zod/v4";
+// The same component definitions as the Angular library (src/app/openui/schema.ts), bound to no
+// renderer: the server only needs them to generate the system prompt.
+import { createLibrary, defineComponent, generateSystemPrompt } from "@openuidev/lang-core";
 import { definitions, promptOptions } from "../src/app/openui/schema.ts";
+
 export { promptOptions };
-const blocks = Object.entries(definitions).map(([name, definition]) =>
-  defineComponent({ name, ...definition, component: null }),
-);
-const root = defineComponent({
-  name: "Response",
-  description: "Root container for every assistant message.",
-  props: z.object({ children: z.array(z.union(blocks.map((block) => block.ref))) }),
-  component: null,
-});
+
 export const library = createLibrary({
-  id: "angular-agent-chat",
-  root: "Response",
-  components: [root, ...blocks],
+  root: "Stack",
+  components: Object.entries(definitions).map(([name, { props, description }]) =>
+    defineComponent({ name, props, description, component: null }),
+  ),
 });
+
+/** The full system prompt generated from the library (the model writes `root` first). */
+export const systemPrompt = generateSystemPrompt({ library: library.toSpec(), promptOptions });

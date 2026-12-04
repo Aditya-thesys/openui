@@ -1,90 +1,92 @@
-# OpenUI Vue Chat
+# OpenUI + Vue
 
-A chat application built with [Nuxt 3](https://nuxt.com), [Vercel AI SDK](https://ai-sdk.dev), and [`@openuidev/vue-lang`](../../../packages/vue-lang/) — demonstrating how to render structured LLM output as live Vue components.
+A chat app where the assistant answers with live UI: KPI tiles, charts, tables, callouts and forms with validation, rendered by [`@openuidev/vue-lang`](../../../packages/vue-lang/) while the answer streams.
+
+## Kit
+
+- [Nuxt 4](https://nuxt.com) (client-rendered, with a Nitro API route)
+- [AI SDK](https://ai-sdk.dev) 7: `streamText` on the server, the [`@ai-sdk/vue`](https://ai-sdk.dev/docs/getting-started/nuxt) `Chat` class in the browser
+- [shadcn-vue](https://www.shadcn-vue.com) components (on [Reka UI](https://reka-ui.com)) with [Tailwind CSS v4](https://tailwindcss.com)
+- [Chart.js](https://www.chartjs.org) for charts, themed from the shadcn `--chart-1..5` colors
+- [marked](https://marked.js.org) + [DOMPurify](https://github.com/cure53/DOMPurify) for markdown in `TextContent`
 
 ## How it works
 
-1. **User sends a message** via the chat input
-2. **Server streams a response** using the Vercel AI SDK with OpenAI, guided by a system prompt written in openui-lang syntax
-3. **`@openuidev/vue-lang` Renderer** parses the streaming openui-lang text and renders it as Vue components in real time
-4. **Tool calls** (weather, stocks, math, web search) are displayed inline with status indicators
+1. The chat route (`server/api/chat.post.ts`) generates the system prompt from the component library with `generateSystemPrompt`, then streams the model's answer with `streamText`.
+2. The model writes OpenUI Lang: `root = Stack([...])` first, then the children, so the layout appears before the data.
+3. `<Renderer>` parses the stream on every chunk and renders the components in `app/components/openui/`.
+4. Buttons run their action: `@ToAssistant(...)` sends a new user turn, with the form's values attached as context (`buildMessage`), so the model can answer with what was submitted.
+5. Tool calls (`get_weather`, `get_stock_price`, `search_web`, all mocked) show as rows above the answer, with their input and output.
 
-## Setup
+## Prerequisites
 
-### Prerequisites
+- Node.js 22.22+ or 24.15+ (what Nuxt 4.7 requires)
+- pnpm (`npx pnpm@10 ...` works too)
+- An OpenUI Cloud API key ([console.thesys.dev/keys](https://console.thesys.dev/keys)), or a key for any OpenAI-compatible API
 
-- Node.js 18+
-- pnpm, npm, or Bun
-- An OpenUI Cloud API key (https://console.thesys.dev/keys)
+## Run
 
-### Install dependencies
+Until `@openuidev/vue-lang` 1.3.0 is on npm, this example links the workspace packages, so build them first. From the repository root:
 
-From this example directory:
+```bash
+pnpm install --frozen-lockfile --filter @openuidev/vue-lang...
+pnpm --filter @openuidev/vue-lang... run build
+```
+
+Then from this folder:
 
 ```bash
 pnpm install --ignore-workspace
-```
-
-### Configure environment
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env` and add your OpenUI Cloud API key:
-
-```
-THESYS_API_KEY=sk-th-...
-```
-
-### Run
-
-```bash
+cp .env.example .env   # then add your key
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000) (`PORT=4000 pnpm dev` serves on another port).
+
+## Environment
+
+| Variable          | Used for                                                                                   |
+| :---------------- | :----------------------------------------------------------------------------------------- |
+| `THESYS_API_KEY`  | OpenUI Cloud. When set, the route uses it (default model `google/gemini-3.6-flash-free`).  |
+| `OPENAI_API_KEY`  | Any OpenAI-compatible API, used when `THESYS_API_KEY` is empty (default model `gpt-5.4-mini`). |
+| `OPENAI_BASE_URL` | Optional base URL for that provider (defaults to OpenAI).                                  |
+| `OPENUI_MODEL`    | Optional model id, for either provider.                                                    |
+
+`pnpm generate:apiKey` creates an OpenUI Cloud key from the terminal.
 
 ## Project structure
 
 ```
-app.vue                        # Root component (renders NuxtPage)
-nuxt.config.ts                 # Nuxt config (ssr: false, Tailwind CSS, Nitro bundling)
-pages/
-└── index.vue                  # Chat UI with AI SDK Chat class + OpenUI Renderer
-components/
-├── ChatHeader.vue             # Top bar with title
-├── ChatInput.vue              # Message input + send/stop buttons
-├── UserMessage.vue            # Renders user message parts
-├── AssistantMessage.vue       # Renders assistant message with OpenUI Renderer
-├── LoadingIndicator.vue       # Animated loading dots
-├── WelcomeScreen.vue          # Start page with example prompts
-└── openui/                    # Vue component renderers for openui-lang output
-    ├── Stack.vue
-    ├── Card.vue
-    ├── TextContent.vue
-    ├── Button.vue
-    └── Chart.vue
-lib/
-├── define-library.ts          # Shared schemas (server cannot import .vue files)
-├── library.ts                 # Vue renderers wired onto those schemas
-└── tools.ts                   # AI tool definitions (weather, stocks, math, search)
+app/
+├── app.vue                      # The chat: Chat class, messages, actions, persistence, scrolling
+├── assets/css/main.css          # Tailwind + shadcn theme (light/dark), chart colors, markdown styles
+├── components/
+│   ├── chat/                    # Header, theme toggle, welcome screen, messages, tool calls, composer
+│   ├── openui/                  # The Vue view of each OpenUI component (Stack, Card, Chart, Form, ...)
+│   └── ui/                      # shadcn-vue components
+├── composables/                 # useTheme, useOpenUIField (form field value + validation)
+└── lib/
+    ├── chat.ts                  # Action → user turn (buildMessage), user display text, localStorage
+    ├── markdown.ts              # marked + DOMPurify
+    └── library.ts               # The library with its Vue views, used by <Renderer>
+shared/openui/library.ts         # Component names, props, descriptions and prompt options
 server/
-└── api/chat.post.ts           # AI SDK streaming endpoint
-assets/
-└── app.css                    # Tailwind CSS entry point
+├── api/chat.post.ts             # Streaming chat route (provider by env)
+└── utils/tools.ts               # Mock tools
 ```
 
-## Adding components
+The library is defined once in `shared/openui/library.ts`, so the browser and the server use the same definitions: the browser passes the Vue views, the server passes empty views because it only needs the prompt.
 
-1. Create a Vue component in `components/openui/`
-2. Register it in `lib/define-library.ts` and wire the Vue file in `lib/library.ts`
-3. Restart the dev server so the chat route picks up the new spec
+## Adding a component
 
-See the [`@openuidev/vue-lang` README](../../../packages/vue-lang/README.md) for the full API.
+1. Add its props schema and a `defineComponent` entry to `createOpenUILibrary` in `shared/openui/library.ts` (positional arguments follow the key order of the schema), and its name to `componentNames`.
+2. Write the view in `app/components/openui/`: declare `defineProps<ComponentRenderProps<YourProps>>()`, read `p.props`, render children with `p.renderNode(...)`.
+3. Pass the view to `createOpenUILibrary` in `app/lib/library.ts`.
 
-## Verify
+The system prompt picks it up on the next request. To add components to an existing library without editing it, use `library.extend({ components: { add: [YourComponent] } })`.
+
+## Checks
 
 ```bash
-pnpm verify
+pnpm verify   # typecheck + lint + build
 ```

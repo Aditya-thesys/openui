@@ -41,7 +41,7 @@ through `openui create --example <name>`.
 
 | Example                                       | Demonstrates                                                                    |
 | --------------------------------------------- | ------------------------------------------------------------------------------- |
-| [Angular](./app-frameworks/angular)           | An NG-ZORRO X chat interface with the Angular OpenUI renderer                   |
+| [Angular](./app-frameworks/angular)           | A spartan/ui + AI SDK chat that streams answers as Angular components          |
 | [FastAPI](./app-frameworks/fastapi)           | A Python FastAPI streaming backend with a React OpenUI client                   |
 | [Lynx](./app-frameworks/lynx)                 | A ReactLynx chat app rendering streamed OpenUI Lang natively                    |
 | [React Native](./app-frameworks/react-native) | An Expo client rendering native OpenUI components from a Next.js backend stream |

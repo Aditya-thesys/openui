@@ -11,12 +11,26 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 //                 are unique per compilation, so each bucket is its own compilation (its own KSP run)
 //   src/test      mergeStatements scenarios
 // ./gradlew :openui-contract:contractTest   (verdicts: build/contract-results/<id>.json, observations: .../native/<id>.json)
+// :openui is an Android library; the driver renders in a desktop ImageComposeScene, so this module compiles
+// openui's sources (openui/src/main, no Android APIs) against Compose Multiplatform 1.12.2, which is AndroidX
+// Compose 1.12.1 on Android.
 plugins {
     kotlin("jvm")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
 }
-apply(from = rootDir.resolve("gradle/skiko.gradle.kts"))
+
+// The skiko native runtime of this machine (macos-arm64, linux-x64, windows-x64, ...).
+val skikoTarget: String = run {
+    val os = System.getProperty("os.name")
+    val arch = if (System.getProperty("os.arch") in setOf("aarch64", "arm64")) "arm64" else "x64"
+    when {
+        os.startsWith("Mac") -> "macos-$arch"
+        os.startsWith("Windows") -> "windows-$arch"
+        else -> "linux-$arch"
+    }
+}
+sourceSets.main { kotlin.srcDir(rootDir.resolve("openui/src/main/kotlin")) }
 
 kotlin {
     compilerOptions {
@@ -30,9 +44,10 @@ java {
 }
 
 dependencies {
-    implementation(project(":openui"))
+    for (name in listOf("runtime", "ui", "foundation")) implementation("org.jetbrains.compose.$name:$name:1.12.2")
+    implementation(project(":openui-lang"))
     implementation(kotlin("test-junit5"))
-    implementation("org.jetbrains.skiko:skiko-awt-runtime-${project.extra["skikoTarget"]}:0.150.2")
+    implementation("org.jetbrains.skiko:skiko-awt-runtime-$skikoTarget:0.150.2")
     testImplementation(kotlin("test"))
 }
 

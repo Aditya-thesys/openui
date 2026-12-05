@@ -82,6 +82,9 @@ jobs:
       - name: Install and build the contract packages
         if: steps.has.outputs.suite == 'yes'
         run: pnpm install --frozen-lockfile --filter "@openuidev/native-contract..."
+      - name: Android SDK platform 37 and build-tools 36.0.0 (the build configures :openui, an Android library)
+        if: steps.has.outputs.suite == 'yes'
+        run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
       - name: Kotlin contract suite
         if: steps.has.outputs.suite == 'yes'
         working-directory: packages/kotlin-lang

@@ -1,13 +1,13 @@
 <script lang="ts">
   import { Renderer, type ActionEvent, type OpenUIError } from "@openuidev/svelte-lang";
-  import type { UIMessage } from "ai";
   import { library } from "$lib/openui/library";
+  import type { ChatMessage } from "./stream";
   import ThinkingIndicator from "./ThinkingIndicator.svelte";
 
-  let { message, isStreaming, onAction }: { message: UIMessage; isStreaming: boolean; onAction: (event: ActionEvent) => void } =
+  let { message, isStreaming, onAction }: { message: ChatMessage; isStreaming: boolean; onAction: (event: ActionEvent) => void } =
     $props();
 
-  const text = $derived(message.parts.map((part) => (part.type === "text" ? part.text : "")).join(""));
+  const text = $derived(message.content);
 
   // The renderer keeps the last good output, so errors are only logged
   function onError(errors: OpenUIError[]) {

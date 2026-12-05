@@ -1,12 +1,12 @@
 # OpenUI + Svelte
 
-A chat app where the model answers with live Svelte components (cards, stats, tables, charts, forms) that render while the response streams in. Built with SvelteKit, the [AI SDK](https://ai-sdk.dev) `Chat` class, [shadcn-svelte](https://shadcn-svelte.com) and [`@openuidev/svelte-lang`](../../../packages/svelte-lang/README.md).
+A chat app where the model answers with live Svelte components (cards, stats, tables, charts, forms) that render while the response streams in. Built with SvelteKit, [shadcn-svelte](https://shadcn-svelte.com) and [`@openuidev/svelte-lang`](../../../packages/svelte-lang/README.md).
 
 ## Prerequisites
 
 - Node.js 20+
 - pnpm 10
-- An OpenUI Cloud API key ([console.thesys.dev/keys](https://console.thesys.dev/keys)), or a key for any OpenAI-compatible provider
+- An OpenUI Cloud API key ([console.thesys.dev/keys](https://console.thesys.dev/keys))
 
 ## Run
 
@@ -29,14 +29,9 @@ Open [http://localhost:5173](http://localhost:5173). The dev server uses `PORT` 
 
 ## Environment
 
-| Variable          | Description                                                                                       |
-| :---------------- | :------------------------------------------------------------------------------------------------ |
-| `THESYS_API_KEY`  | OpenUI Cloud key. When set, the app uses OpenUI Cloud (default model `google/gemini-3.6-flash-free`). |
-| `OPENAI_API_KEY`  | Used when `THESYS_API_KEY` is empty: any OpenAI-compatible provider (default model `gpt-5.4-mini`). |
-| `OPENAI_BASE_URL` | Optional base URL for that provider, e.g. a local or self-hosted server.                          |
-| `OPENUI_MODEL`    | Optional: override the model.                                                                     |
-
-`pnpm generate:apiKey` creates an OpenUI Cloud key from the terminal.
+| Variable         | Description                                                                                      |
+| :--------------- | :----------------------------------------------------------------------------------------------- |
+| `THESYS_API_KEY` | OpenUI Cloud key ([console.thesys.dev/keys](https://console.thesys.dev/keys), or `pnpm generate:apiKey`). |
 
 ## Project structure
 
@@ -44,14 +39,26 @@ Open [http://localhost:5173](http://localhost:5173). The dev server uses `PORT` 
 src/
 ├── routes/
 │   ├── +page.svelte             # The chat page
-│   └── api/chat/+server.ts      # Picks the provider and streams the answer
+│   └── api/chat/+server.ts      # OpenUI Cloud Completions proxy + app tools
 └── lib/
-    ├── chat/                    # Messages, composer and the action handler
+    ├── server/                  # env, cloud prompt, app tools and the tool loop
+    ├── chat/                    # Messages, composer, the action handler and the SSE reader
     ├── openui/
     │   ├── library.ts           # The component library and prompt options
     │   └── components/          # One .svelte file per component; each exports its own schema
     └── components/ui/           # shadcn-svelte components
 ```
+
+## Backend
+
+`src/routes/api/chat/+server.ts` works like the React examples (`examples/design-systems/shadcn`):
+
+1. It calls OpenUI Cloud's Chat Completions API (`https://api.thesys.dev/v1/embed`) through the `openai` SDK with `THESYS_API_KEY` and the model `google/gemini-3.6-flash-free` (`src/lib/server/env.ts`).
+2. The system prompt is Cloud's managed prompt block: `generateSystemPrompt({ cloud: true, library, promptOptions })` in `src/lib/server/cloud-prompt.ts`.
+3. The app's mock tools (`get_weather`, `get_stock_price`, `search_web` in `src/lib/server/app-tools.ts`) run on the server in `runChatToolLoop` (`src/lib/server/tool-loop.ts`) until the model answers.
+4. Only the answer text streams back, as Chat Completions SSE: `data: <chunk>` frames, then `data: [DONE]`. If the run fails before the first chunk (a rejected key, a rate limit), the route answers with that HTTP status and `{ "error": "..." }` instead.
+
+The page posts the thread as `{ messages: [{ role, content }] }` and reads the stream with `streamChat` (`src/lib/chat/stream.ts`).
 
 ## Add a component
 
@@ -74,7 +81,7 @@ src/
    Read the streaming state and fire actions through `const ui = getOpenUIContext()` (`ui.isStreaming`, `ui.triggerAction(label, ui.formName, props.action)`). A field keeps its value with `createStateField(() => props.name)` and binds it with `bind:value={field.value}`.
 2. Register it in `src/lib/openui/library.ts`: `import YourComponent, { schema as YourComponentSchema } from "./components/YourComponent.svelte"` and `defineComponent({ name, props: YourComponentSchema, description, component: YourComponent })`. Add its schema to the children of the containers that may hold it (Stack, Card, Row).
 
-The system prompt is generated from the library (`library.prompt(promptOptions)`), so the model sees the new component on the next request. To build on a library instead of editing it, use `library.extend({ components: { add: [MyComponent] } })`.
+The server builds the system prompt from the library, so the model sees the new component on the next request. To build on a library instead of editing it, use `library.extend({ components: { add: [MyComponent] } })`.
 
 See the [`@openuidev/svelte-lang` README](../../../packages/svelte-lang/README.md) for the full API.
 

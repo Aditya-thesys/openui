@@ -1,51 +1,75 @@
-import { env } from "$env/dynamic/private";
-import { library, promptOptions } from "$lib/openui/library";
-import { createOpenAI } from "@ai-sdk/openai";
-import { convertToModelMessages, createUIMessageStreamResponse, smoothStream, streamText, toUIMessageStream, type UIMessage } from "ai";
+import { appToolDeclarations, appToolExecutors } from "$lib/server/app-tools";
+import { cloudInstructions } from "$lib/server/cloud-prompt";
+import { DEFAULT_MODEL, requiredEnv } from "$lib/server/env";
+import { runChatToolLoop } from "$lib/server/tool-loop";
+import OpenAI from "openai";
+import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import type { RequestHandler } from "./$types";
 
-// OpenUI Cloud when THESYS_API_KEY is set, else any OpenAI-compatible provider
-function getModel() {
-  if (env.THESYS_API_KEY) {
-    const thesys = createOpenAI({
-      apiKey: env.THESYS_API_KEY,
-      baseURL: "https://api.thesys.dev/v1/embed",
-      // Cloud withholds tokens until the end when stream_options is sent, so drop it
-      fetch: (input, init) => {
-        if (typeof init?.body === "string") {
-          const body = JSON.parse(init.body);
-          delete body.stream_options;
-          init = { ...init, body: JSON.stringify(body) };
-        }
-        return fetch(input, init);
-      },
-    });
-    return thesys.chat(env.OPENUI_MODEL || "google/gemini-3.6-flash-free");
-  }
-  if (env.OPENAI_API_KEY) {
-    const openai = createOpenAI({ apiKey: env.OPENAI_API_KEY, baseURL: env.OPENAI_BASE_URL || undefined });
-    return openai.chat(env.OPENUI_MODEL || "gpt-5.4-mini");
-  }
-  return null;
-}
-
-const systemPrompt = library.prompt(promptOptions);
-
 export const POST: RequestHandler = async ({ request }) => {
-  const model = getModel();
-  if (!model) return new Response("Set THESYS_API_KEY or OPENAI_API_KEY in .env and restart the dev server.", { status: 500 });
+  const { messages } = (await request.json()) as {
+    messages?: ChatCompletionMessageParam[];
+  };
 
-  const { messages } = (await request.json()) as { messages: UIMessage[] };
-  const result = streamText({
-    model,
-    instructions: systemPrompt,
-    messages: await convertToModelMessages(messages),
-    experimental_transform: smoothStream({ chunking: "line" }),
+  if (!Array.isArray(messages) || messages.length === 0) {
+    return Response.json(
+      { error: { message: "messages must be a non-empty ChatCompletionMessageParam[]" } },
+      { status: 400 },
+    );
+  }
+
+  const client = new OpenAI({
+    baseURL: "https://api.thesys.dev/v1/embed",
+    apiKey: requiredEnv("THESYS_API_KEY"),
   });
 
-  return createUIMessageStreamResponse({
-    // Show the real error (e.g. a rejected key) instead of the SDK's generic text
-    stream: toUIMessageStream({ stream: result.stream, onError: (error) => (error instanceof Error ? error.message : String(error)) }),
-    headers: { "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" },
+  // Resolves on the first chunk, or with the error if the run fails before any output,
+  // so a rejected key or rate limit returns as an HTTP error the chat can show.
+  let settle!: (error?: unknown) => void;
+  const started = new Promise<unknown>((resolve) => (settle = resolve));
+
+  const encoder = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const enqueue = (chunk: unknown) => {
+        settle();
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`));
+      };
+      try {
+        await runChatToolLoop({
+          client,
+          model: DEFAULT_MODEL,
+          messages: [{ role: "system", content: cloudInstructions() }, ...messages],
+          tools: appToolDeclarations,
+          executors: appToolExecutors,
+          enqueue,
+          signal: request.signal,
+        });
+      } catch (err) {
+        settle(err);
+        enqueue({ error: err instanceof Error ? err.message : String(err) });
+      } finally {
+        settle();
+        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+        controller.close();
+      }
+    },
+  });
+
+  const error = await started;
+  if (error) {
+    const status = (error as { status?: number }).status ?? 500;
+    return Response.json(
+      { error: error instanceof Error ? error.message : String(error) },
+      { status },
+    );
+  }
+
+  return new Response(body, {
+    headers: {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache, no-transform",
+      Connection: "keep-alive",
+    },
   });
 };

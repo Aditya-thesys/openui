@@ -9,6 +9,8 @@ export default ts.config(
   ...svelte.configs.recommended,
   {
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
+    // src/lib/server/tool-loop.ts drops tool_calls with a rest destructure
+    rules: { "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true }] },
   },
   {
     files: ["**/*.svelte", "**/*.svelte.ts"],

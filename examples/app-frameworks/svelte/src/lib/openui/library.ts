@@ -101,7 +101,6 @@ export const library = createLibrary({
 });
 
 export const promptOptions: PromptOptions = {
-  bindings: true,
   preamble:
     "You are a helpful assistant that answers with interactive UI. Every reply is an OpenUI Lang program: use cards, stats, tables, charts and forms to make answers easy to scan, and keep the text short.",
   additionalRules: [
@@ -110,9 +109,17 @@ export const promptOptions: PromptOptions = {
     "Put Stat tiles and Buttons side by side in a Row.",
     "Chart labels and every series' values must have the same length.",
     "In forms, every field has a name and a label; required fields use rules, e.g. {required: true}.",
+    "Declare state with $name = default. Pass a $variable as a field's value to bind it, and use it in text with \"Text \" + $name so the text updates while the user types.",
     'End with 2 or 3 follow-up suggestions as Buttons with @ToAssistant("...") in a Row.',
   ],
   examples: [
+    `User: Greet me as I type my name
+
+root = Stack([card])
+$name = ""
+card = Card("Hello", [field, greeting])
+field = Input("name", "Your name", "Ada", "text", {}, $name)
+greeting = TextContent("Hello, " + $name + "!")`,
     `User: How did sales do last month?
 
 root = Stack([kpis, trend, followUps])

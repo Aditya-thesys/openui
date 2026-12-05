@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { ComponentRenderProps } from "@openuidev/vue-lang";
-import type { InputProps } from "#shared/openui/library";
+import type { InputSchema } from "#shared/openui/library";
 import { Input } from "@/components/ui/input";
 import { useOpenUIField } from "@/composables/useOpenUIField";
 import FieldShell from "./FieldShell.vue";
 
-const p = defineProps<ComponentRenderProps<InputProps>>();
+const p = defineProps<ComponentRenderProps<typeof InputSchema>>();
 const f = useOpenUIField(() => p.props);
 const { field, value, error, isStreaming, required } = f;
 </script>

@@ -7,11 +7,11 @@ import {
   type ChartDataset,
 } from "chart.js";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import type { ChartProps } from "#shared/openui/library";
+import type { ChartSchema } from "#shared/openui/library";
 
 ChartJS.register(...registerables);
 
-const p = defineProps<ComponentRenderProps<ChartProps>>();
+const p = defineProps<ComponentRenderProps<typeof ChartSchema>>();
 const canvas = ref<HTMLCanvasElement>();
 let chart: ChartJS | null = null;
 let observer: MutationObserver | null = null;

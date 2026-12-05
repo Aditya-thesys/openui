@@ -33,8 +33,8 @@ function onError(errors: OpenUIError[]) {
       :response="text"
       :library="library"
       :is-streaming="isStreaming"
-      :on-action="onAction"
-      :on-error="onError"
+      @action="onAction"
+      @error="onError"
     />
     <ThinkingIndicator v-else-if="isStreaming" />
   </div>

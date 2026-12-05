@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ComponentRenderProps } from "@openuidev/vue-lang";
-import type { SelectProps } from "#shared/openui/library";
+import type { SelectSchema } from "#shared/openui/library";
 import {
   Select,
   SelectContent,
@@ -11,7 +11,7 @@ import {
 import { useOpenUIField } from "@/composables/useOpenUIField";
 import FieldShell from "./FieldShell.vue";
 
-const p = defineProps<ComponentRenderProps<SelectProps>>();
+const p = defineProps<ComponentRenderProps<typeof SelectSchema>>();
 const f = useOpenUIField(() => p.props);
 const { field, value, error, isStreaming, required } = f;
 </script>

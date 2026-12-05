@@ -12,7 +12,7 @@ import { z } from "zod";
 /**
  * Prop schemas for the OpenUI components. Positional arguments in OpenUI Lang follow the
  * key order of each object, e.g. `Card(title, children, description?)`.
- * Kept apart from the .vue files so views can type their props with `z.infer`.
+ * Kept apart from the .vue files, which type their props with `ComponentRenderProps<typeof Schema>`.
  */
 
 /** Validation rules for form fields, e.g. { required: true, email: true, minLength: 5 }. */
@@ -139,19 +139,6 @@ export const StackSchema = z.object({
   gap: z.enum(["sm", "md", "lg"]).optional(),
 });
 
-export type StackProps = z.infer<typeof StackSchema>;
-export type RowProps = z.infer<typeof RowSchema>;
-export type CardProps = z.infer<typeof CardSchema>;
-export type TextContentProps = z.infer<typeof TextContentSchema>;
-export type CalloutProps = z.infer<typeof CalloutSchema>;
-export type StatProps = z.infer<typeof StatSchema>;
-export type TableProps = z.infer<typeof TableSchema>;
-export type ChartProps = z.infer<typeof ChartSchema>;
-export type InputProps = z.infer<typeof InputSchema>;
-export type SelectProps = z.infer<typeof SelectSchema>;
-export type TextareaProps = z.infer<typeof TextareaSchema>;
-export type ButtonProps = z.infer<typeof ButtonSchema>;
-export type FormProps = z.infer<typeof FormSchema>;
 
 export const componentNames = [
   "Stack",

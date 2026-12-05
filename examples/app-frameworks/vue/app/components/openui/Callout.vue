@@ -2,11 +2,11 @@
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from "@lucide/vue";
 import type { ComponentRenderProps } from "@openuidev/vue-lang";
 import { computed } from "vue";
-import type { CalloutProps } from "#shared/openui/library";
+import type { CalloutSchema } from "#shared/openui/library";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { renderInlineMarkdown } from "@/lib/markdown";
 
-const p = defineProps<ComponentRenderProps<CalloutProps>>();
+const p = defineProps<ComponentRenderProps<typeof CalloutSchema>>();
 
 const styles = {
   info: { icon: Info, class: "border-info/30 bg-info/5 text-info" },

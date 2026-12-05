@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ComponentRenderProps } from "@openuidev/vue-lang";
-import type { TableProps } from "#shared/openui/library";
+import type { TableSchema } from "#shared/openui/library";
 import {
   Table,
   TableBody,
@@ -11,7 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-const p = defineProps<ComponentRenderProps<TableProps>>();
+const p = defineProps<ComponentRenderProps<typeof TableSchema>>();
 const isNumeric = (cell: unknown) => typeof cell === "number";
 const format = (cell: unknown) =>
   typeof cell === "number" ? cell.toLocaleString() : String(cell ?? "");

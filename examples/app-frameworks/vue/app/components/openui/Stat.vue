@@ -2,9 +2,9 @@
 import { Minus, TrendingDown, TrendingUp } from "@lucide/vue";
 import type { ComponentRenderProps } from "@openuidev/vue-lang";
 import { computed } from "vue";
-import type { StatProps } from "#shared/openui/library";
+import type { StatSchema } from "#shared/openui/library";
 
-const p = defineProps<ComponentRenderProps<StatProps>>();
+const p = defineProps<ComponentRenderProps<typeof StatSchema>>();
 
 const trends = {
   up: { icon: TrendingUp, class: "bg-success/10 text-success", label: "up" },

@@ -80,7 +80,7 @@ The library is defined once in `shared/openui/library.ts`, so the browser and th
 ## Adding a component
 
 1. Add its props schema and a `defineComponent` entry to `createOpenUILibrary` in `shared/openui/library.ts` (positional arguments follow the key order of the schema), and its name to `componentNames`.
-2. Write the view in `app/components/openui/`: declare `defineProps<ComponentRenderProps<YourProps>>()`, read `p.props`, render children with `p.renderNode(...)`.
+2. Write the view in `app/components/openui/`: declare `defineProps<ComponentRenderProps<typeof YourSchema>>()`, read `p.props`, render children with `<RenderNode :value="p.props.children" />`.
 3. Pass the view to `createOpenUILibrary` in `app/lib/library.ts`.
 
 The system prompt picks it up on the next request. To add components to an existing library without editing it, use `library.extend({ components: { add: [YourComponent] } })`.

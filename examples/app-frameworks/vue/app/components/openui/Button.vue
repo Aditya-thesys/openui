@@ -9,10 +9,10 @@ import {
   type ComponentRenderProps,
 } from "@openuidev/vue-lang";
 import { computed } from "vue";
-import type { ButtonProps } from "#shared/openui/library";
+import type { ButtonSchema } from "#shared/openui/library";
 import { Button } from "@/components/ui/button";
 
-const p = defineProps<ComponentRenderProps<ButtonProps>>();
+const p = defineProps<ComponentRenderProps<typeof ButtonSchema>>();
 const triggerAction = useTriggerAction();
 const formName = useFormName();
 const formValidation = useFormValidation();

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { ComponentRenderProps } from "@openuidev/vue-lang";
-import type { TextareaProps } from "#shared/openui/library";
+import type { TextareaSchema } from "#shared/openui/library";
 import { Textarea } from "@/components/ui/textarea";
 import { useOpenUIField } from "@/composables/useOpenUIField";
 import FieldShell from "./FieldShell.vue";
 
-const p = defineProps<ComponentRenderProps<TextareaProps>>();
+const p = defineProps<ComponentRenderProps<typeof TextareaSchema>>();
 const f = useOpenUIField(() => p.props);
 const { field, value, error, isStreaming, required } = f;
 </script>

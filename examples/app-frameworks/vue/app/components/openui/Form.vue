@@ -3,13 +3,13 @@ import {
   createFormValidation,
   provideFormName,
   provideFormValidation,
+  RenderNode,
   type ComponentRenderProps,
 } from "@openuidev/vue-lang";
 import { computed } from "vue";
-import type { FormProps } from "#shared/openui/library";
-import { NodeView } from "./NodeView";
+import type { FormSchema } from "#shared/openui/library";
 
-const p = defineProps<ComponentRenderProps<FormProps>>();
+const p = defineProps<ComponentRenderProps<typeof FormSchema>>();
 
 // Fields register their rules here; a primary Button validates the form before its action runs.
 provideFormValidation(createFormValidation());
@@ -25,9 +25,9 @@ provideFormName(computed(() => p.props.name));
     novalidate
     @submit.prevent
   >
-    <NodeView :node="p.renderNode(p.props.fields)" />
+    <RenderNode :value="p.props.fields" />
     <div class="flex flex-wrap gap-2 pt-1">
-      <NodeView :node="p.renderNode(p.props.buttons)" />
+      <RenderNode :value="p.props.buttons" />
     </div>
   </form>
 </template>

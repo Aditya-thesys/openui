@@ -1,6 +1,8 @@
 package com.openui.intelligentui
 
-import com.openui.compose.OpenUIError
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import com.openui.lang.OpenUIError
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -11,6 +13,7 @@ import kotlin.test.assertTrue
  * gallery had none for) drawn on the real library: shown whole, and streamed a few characters at a
  * time as a model would send it. Each must end with no error but the ones pinned in [expectedErrors].
  */
+@RunWith(RobolectricTestRunner::class)
 class GalleryTest {
     companion object {
         /** The example programs, by file name without `.oui`, in name order. */

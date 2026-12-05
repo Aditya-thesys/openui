@@ -1,10 +1,12 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.openui.compose.OpenUIArray
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIArray
+import com.openui.lang.OpenUIObject
+import com.openui.lang.OpenUIValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -17,6 +19,7 @@ import kotlin.test.assertTrue
  * prop's Kotlin type as the runtime decodes it (a string, a number, or a number or boolean as its text
  * for a string type; anything else no value), then goes through the rule.
  */
+@RunWith(RobolectricTestRunner::class)
 class ValueRulesTest {
     private class Case(val input: OpenUIValue, val output: String?)
 

@@ -1,5 +1,4 @@
-// The Android half of image decoding. The desktop artifact has its own file of the same name;
-// everything else in the library is one set of sources built for both.
+// Image decoding and the photo cache's memory callbacks, on the Android platform classes.
 package com.openui.intelligentui
 
 import android.content.ComponentCallbacks2

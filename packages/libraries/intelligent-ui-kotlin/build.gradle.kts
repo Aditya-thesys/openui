@@ -1,17 +1,15 @@
 plugins {
-    kotlin("jvm") version "2.4.21" apply false
     id("com.android.library") version "9.5.3" apply false
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false
     id("com.google.devtools.ksp") version "2.3.14" apply false
+    id("com.vanniktech.maven.publish") version "0.37.0" apply false
 }
 
-// Packaged as kotlin-lang packages its own artifacts: the same coordinates script (group com.openui, the
-// runtime's version) and the same publishing script (POM, sources and javadoc jars, optional signing,
-// the `local` folder repository). A build that includes this one gets these projects substituted for
-// the coordinates.
+// Packaged as kotlin-lang packages its own artifacts: the same coordinates script (kotlin-lang's group,
+// the runtime's version), the same publishing plugin (sources and javadoc jars, signing) and the same
+// POM script. A build that includes this one gets this project substituted for its coordinates.
 val descriptions = mapOf(
-    "openui-intelligent-ui" to "Intelligent UI for Jetpack Compose (desktop JVM): the Intelligent UI component library for OpenUI.",
-    "openui-intelligent-ui-android" to "Intelligent UI for Jetpack Compose (Android): the Intelligent UI component library for OpenUI.",
+    "openui-intelligent-ui" to "Intelligent UI for Jetpack Compose: the Intelligent UI component library for OpenUI.",
 )
 val kotlinLang = rootDir.resolve("../../kotlin-lang")
 
@@ -22,33 +20,27 @@ subprojects {
 }
 configure(published) {
     description = descriptions.getValue(project.name)
-    plugins.withId("org.jetbrains.kotlin.jvm") {
-        apply(plugin = "maven-publish")
-        extensions.configure<PublishingExtension> {
-            publications.create<MavenPublication>("maven") { from(components["java"]) }
-        }
-        apply(from = kotlinLang.resolve("gradle/openui-publishing.gradle.kts"))
-    }
-    // The Android library publishes its release variant (the module declares singleVariant("release")).
+    // An Android library: its release variant, an AAR.
     plugins.withId("com.android.library") {
-        apply(plugin = "maven-publish")
-        extensions.configure<PublishingExtension> {
-            publications.create<MavenPublication>("maven") { afterEvaluate { from(components["release"]) } }
+        apply(plugin = "com.vanniktech.maven.publish")
+        extensions.configure<com.vanniktech.maven.publish.MavenPublishBaseExtension> {
+            publishToMavenCentral(automaticRelease = false)
+            signAllPublications()   // required only when publishing to Central
         }
         apply(from = kotlinLang.resolve("gradle/openui-publishing.gradle.kts"))
     }
 }
 
-// As in kotlin-lang (publish the runtime and the com.openui plugin from there first):
+// As in kotlin-lang (publish the runtime and its Gradle plugin from there first):
 //   ./gradlew publishToMavenLocal
 //   ./gradlew publishAllToLocalRepository -Popenui.localRepo=/path/to/repo   (a folder, not ~/.m2)
 tasks.register("publishToMavenLocal") {
     group = "publishing"
-    description = "Publishes the Intelligent UI artifacts to the local Maven repository"
+    description = "Publishes Intelligent UI to the local Maven repository"
     dependsOn(published.map { "${it.path}:publishToMavenLocal" })
 }
 tasks.register("publishAllToLocalRepository") {
     group = "publishing"
-    description = "Publishes the Intelligent UI artifacts to the folder -Popenui.localRepo names"
+    description = "Publishes Intelligent UI to the folder -Popenui.localRepo names"
     dependsOn(published.map { "${it.path}:publishAllPublicationsToLocalRepository" })
 }

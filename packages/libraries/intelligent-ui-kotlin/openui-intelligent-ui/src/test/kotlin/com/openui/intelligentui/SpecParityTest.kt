@@ -1,9 +1,11 @@
 package com.openui.intelligentui
 
-import com.openui.compose.OpenUIArray
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import com.openui.lang.OpenUIArray
 import com.openui.compose.OpenUILibrary
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIObject
+import com.openui.lang.OpenUIValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -12,6 +14,7 @@ import kotlin.test.assertEquals
  * fixtures/expected-spec.json (upstream's `library.toSpec()` without YouTube and HtmlView, written by
  * fixtures/reference.mjs), compared as JSON values (object key order aside).
  */
+@RunWith(RobolectricTestRunner::class)
 class SpecParityTest {
     private val expected = OpenUIValue.fromJson(javaClass.getResource("/fixtures/expected-spec.json")!!.readText()) as OpenUIObject
     private val ours = OpenUIValue.fromJson(OpenUILibrary.IntelligentUI.specJson) as OpenUIObject

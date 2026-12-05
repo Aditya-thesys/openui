@@ -5,7 +5,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.platform.LocalUriHandler
@@ -19,22 +18,16 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Density
 import com.openui.compose.OpenUIActionEvent
-import com.openui.compose.OpenUIError
+import com.openui.lang.OpenUIError
 import com.openui.compose.OpenUILibrary
 import com.openui.compose.OpenUIToolProvider
 import com.openui.compose.OpenUIView
-import org.junit.jupiter.api.Assumptions
 
 /**
  * Render tests: a program composed, measured and drawn by the runtime's public `OpenUIView` with
- * this library, on the desktop JVM through [ImageComposeScene]. They need the Skia native runtime
- * (testImplementation skiko-awt-runtime of this machine); without it they are skipped.
+ * this library, on the JVM with Robolectric through [RenderScene].
  */
 internal object Render {
-    val available: Boolean by lazy { runCatching { org.jetbrains.skiko.Library.load() }.isSuccess }
-
-    fun assumeAvailable() = Assumptions.assumeTrue(available, "Skia runtime not on the test classpath: render test skipped")
-
     /** An example program of fixtures/Examples (upstream's gallery), by file name without `.oui`. */
     fun example(name: String): String = Render::class.java.getResource("/fixtures/Examples/$name.oui")!!.readText()
 }
@@ -52,7 +45,7 @@ internal class RecordingUriHandler : UriHandler {
 }
 
 /** One message on a screen [width] x [height] dp: what it drew, and the actions and errors it reported. */
-internal class Screen(width: Int = 390, height: Int = 2000, private val density: Float = 2f, library: OpenUILibrary = OpenUILibrary.IntelligentUI, tools: OpenUIToolProvider? = null) : AutoCloseable {
+internal class Screen(width: Int = 390, height: Int = 2000, private val density: Float = 2f, library: OpenUILibrary = OpenUILibrary.IntelligentUI, tools: OpenUIToolProvider? = null, touch: Boolean = false) : AutoCloseable {
     val actions = ArrayList<OpenUIActionEvent>()
     val errors = ArrayList<List<OpenUIError>>()
     val links = RecordingUriHandler()
@@ -62,7 +55,7 @@ internal class Screen(width: Int = 390, height: Int = 2000, private val density:
     /** The theme's mode around the view: null draws without an [IntelligentUITheme] (the root brings the system's). */
     var dark: Boolean? by mutableStateOf(null)
 
-    val scene = ImageComposeScene((width * density).toInt(), (height * density).toInt(), Density(density)) {
+    val scene = RenderScene((width * density).toInt(), (height * density).toInt(), Density(density), touch = touch) {
         CompositionLocalProvider(LocalUriHandler provides links) {
             val mode = dark
             val view = @Composable { OpenUIView(source, streaming, library, tools = tools, onAction = { actions.add(it) }, onError = { errors.add(it) }) }
@@ -150,8 +143,7 @@ internal class Screen(width: Int = 390, height: Int = 2000, private val density:
     override fun close() = scene.close()
 }
 
-/** Runs [block] on a fresh [Screen]; skipped without the Skia runtime. */
+/** Runs [block] on a fresh [Screen]. */
 internal inline fun <T> screen(width: Int = 390, height: Int = 2000, block: Screen.() -> T): T {
-    Render.assumeAvailable()
     return Screen(width, height).use { it.block() }
 }

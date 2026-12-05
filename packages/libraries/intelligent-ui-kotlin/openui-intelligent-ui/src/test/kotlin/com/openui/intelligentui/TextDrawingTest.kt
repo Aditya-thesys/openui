@@ -1,7 +1,8 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.SemanticsActions
@@ -19,6 +20,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** The Text group drawn in a real OpenUIView: what it shows, its semantics, its links and its copy button. */
+@RunWith(RobolectricTestRunner::class)
 class TextDrawingTest {
     /** The examples of the Text group. */
     @Test
@@ -66,7 +68,8 @@ class TextDrawingTest {
         val (full, cut) = withText("Hills").sortedBy { it.boundsInRoot.top }
         val line = 14 * 1.55f * 2   // sm: 14sp at 1.55, at density 2
         assertTrue(full.size.height > line * 3, "${full.size}")
-        assertTrue(cut.size.height <= line * 2 + 1, "${cut.size}")
+        // Android rounds each line up to a whole pixel.
+        assertTrue(cut.size.height <= line * 2 + 2, "${cut.size}")
     }
 
     // A device with no browser: the platform throws for a URL nothing opens. The press does nothing.
@@ -129,7 +132,6 @@ class TextDrawingTest {
 
     @Test
     fun codeCopiesItsSourceAndSaysSoForAMoment() {
-        Render.assumeAvailable()
         val clipboard = object : ClipboardManager {
             var copied: AnnotatedString? = null
             override fun setText(annotatedString: AnnotatedString) { copied = annotatedString }
@@ -137,7 +139,7 @@ class TextDrawingTest {
         }
         val source = "def area(r):\n\treturn r * r\n"
         val program = "root = Col([Code(\"${source.replace("\n", "\\n").replace("\t", "\\t")}\", \"python\")])\n"
-        val scene = ImageComposeScene(780, 1200, Density(2f)) {
+        val scene = RenderScene(780, 1200, Density(2f)) {
             @Suppress("DEPRECATION")
             CompositionLocalProvider(LocalClipboardManager provides clipboard) {
                 OpenUIView(program, false, OpenUILibrary.IntelligentUI)
@@ -160,7 +162,9 @@ class TextDrawingTest {
             assertEquals(source, clipboard.copied?.text)
             assertTrue(described("Copied") != null)
             assertNull(described("Copy code"))
-            Thread.sleep(COPY_FEEDBACK_MILLIS + 300)
+            // The scene's clock moves with its frames.
+            time += (COPY_FEEDBACK_MILLIS + 300) * 1_000_000L
+            scene.render(time)
             frames()
             assertTrue(described("Copy code") != null)
         } finally {

@@ -1,15 +1,18 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.ui.geometry.Offset
 import com.openui.intelligentui.media.chart.ChartKind
 import com.openui.intelligentui.media.chart.ChartPoint
 import com.openui.intelligentui.media.chart.chartData
 import com.openui.intelligentui.media.chart.geometry
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
+@RunWith(RobolectricTestRunner::class)
 class ChartViewTest {
     @Test
     fun allUpstreamChartExamplesRender() {

@@ -4,7 +4,7 @@ package com.openui.intelligentui.functions
 
 import com.openui.intelligentui.JsWhitespace
 import com.openui.annotations.OpenUIFunction
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIValue
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.truncate

@@ -1,21 +1,23 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIName
-import com.openui.compose.OpenUIArray
+import com.openui.lang.OpenUIArray
 import com.openui.compose.OpenUILibrary
-import com.openui.compose.OpenUIRender
+import com.openui.compose.OpenUIValueContent
 import androidx.compose.ui.semantics.SemanticsActions
-import org.junit.jupiter.api.Disabled
+import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// Draws its children with a bare `OpenUIRender` call, as the runtime's README shows, without the
+// Draws its children with a bare `OpenUIValueContent` call, as the runtime's README shows, without the
 // library's guard (rememberOIUDraw): the runtime bug below shows through it.
 @OpenUIName("RawProbe")
 @OpenUIComponent
@@ -23,15 +25,15 @@ import kotlin.test.assertTrue
 internal fun OIURawProbe(children: List<OIUNode>, modifier: Modifier = Modifier) {
     Column(modifier) {
         BasicText("children: ${children.size}")
-        if (children.size == 1) OpenUIRender(children[0].value) else OpenUIRender(OpenUIArray(children.map { it.value }))
+        if (children.size == 1) OpenUIValueContent(children[0].value) else OpenUIValueContent(OpenUIArray(children.map { it.value }))
     }
 }
 
 /**
  * Children drawn while a message streams in, and kept afterwards.
  *
- * The runtime's bug (kotlin-lang, `OpenUIRender` with a component's typed props):
- * `OpenUIRender(value)` finds the child view to draw by the identity of the component value
+ * The runtime's bug (kotlin-lang, `OpenUIValueContent` with a component's typed props):
+ * `OpenUIValueContent(value)` finds the child view to draw by the identity of the component value
  * (`Node.descendant` looks the element up in an `IdentityHashMap` of the owner's subtree, rebuilt whenever
  * the owner is reconciled), while a typed component's props come from `OpenUIDecoder`'s cached
  * `derivedStateOf` read, which is recomputed only when the node's `contentState` or a direct child's
@@ -40,7 +42,7 @@ internal fun OIURawProbe(children: List<OIUNode>, modifier: Modifier = Modifier)
  * message re-creates the values of the statement being written), the node's `element` and its children
  * index move to the new values while the typed props keep the old, equal ones. The next time the
  * component's body runs (its parent re-runs it, a local or state it reads changes, a static
- * CompositionLocal above changes), `OpenUIRender(oldValue)` finds no view and draws nothing; the view
+ * CompositionLocal above changes), `OpenUIValueContent(oldValue)` finds no view and draws nothing; the view
  * stays lost until the component's content changes. Reproduction: [theRuntimeFindsAChildByIdentity],
  * a child container's first child streamed 7 characters at a time. A fix in the runtime: resolve a
  * value to its node by position or by equality within the owner's slots (as `OpenUIChild` does with
@@ -54,12 +56,12 @@ internal fun OIURawProbe(children: List<OIUNode>, modifier: Modifier = Modifier)
  * stale. A Popover's panel is drawn when it opens, so a Popover that streamed in opens with its
  * components missing ([aStreamedPopoverOpensWithItsComponents]); a message shown whole is not affected.
  */
+@RunWith(RobolectricTestRunner::class)
 class StreamingTest {
     private fun library(): OpenUILibrary = OpenUILibrary.IntelligentUI.extend(components = listOf(OIURawProbeComponent))
 
     /** [program] streamed [step] characters at a time, in light mode (so the theme can change after), then [block]; what it shows. */
     private fun streamed(program: String, step: Int, library: OpenUILibrary = OpenUILibrary.IntelligentUI, block: Screen.() -> Unit = {}): List<String> {
-        Render.assumeAvailable()
         return Screen(library = library).use {
             if (library === OpenUILibrary.IntelligentUI) it.dark = false
             it.stream(program, step)
@@ -69,8 +71,8 @@ class StreamingTest {
         }
     }
 
-    @Disabled(
-        "kotlin-lang runtime bug: OpenUIRender looks a child up by the identity of a value the typed props " +
+    @Ignore(
+        "kotlin-lang runtime bug: OpenUIValueContent looks a child up by the identity of a value the typed props " +
             "may hold an older, equal copy of; the first child's Title is lost (see the class KDoc).",
     )
     @Test
@@ -83,7 +85,6 @@ class StreamingTest {
     fun theLibrarysChildrenSurviveTheRuntimeBug() {
         val program = "root = NodeProbe([NodeProbe([Title(\"g1\")]), NodeProbe([Title(\"g2\")])])\n"
         for (step in listOf(1, 3, 7, 13)) {
-            Render.assumeAvailable()
             val texts = Screen(library = ProbeLibrary).use { it.stream(program, step); it.texts() }
             assertTrue(texts.containsAll(listOf("g1", "g2")), "step $step: $texts")
         }
@@ -125,7 +126,7 @@ class StreamingTest {
         assertTrue(texts().containsAll(listOf("a1", "a2")), texts().toString())
     }
 
-    @Disabled(
+    @Ignore(
         "kotlin-lang runtime bug (see the class KDoc): the panel's content is first drawn when it opens, after " +
             "the message streamed in, from typed props that hold older, equal values: its components are not found.",
     )

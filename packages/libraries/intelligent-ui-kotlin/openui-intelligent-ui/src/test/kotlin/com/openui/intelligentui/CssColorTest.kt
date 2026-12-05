@@ -1,5 +1,7 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -11,6 +13,7 @@ import kotlin.test.fail
  * Reading a raw CSS colour as a browser paints it, checked against conversions known independently of
  * this code (sRGB red in each space, CSS Color 4's keyword table). Ported from the Swift port's CSSColorTests.
  */
+@RunWith(RobolectricTestRunner::class)
 class CssColorTest {
     private fun rgb(css: String): Rgba? = (CssPaint.parse(css) as? CssPaint.Solid)?.color
 

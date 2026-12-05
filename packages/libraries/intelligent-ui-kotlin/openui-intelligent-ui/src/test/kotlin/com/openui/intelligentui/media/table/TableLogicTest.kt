@@ -1,6 +1,6 @@
 package com.openui.intelligentui.media.table
 
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIValue
 import com.openui.lang.EvaluationContext
 import com.openui.lang.Library
 import kotlin.test.Test

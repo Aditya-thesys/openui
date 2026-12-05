@@ -1,9 +1,11 @@
 package com.openui.intelligentui.functions
 
-import com.openui.compose.OpenUIArray
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import com.openui.lang.OpenUIArray
 import com.openui.compose.OpenUILibrary
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIObject
+import com.openui.lang.OpenUIValue
 import com.openui.intelligentui.IntelligentUI
 import com.openui.intelligentui.screen
 import java.time.ZoneId
@@ -12,6 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** What the replay cannot show: the environment's clock, zone and draws, the spec, and a call drawn on screen. */
+@RunWith(RobolectricTestRunner::class)
 class FunctionsTest {
     // ---- The clock, the time zone and the draws ----
 

@@ -1,14 +1,17 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.ui.unit.dp
-import com.openui.compose.OpenUIArray
+import com.openui.lang.OpenUIArray
 import com.openui.compose.OpenUILibrary
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIObject
+import com.openui.lang.OpenUIValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** The inputs' pure logic, and what the model sees of them. */
+@RunWith(RobolectricTestRunner::class)
 class InputsAUnitTest {
     private val mine = listOf("Button", "IconButton", "Pressable", "Input", "TextArea", "Checkbox", "RadioGroup", "Form")
 

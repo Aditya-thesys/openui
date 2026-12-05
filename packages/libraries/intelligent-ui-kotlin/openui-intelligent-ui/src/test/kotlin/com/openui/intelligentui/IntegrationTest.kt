@@ -1,5 +1,7 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.TextLayoutResult
@@ -11,6 +13,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** What the groups hand each other: inline text, card-sized type, the field label, a checklist's done items. */
+@RunWith(RobolectricTestRunner::class)
 class IntegrationTest {
     /** The laid-out text of the first view showing [text]. */
     private fun Screen.layout(text: String): TextLayoutResult {

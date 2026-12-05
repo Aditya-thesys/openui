@@ -58,9 +58,9 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIName
-import com.openui.compose.OpenUIArray
-import com.openui.compose.OpenUIElement
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIArray
+import com.openui.lang.OpenUIElement
+import com.openui.lang.OpenUIValue
 import kotlin.math.max
 import kotlin.math.min
 

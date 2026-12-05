@@ -1,5 +1,5 @@
 // Drawing children and slots (upstream's `renderNode(props.children)` and `renderSlot`), and looking at
-// a child without drawing it, all on the runtime's public OpenUIRender.
+// a child without drawing it, all on the runtime's public OpenUIValueContent.
 package com.openui.intelligentui
 
 import androidx.compose.foundation.layout.Box
@@ -12,10 +12,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import com.openui.compose.LocalOpenUITextStyle
-import com.openui.compose.OpenUIArray
-import com.openui.compose.OpenUIElement
-import com.openui.compose.OpenUIRender
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIArray
+import com.openui.lang.OpenUIElement
+import com.openui.compose.OpenUIValueContent
+import com.openui.lang.OpenUIValue
 
 /**
  * Where the component being drawn sits in its message: the index of each child on the way down from
@@ -26,7 +26,7 @@ import com.openui.compose.OpenUIValue
  * label keeps its state under it (see `rememberOIUFieldName` and `OIUForm`).
  *
  * Every place the library draws children extends it ([OIUPlace]). A component of an app's own that
- * draws its children with the runtime's `OpenUIRender` does not, so two unnamed Forms directly in
+ * draws its children with the runtime's `OpenUIValueContent` does not, so two unnamed Forms directly in
  * two of its slots share a place: name one of them (`f = Form(...)`).
  */
 internal val LocalOIUPlace = compositionLocalOf { "" }
@@ -84,7 +84,7 @@ internal fun List<OIUNode>.flattened(): List<OIUNode> {
 internal fun OIUNodes(nodes: List<OIUNode>) {
     val items = nodes.flattened()
     if (items.hasRepeatedElement()) {
-        val draw = rememberOIUDraw(nodes) { OpenUIRender(OpenUIArray(nodes.map { it.value })) }
+        val draw = rememberOIUDraw(nodes) { OpenUIValueContent(OpenUIArray(nodes.map { it.value })) }
         CompositionLocalProvider(LocalOpenUITextStyle provides inheritedTextStyle, content = draw)
     } else {
         items.forEachIndexed { i, item -> key(i) { OIUPlace(i) { OIUNodeItem(item) } } }
@@ -102,7 +102,7 @@ internal fun OIUNodes(nodes: List<OIUNode>) {
 internal fun OIUNodeItem(node: OIUNode, modifier: Modifier = Modifier) {
     when (val v = node.value) {
         is OpenUIElement -> {
-            val draw = rememberOIUDraw(listOf(node)) { OpenUIRender(v) }
+            val draw = rememberOIUDraw(listOf(node)) { OpenUIValueContent(v) }
             if (modifier == Modifier) draw() else Box(modifier) { draw() }
         }
         is OpenUIArray -> if (modifier == Modifier) OIUNodes(listOf(node)) else Box(modifier) { OIUNodes(listOf(node)) }
@@ -122,7 +122,7 @@ internal fun List<OIUNode>.hasRepeatedElement(): Boolean {
  * [draw], remembered while [nodes] hold the very same values, so calling it again skips: the render
  * call inside runs again only when it is given other values.
  *
- * Why: the runtime finds a child's view by the identity of the component value (`OpenUIRender`), and
+ * Why: the runtime finds a child's view by the identity of the component value (`OpenUIValueContent`), and
  * a component's typed props can hold an older, equal value of a child after the message is parsed
  * again (streaming re-creates the values of the statement being written) when nothing that component
  * shows changed. A render call made with that older value finds no view and draws nothing. A

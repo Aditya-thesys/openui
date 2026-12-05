@@ -1,9 +1,9 @@
 package com.openui.intelligentui.media.chart
 
 import com.openui.intelligentui.functions.jsText
-import com.openui.compose.OpenUIArray
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIArray
+import com.openui.lang.OpenUIObject
+import com.openui.lang.OpenUIValue
 
 public enum class ChartKind { bar, line, area, pie, donut, scatter }
 public enum class ChartFormat { number, percent }

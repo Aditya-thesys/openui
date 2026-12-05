@@ -1,8 +1,11 @@
 package com.openui.intelligentui.drawing
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import com.openui.intelligentui.drawing.model.*
 import kotlin.test.*
 
+@RunWith(RobolectricTestRunner::class)
 class SvgSceneTest {
     @Test
     fun everyShapeKeepsItsGeometryAndPaintOrder() {

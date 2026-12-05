@@ -1,10 +1,12 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -12,6 +14,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** The Text group's pure rules: URLs, line clamps, preformatted source, List layout, paragraph runs. */
+@RunWith(RobolectricTestRunner::class)
 class TextRulesTest {
     @Test
     fun webUrlTakesOnlyAbsoluteHttpAndHttpsWithAHost() {

@@ -44,8 +44,7 @@ internal val ProbeLibrary: OpenUILibrary by lazy {
     OpenUILibrary.IntelligentUI.extend(components = listOf(OIUNodeProbeComponent, OIUSlotProbeComponent, OIUPressProbeComponent))
 }
 
-/** Runs [block] on a screen drawing with [ProbeLibrary]; skipped without the Skia runtime. */
+/** Runs [block] on a screen drawing with [ProbeLibrary]. */
 internal inline fun <T> probeScreen(block: Screen.() -> T): T {
-    Render.assumeAvailable()
     return Screen(library = ProbeLibrary).use { it.block() }
 }

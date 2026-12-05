@@ -1,10 +1,9 @@
 package com.openui.intelligentui
 
-import androidx.compose.ui.InternalComposeUiApi
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import java.time.LocalDate
@@ -15,6 +14,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+@RunWith(RobolectricTestRunner::class)
 class InputsBTest {
     @Test
     fun selectOpensAndWritesOptionValue() = screen {
@@ -153,7 +153,6 @@ class InputsBTest {
 
     @Test
     fun requiredDateAndSelectParticipateInFormSubmission() {
-        Render.assumeAvailable()
         Screen().use {
             with(it) {
                 show("""
@@ -177,7 +176,6 @@ class InputsBTest {
 
     @Test
     fun everyAssignedGalleryExampleDraws() {
-        Render.assumeAvailable()
         val examples = mapOf(
             "Select-1" to "Choose a city",
             "SegmentedControl-1" to "Medium",
@@ -195,10 +193,8 @@ class InputsBTest {
     }
 }
 
-// Compose Desktop exposes its synthetic key-event factory to tests through this opt-in.
-@OptIn(InternalComposeUiApi::class)
 private fun Screen.pressKey(key: Key) {
-    scene.sendKeyEvent(KeyEvent(key, KeyEventType.KeyDown))
-    scene.sendKeyEvent(KeyEvent(key, KeyEventType.KeyUp))
+    scene.sendKeyEvent(key, down = true)
+    scene.sendKeyEvent(key, down = false)
     frames()
 }

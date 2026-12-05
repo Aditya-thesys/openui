@@ -1,6 +1,6 @@
 package com.openui.intelligentui.media.chart
 
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIValue
 import kotlin.math.PI
 import kotlin.test.Test
 import kotlin.test.assertEquals

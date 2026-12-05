@@ -1,10 +1,12 @@
 package com.openui.intelligentui
 
+import androidx.compose.ui.graphics.toPixelMap
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -20,8 +22,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.assertFalse
 
-private const val PIXEL = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aH0sAAAAASUVORK5CYII="
+private const val PIXEL = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMwTjvzHwAEmgJlc/kGHwAAAABJRU5ErkJggg=="
 
+@RunWith(RobolectricTestRunner::class)
 class ImageTest {
     @Test
     fun sourceAndRatioRules() {
@@ -38,7 +41,6 @@ class ImageTest {
 
     @Test
     fun decoderAndLeastRecentlyUsedEviction() {
-        Render.assumeAvailable()
         val bitmap = assertNotNull(decodePhoto(assertNotNull(decodeImageData("data:image/png;base64,$PIXEL"))))
         assertEquals(1, bitmap.width)
         assertEquals(1, bitmap.height)
@@ -62,11 +64,12 @@ class ImageTest {
 
     @Test
     fun aLargePhotoIsScaledDownAsItIsDecoded() {
-        Render.assumeAvailable()
-        val bytes = org.jetbrains.skia.Surface.makeRasterN32Premul(3000, 2000).use { surface ->
-            surface.canvas.clear(0xFF3366CC.toInt())
-            surface.makeImageSnapshot().use { it.encodeToData()!!.bytes }
-        }
+        val bytes = java.io.ByteArrayOutputStream().also { out ->
+            android.graphics.Bitmap.createBitmap(3000, 2000, android.graphics.Bitmap.Config.ARGB_8888).apply {
+                eraseColor(0xFF3366CC.toInt())
+                compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+            }
+        }.toByteArray()
         val photo = assertNotNull(decodePhoto(bytes))
         assertTrue(photo.width.toLong() * photo.height <= PHOTO_PIXELS, "${photo.width} x ${photo.height}")
         assertEquals(1.5f, photo.width.toFloat() / photo.height, 0.01f)
@@ -81,13 +84,15 @@ class ImageTest {
 
     @Test
     fun injectedBytesReplaceThePlaceholder() {
-        Render.assumeAvailable()
         val loads = AtomicInteger()
+        // The load waits until the placeholder's frame is taken: it runs on another thread.
+        val placeholderSeen = java.util.concurrent.CountDownLatch(1)
         val loader = IntelligentUIImageLoader {
             loads.incrementAndGet()
+            placeholderSeen.await()
             decodeImageData("data:image/png;base64,$PIXEL")
         }
-        val scene = ImageComposeScene(120, 100) {
+        val scene = RenderScene(120, 100) {
             CompositionLocalProvider(LocalIntelligentUIImageLoader provides loader) {
                 OpenUIView(
                     """root = Col([Image("https://example.invalid/ok", "Valid")])""",
@@ -98,6 +103,7 @@ class ImageTest {
         }
         try {
             val initial = scene.encodedFrame(0)
+            placeholderSeen.countDown()
             var updated = initial
             // The decode runs off the main thread: wait for it for up to 4 s (it takes a few ms; a busy machine more).
             repeat(2000) { frame ->
@@ -142,10 +148,11 @@ internal fun photoFixture(children: List<OIUNode>, modifier: Modifier = Modifier
 
 /** A screen whose PhotoFixture serves every image from memory: the image tests never touch the network. */
 internal inline fun <T> photoScreen(block: Screen.() -> T): T {
-    Render.assumeAvailable()
     return Screen(library = OpenUILibrary.IntelligentUI.extend(components = listOf(photoFixtureComponent))).use { it.block() }
 }
 
-internal fun ImageComposeScene.encodedFrame(time: Long): ByteArray = render(time).use { image ->
-    checkNotNull(image.encodeToData()).use { it.bytes }
+/** The frame at [time] as bytes, for comparing two frames. */
+internal fun RenderScene.encodedFrame(time: Long): ByteArray {
+    val pixels = frame(time).toPixelMap().buffer
+    return java.nio.ByteBuffer.allocate(pixels.size * 4).apply { asIntBuffer().put(pixels) }.array()
 }

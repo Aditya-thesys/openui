@@ -1,5 +1,7 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
@@ -7,10 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -53,7 +52,6 @@ internal val LayoutLibrary: OpenUILibrary by lazy {
 }
 
 private inline fun <T> layoutScreen(width: Int = 390, block: Screen.() -> T): T {
-    Render.assumeAvailable()
     return Screen(width = width, library = LayoutLibrary).use { it.block() }
 }
 
@@ -62,14 +60,14 @@ private fun Screen.at(label: String): Rect {
     val n = nodes().firstOrNull { text(it) == label } ?: error("no '$label' in ${texts()}")
     val d = 2f // Screen's density
     // Unclipped: an item scrolled out of a carousel keeps its place.
-    val p = n.positionInRoot
+    // On the screen: a popup is a window of its own.
+    val p = n.positionOnScreen
     return Rect(p.x / d, p.y / d, (p.x + n.size.width) / d, (p.y + n.size.height) / d)
 }
 
 /** Presses and releases [key], as a keyboard would (the scene takes key events only, so one is made here). */
-@OptIn(InternalComposeUiApi::class)
 private fun Screen.press(key: Key) {
-    for (type in listOf(KeyEventType.KeyDown, KeyEventType.KeyUp)) scene.sendKeyEvent(KeyEvent(key, type))
+    for (down in listOf(true, false)) scene.sendKeyEvent(key, down)
     frames()
 }
 
@@ -77,6 +75,7 @@ private fun near(expected: Float, actual: Float, message: String = "") =
     assertTrue(abs(expected - actual) <= 1f, "expected $expected, got $actual $message")
 
 /** The layout components: flex, flow spacing, Box, Card, Grid, Carousel, Popover, and upstream's examples. */
+@RunWith(RobolectricTestRunner::class)
 class LayoutTest {
     // ---- Col and flow spacing ----
 
@@ -251,6 +250,13 @@ class LayoutTest {
         click("Previous")
         frames(60)
         near(0f, at("c1").left)
+    }
+
+    @Test
+    fun aCarouselOnATouchScreenHasNoArrows() = Screen(touch = true).use {
+        val items = (1..5).joinToString(", ") { n -> "Block(\"c$n\")" }
+        it.show("root = Col([Carousel([$items], 220)])\n")
+        assertFalse(it.nodes(true).any { n -> it.label(n) == "Next" || it.label(n) == "Previous" })
     }
 
     @Test

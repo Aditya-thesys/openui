@@ -76,8 +76,7 @@ internal const val COPY_FEEDBACK_MILLIS: Long = 1500
 @Composable
 private fun CodeHeader(code: String, language: String?) {
     val theme = IntelligentUITheme.current
-    // Deprecated in favour of LocalClipboard, whose ClipEntry is built from a platform type (ClipData on
-    // Android, a Transferable on desktop); this module is platform-neutral, and setText is the common API.
+    // Deprecated in favour of LocalClipboard; setText is all a copy button needs, and a test can stand in for it.
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
     var feedback by remember { mutableStateOf(CopyFeedback.Idle) }

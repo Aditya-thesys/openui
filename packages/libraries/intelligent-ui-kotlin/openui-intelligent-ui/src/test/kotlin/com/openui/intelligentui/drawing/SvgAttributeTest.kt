@@ -1,11 +1,14 @@
 package com.openui.intelligentui.drawing
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.ui.graphics.vector.PathNode
 import androidx.compose.ui.graphics.vector.PathParser
 import com.openui.intelligentui.drawing.model.*
 import kotlin.random.Random
 import kotlin.test.*
 
+@RunWith(RobolectricTestRunner::class)
 class SvgAttributeTest {
     @Test
     fun completePathsReachCompose() {

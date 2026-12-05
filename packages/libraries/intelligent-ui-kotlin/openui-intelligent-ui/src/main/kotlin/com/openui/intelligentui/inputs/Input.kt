@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIName
 import com.openui.compose.OpenUIBinding
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIValue
 import com.openui.compose.openUIDisplayText
 import com.openui.compose.rememberOpenUIField
 

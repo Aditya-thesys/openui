@@ -4,11 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIName
-import com.openui.compose.OpenUIArray
-import com.openui.compose.OpenUIError
+import com.openui.lang.OpenUIArray
+import com.openui.lang.OpenUIError
 import com.openui.compose.OpenUILibrary
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIObject
+import com.openui.lang.OpenUIValue
 import com.openui.lang.EvaluationContext
 import com.openui.lang.Library
 import com.openui.lang.Store
@@ -36,7 +36,7 @@ internal object Replay {
 
     fun evaluate(source: String): ReplayResult {
         val parsed = lang.parse(source)
-        val store = Store().apply { initialize(parsed.stateDeclarations, OpenUIObject.EMPTY) }
+        val store = Store().apply { initialize(parsed.stateDeclarations, OpenUIObject.Empty) }
         val errors = ArrayList<OpenUIError>()
         val root = parsed.evaluateRoot(EvaluationContext(state = store.snapshot, reportError = { errors += it }))
         return ReplayResult(root?.props?.get("value") ?: OpenUIValue.NULL, errors, parsed.meta.errors)

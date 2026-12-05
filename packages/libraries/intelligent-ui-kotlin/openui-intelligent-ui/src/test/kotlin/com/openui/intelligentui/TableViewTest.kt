@@ -1,14 +1,16 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.ui.semantics.SemanticsProperties
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
+@RunWith(RobolectricTestRunner::class)
 class TableViewTest {
     @Test
     fun tableExampleDrawsHeadersNumbersAndComponentCells() {
-        Render.assumeAvailable()
         Screen().use {
             it.show(Render.example("Table-1"))
             assertEquals(emptyList(), it.lastErrors.map { error -> error.message })

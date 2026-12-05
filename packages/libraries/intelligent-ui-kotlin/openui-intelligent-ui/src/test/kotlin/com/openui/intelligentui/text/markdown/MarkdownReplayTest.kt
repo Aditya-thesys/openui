@@ -1,14 +1,17 @@
 package com.openui.intelligentui.text.markdown
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import com.openui.intelligentui.webUrl
-import com.openui.compose.OpenUIArray
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIArray
+import com.openui.lang.OpenUIObject
+import com.openui.lang.OpenUIValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
+@RunWith(RobolectricTestRunner::class)
 class MarkdownReplayTest {
     private fun recording(): OpenUIObject {
         val fixture = assertNotNull(javaClass.getResource("/fixtures/intelligent-ui-markdown.json"))

@@ -7,13 +7,16 @@
 // {"$utf16": [units]} for a string with a lone surrogate.
 package com.openui.intelligentui.functions
 
-import com.openui.compose.OpenUIArray
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIValue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import com.openui.lang.OpenUIArray
+import com.openui.lang.OpenUIObject
+import com.openui.lang.OpenUIValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
+@RunWith(RobolectricTestRunner::class)
 class FunctionReplayTest {
     private class Case(json: OpenUIObject) {
         val function: String = json["function"]?.stringOrNull().orEmpty()

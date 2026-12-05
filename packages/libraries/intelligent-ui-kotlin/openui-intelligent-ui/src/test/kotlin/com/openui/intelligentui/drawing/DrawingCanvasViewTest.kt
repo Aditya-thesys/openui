@@ -1,20 +1,25 @@
 package com.openui.intelligentui.drawing
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
-import com.openui.compose.OpenUIArray
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIArray
+import com.openui.lang.OpenUIObject
+import com.openui.lang.OpenUIValue
 import com.openui.compose.OpenUILibrary
 import com.openui.intelligentui.IntelligentUI
 import com.openui.intelligentui.Render
 import com.openui.intelligentui.Screen
 import com.openui.intelligentui.screen
-import org.jetbrains.skia.Bitmap
+import androidx.compose.ui.graphics.PixelMap
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
+@RunWith(RobolectricTestRunner::class)
 class DrawingCanvasViewTest {
     @Test
     fun drawingGroupMatchesUpstreamOrder() {
@@ -55,7 +60,7 @@ class DrawingCanvasViewTest {
             assertPixel(90, 100, 0xff808000)
             assertPixel(150, 100, 0xff800080)
             assertPixel(20, 140, 0xffff8000)
-            assertTrue((194..224).any { x -> (93..109).any { y -> getColor(x * 2, y * 2) == 0xff008000.toInt() } })
+            assertTrue((194..224).any { x -> (93..109).any { y -> this[x * 2, y * 2].toArgb() == 0xff008000.toInt() } })
             assertPixel(210, 113, 0)
         }
     }
@@ -70,10 +75,10 @@ class DrawingCanvasViewTest {
         """.trimIndent())
         assertTrue(lastErrors.isEmpty(), lastErrors.toString())
         pixels {
-            val blue = getColor(90 * 2, 30 * 2)
+            val blue = this[90 * 2, 30 * 2].toArgb()
             assertEquals(255, blue and 255)
             assertTrue(blue ushr 24 in 127..128)
-            assertEquals(blue, getColor(110 * 2, 30 * 2))
+            assertEquals(blue, this[110 * 2, 30 * 2].toArgb())
             assertPixel(75, 30, 0)
             assertPixel(130, 60, 0)
         }
@@ -101,7 +106,6 @@ class DrawingCanvasViewTest {
 
     @Test
     fun rendersDrawingGalleryFixtures() {
-        Render.assumeAvailable()
         Screen(width = 360, height = 500).use {
             for (name in listOf("Svg-1", "Svg-2", "G-1", "Circle-1", "Ellipse-1", "Rect-1",
                 "Line-1", "Path-1", "Polyline-1", "Polygon-1", "SvgText-1")) {
@@ -112,11 +116,11 @@ class DrawingCanvasViewTest {
         }
     }
 
-    private fun Screen.pixels(check: Bitmap.() -> Unit) {
-        scene.render().use { image -> Bitmap.makeFromImage(image).use { it.check() } }
+    private fun Screen.pixels(check: PixelMap.() -> Unit) {
+        scene.frame().toPixelMap().check()
     }
 
-    private fun Bitmap.assertPixel(x: Int, y: Int, argb: Long) {
-        assertEquals(argb.toInt(), getColor(x * 2, y * 2), "pixel at ($x, $y)")
+    private fun PixelMap.assertPixel(x: Int, y: Int, argb: Long) {
+        assertEquals(argb.toInt(), this[x * 2, y * 2].toArgb(), "pixel at ($x, $y)")
     }
 }

@@ -1,12 +1,14 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import com.openui.compose.OpenUIActionEvent
-import com.openui.compose.OpenUIArray
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIArray
+import com.openui.lang.OpenUIObject
+import com.openui.lang.OpenUIValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -14,6 +16,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** Children and slots drawn through OIUNodes, and presses through rememberRunAction, in a real OpenUIView. */
+@RunWith(RobolectricTestRunner::class)
 class NodesTest {
     @Test
     fun nodesDrawComponentsTextAndNestedListsInOrder() = probeScreen {

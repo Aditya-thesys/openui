@@ -4,10 +4,10 @@
 // strings, -0, NaN), so the functions read and build those directly.
 package com.openui.intelligentui.functions
 
-import com.openui.compose.OpenUIArray
+import com.openui.lang.OpenUIArray
 import com.openui.intelligentui.JsWhitespace
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIObject
+import com.openui.lang.OpenUIValue
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.MathContext
@@ -221,7 +221,7 @@ internal class FieldReader(field: String, methods: Boolean = false) {
                         name == "length" -> OpenUIValue.of(value.size.toDouble())
                         name == "__proto__" -> {
                             // Array.prototype is itself an empty array; its prototype is Object.prototype.
-                            value = if (prototype) OpenUIObject.EMPTY else OpenUIArray(emptyList())
+                            value = if (prototype) OpenUIObject.Empty else OpenUIArray(emptyList())
                             prototype = true
                             continue
                         }
@@ -234,7 +234,7 @@ internal class FieldReader(field: String, methods: Boolean = false) {
                     value = when {
                         found != null -> found
                         name == "__proto__" -> {
-                            value = if (prototype) OpenUIValue.NULL else OpenUIObject.EMPTY
+                            value = if (prototype) OpenUIValue.NULL else OpenUIObject.Empty
                             prototype = true
                             continue
                         }

@@ -2,9 +2,9 @@
 package com.openui.intelligentui.functions
 
 import com.openui.annotations.OpenUIFunction
-import com.openui.compose.OpenUIArray
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIArray
+import com.openui.lang.OpenUIObject
+import com.openui.lang.OpenUIValue
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.abs

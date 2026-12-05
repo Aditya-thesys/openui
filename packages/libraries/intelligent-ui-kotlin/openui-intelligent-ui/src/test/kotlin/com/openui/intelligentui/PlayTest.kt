@@ -1,9 +1,10 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +16,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+@RunWith(RobolectricTestRunner::class)
 class PlayTest {
     @Test
     fun flashcardFlipsAndKeepsItsHeight() = screen {
@@ -60,13 +62,12 @@ class PlayTest {
 
     @Test
     fun celebrationDrawsParticlesAndRespectsDurationScale() {
-        Render.assumeAvailable()
         for (scale in listOf(1f, 0f)) {
             val condition = mutableStateOf(false)
             val motion = object : MotionDurationScale {
                 override val scaleFactor: Float = scale
             }
-            val scene = ImageComposeScene(180, 200, coroutineContext = Dispatchers.Unconfined + motion) {
+            val scene = RenderScene(180, 200, coroutineContext = Dispatchers.Unconfined + motion) {
                 Column {
                     BasicText("Score")
                     OIUCelebration(condition.value)

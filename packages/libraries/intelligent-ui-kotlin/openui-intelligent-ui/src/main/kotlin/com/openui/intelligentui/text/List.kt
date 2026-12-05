@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIName
-import com.openui.compose.OpenUIElement
+import com.openui.lang.OpenUIElement
 
 /** List's markers. */
 public enum class OIUListMarker { bullet, number, none }

@@ -27,9 +27,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.openui.compose.OpenUIArray
-import com.openui.compose.OpenUIElement
-import com.openui.compose.OpenUIObject
+import com.openui.lang.OpenUIArray
+import com.openui.lang.OpenUIElement
+import com.openui.lang.OpenUIObject
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt

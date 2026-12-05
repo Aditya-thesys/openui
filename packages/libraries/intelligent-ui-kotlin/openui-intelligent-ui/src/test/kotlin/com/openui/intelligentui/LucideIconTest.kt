@@ -1,14 +1,14 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
-import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -23,18 +23,18 @@ import kotlin.test.assertTrue
 
 /** Draws [content] on white at density 1 and returns its pixels. */
 internal fun pixels(width: Int, height: Int, content: @Composable () -> Unit): PixelMap {
-    Render.assumeAvailable()
-    val scene = ImageComposeScene(width, height, Density(1f)) {
+    val scene = RenderScene(width, height, Density(1f)) {
         Box(Modifier.background(Color.White)) { content() }
     }
     try {
-        return scene.render().toComposeImageBitmap().toPixelMap()
+        return scene.frame().toPixelMap()
     } finally {
         scene.close()
     }
 }
 
 /** The bundled Lucide catalog, upstream's name matching, and the drawing. Ported from the Swift port's IconDrawingTests. */
+@RunWith(RobolectricTestRunner::class)
 class LucideIconTest {
     private fun sha256(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 

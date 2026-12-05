@@ -1,15 +1,16 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIObject
+import com.openui.lang.OpenUIValue
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,6 +40,7 @@ internal fun assertClose(expected: Color, actual: Color, message: String, tolera
 }
 
 /** The theme against upstream's own source, token by token, in both modes. */
+@RunWith(RobolectricTestRunner::class)
 class ThemeTest {
     private sealed interface Token {
         data class Paint(val color: Color) : Token
@@ -194,9 +196,8 @@ class ThemeTest {
     // ---- Providing the theme ----
 
     private fun <T> seen(content: @Composable () -> T, wrap: @Composable (@Composable () -> Unit) -> Unit): T {
-        Render.assumeAvailable()
         var value: T? = null
-        val scene = ImageComposeScene(20, 20, Density(1f)) { wrap { value = content() } }
+        val scene = RenderScene(20, 20, Density(1f)) { wrap { value = content() } }
         try { scene.render() } finally { scene.close() }
         @Suppress("UNCHECKED_CAST")
         return value as T

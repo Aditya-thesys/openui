@@ -1,7 +1,8 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.platform.LocalUriHandler
@@ -19,12 +20,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
+@RunWith(RobolectricTestRunner::class)
 class InlineTextTest {
     @Test
     fun drawsInlineMarksAndOpensOnlyWebLinksThroughTheLocalHandler() {
-        Render.assumeAvailable()
         val links = RecordingUriHandler()
-        val scene = ImageComposeScene(500, 100, Density(1f)) {
+        val scene = RenderScene(500, 100, Density(1f)) {
             CompositionLocalProvider(LocalUriHandler provides links) {
                 OIUInlineText(
                     "[**Web**](https://example.org/) *italic* `code` ~~strike~~ [unsafe](javascript:no) [relative](/no) **open",

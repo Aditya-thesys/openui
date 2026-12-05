@@ -1,5 +1,7 @@
 package com.openui.intelligentui.text.markdown
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import com.openui.intelligentui.webUrl
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.LinkAnnotation
@@ -12,6 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 
+@RunWith(RobolectricTestRunner::class)
 class MarkdownLogicTest {
     @Test
     fun everyBlockHasTheUpstreamStructureAndSpacing() {

@@ -42,10 +42,10 @@ import androidx.compose.ui.unit.dp
 import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIName
 import com.openui.compose.OpenUIActionPlan
-import com.openui.compose.OpenUIArray
-import com.openui.compose.OpenUIElement
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIArray
+import com.openui.lang.OpenUIElement
+import com.openui.lang.OpenUIObject
+import com.openui.lang.OpenUIValue
 
 /**
  * True inside a Pressable: a struck-through Text there without a colour of its own is muted (upstream's

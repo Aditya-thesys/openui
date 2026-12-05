@@ -1,9 +1,10 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -25,6 +26,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /** Button, IconButton, Pressable, Form, Input, TextArea, Checkbox and RadioGroup drawn in a real OpenUIView. */
+@RunWith(RobolectricTestRunner::class)
 class InputsATest {
     private fun Screen.title(prefix: String): String = texts().firstOrNull { it.startsWith(prefix) } ?: error("no '$prefix' in ${texts()}")
 
@@ -123,7 +125,6 @@ class InputsATest {
 
     @Test
     fun aPressablesMessageIsTheTextItShows() {
-        Render.assumeAvailable()
         Screen(library = InputsAProbes).use { s ->
             s.show(
                 """
@@ -289,13 +290,12 @@ class InputsATest {
 
     @Test
     fun everyControlIsDisabledWhileTheMessageStreams() {
-        Render.assumeAvailable()
         val program = """
             root = Col([Button("Go", @Set(${'$'}n, 1)), IconButton("plus", @Set(${'$'}n, 2), "More"), Pressable([Title("Tile")], @Set(${'$'}n, 3)), Input(${'$'}t, "Name"), TextArea(${'$'}a, "Note"), Checkbox(${'$'}c, "Done"), RadioGroup(${'$'}r, ["One", "Two"], "Pick"), Title("n=" + ${'$'}n)])
             ${'$'}n = 0
             """.trimIndent() + "\n"
         fun controls(streaming: Boolean): List<SemanticsNode> {
-            val scene = ImageComposeScene(780, 4000, Density(2f)) { OpenUIView(program, streaming, OpenUILibrary.IntelligentUI) }
+            val scene = RenderScene(780, 4000, Density(2f)) { OpenUIView(program, streaming, OpenUILibrary.IntelligentUI) }
             try {
                 repeat(3) { scene.render(it * 16_000_000L) }
                 return scene.semanticsOwners.flatMap { it.getAllSemanticsNodes(mergingEnabled = true) }

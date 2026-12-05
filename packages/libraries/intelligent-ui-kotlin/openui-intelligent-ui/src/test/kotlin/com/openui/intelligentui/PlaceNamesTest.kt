@@ -1,5 +1,7 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -9,6 +11,7 @@ import kotlin.test.assertTrue
  * The state names of components the model gave no name: an inline Form and a control with no label
  * are named by their place in the message, so the name is the same however the message arrives.
  */
+@RunWith(RobolectricTestRunner::class)
 class PlaceNamesTest {
     private val forms = """
         root = Col([Form([Input("", "Name"), Button("Send A", @ToAssistant("A"))]), Form([Input("", "Name"), Button("Send B", @ToAssistant("B"))])])

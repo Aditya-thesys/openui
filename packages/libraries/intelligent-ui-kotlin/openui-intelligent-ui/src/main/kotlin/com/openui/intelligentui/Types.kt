@@ -6,7 +6,7 @@ package com.openui.intelligentui
 
 import com.openui.annotations.OpenUIName
 import com.openui.compose.OpenUIRules
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIValue
 
 /** Any component, or a list of them (from @Each). Printed as `Node`; draw it with [OIUNodes]. */
 @OpenUIName("Node")

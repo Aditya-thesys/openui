@@ -13,10 +13,11 @@ same library exists for SwiftUI (`packages/libraries/intelligent-ui-swift`).
 
 ## Install
 
-Not published to a remote repository yet. It is packaged as the runtime packages its own artifacts:
-the same coordinates (group `com.openui`, the runtime's version), the same POM, sources and javadoc
-jars. Until it is published, include it as a build and depend on it next to the `com.openui` Gradle
-plugin, which adds the runtime and its processor.
+Not published to a remote repository yet. It is an Android library (minSdk 26), packaged as the
+runtime packages its own artifacts: the same coordinates (group `io.github.thesysdev`, the runtime's
+version), the same POM, sources and javadoc jars. Until it is published, include it as a build and
+depend on it next to the `io.github.thesysdev.openui` Gradle plugin, which adds the runtime and its
+processor.
 
 ```kotlin
 // settings.gradle.kts
@@ -24,29 +25,12 @@ includeBuild("../openui/packages/libraries/intelligent-ui-kotlin")   // the path
 
 // app/build.gradle.kts
 plugins {
+    id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("com.openui") version "1.3.0"
+    id("io.github.thesysdev.openui") version "1.3.0"
 }
 dependencies {
-    implementation("com.openui:openui-intelligent-ui:1.3.0")
-}
-```
-
-There are two artifacts, built from the same sources:
-
-| Target | Artifact | Compiled against |
-| --- | --- | --- |
-| Desktop JVM | `com.openui:openui-intelligent-ui` | JetBrains Compose |
-| Android | `com.openui:openui-intelligent-ui-android` | AndroidX Compose |
-
-An Android app must use the Android one. Compose's Popup, Path, key events and bitmaps compile to
-different classes on the two platforms, so the desktop jar fails on a device with
-`NoClassDefFoundError` as soon as a view uses one of them.
-
-```kotlin
-// app/build.gradle.kts of an Android app (minSdk 26)
-dependencies {
-    implementation("com.openui:openui-intelligent-ui-android:1.3.0")
+    implementation("io.github.thesysdev:openui-intelligent-ui:1.3.0")
 }
 ```
 
@@ -223,36 +207,31 @@ What the app draws:
 - A Text clamped with `maxLines` ends in an ellipsis; a Text mixing words and components lays the
   words out with the components in placeholders, with the inline marks, and its links open on a tap.
 
-Known runtime bug (kotlin-lang, still there in 1.3.0): `OpenUIRender`
+Known runtime bug (kotlin-lang, still there in 1.3.0): `OpenUIValueContent`
 finds a child's view by the identity of the component value, while a component's typed props can
 keep an older, equal value once a streamed message is parsed again. The library guards every
 container against it (children redraw only for other values; its own composition locals and text
 style are dynamic), but content drawn for the first time after streaming ended is not covered: a
 Popover that streamed in opens with the components of its panel missing. `StreamingTest` describes
-the cause and holds the reproduction (`@Disabled` until the runtime is fixed).
+the cause and holds the reproduction (`@Ignore` until the runtime is fixed).
 
 ## Develop
 
 ```sh
-./gradlew :openui-intelligent-ui:test
+./gradlew :openui-intelligent-ui:testDebugUnitTest
+./gradlew :openui-intelligent-ui:assembleRelease
 ```
 
-The tests render through `OpenUIView` on the desktop JVM with Skia (`RenderHarness.kt`):
-`SpecParityTest` (the spec), `GalleryTest` (every program of `fixtures/Examples`, shown whole and
-streamed), `StreamingTest`, and each group's own tests. If KSP reports "Number of loaded files in
-snapshots differs", run `./gradlew :openui-intelligent-ui:clean` first.
+The build needs the Android SDK (`ANDROID_HOME`, or `sdk.dir` in `local.properties` here and in
+`packages/kotlin-lang`). The tests run on the JVM with Robolectric, with no device: they render
+through `OpenUIView` in a `RenderScene` (`RenderScene.kt`, `RenderHarness.kt`), which composes, lays
+out, sends keys and presses, and reads semantics and pixels. They are `SpecParityTest` (the spec),
+`GalleryTest` (every program of `fixtures/Examples`, shown whole and streamed), `StreamingTest`, and
+each group's own tests. `-Poiu.shots=<folder>` also draws every example to a PNG, light and dark. If
+KSP reports "Number of loaded files in snapshots differs", run `./gradlew :openui-intelligent-ui:clean`
+first.
 
-The Android artifact (`:openui-intelligent-ui-android`) is part of the build only when an Android SDK
-is found (`ANDROID_HOME`, or `sdk.dir` in `local.properties`), so the desktop library and its tests
-build without one. It compiles `openui-intelligent-ui/src/main/kotlin` again; the only code that
-differs per platform is `PlatformImage.kt` (image decoding), in `openui-intelligent-ui/src/desktop`
-and in the Android module. Keep desktop-only and Android-only APIs out of the shared sources.
-
-```sh
-./gradlew :openui-intelligent-ui-android:assembleRelease
-```
-
-Publish both artifacts as kotlin-lang publishes its own (publish the runtime and the plugin from
+Publish it as kotlin-lang publishes its own (publish the runtime and the plugin from
 `packages/kotlin-lang` first):
 
 ```sh

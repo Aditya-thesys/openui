@@ -1,9 +1,9 @@
 package com.openui.intelligentui.media.table
 
 import androidx.compose.runtime.Immutable
-import com.openui.compose.OpenUIArray
-import com.openui.compose.OpenUIElement
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIArray
+import com.openui.lang.OpenUIElement
+import com.openui.lang.OpenUIValue
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.DecimalFormat

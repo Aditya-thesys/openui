@@ -1,9 +1,12 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** Components nested in rows and cells draw the same streamed, at any chunk size, as given whole. */
+@RunWith(RobolectricTestRunner::class)
 class StreamedNestingTest {
     private fun sameStreamed(program: String, steps: List<Int>) {
         val whole = screen { show(program); texts() }

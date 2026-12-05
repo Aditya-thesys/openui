@@ -23,8 +23,8 @@ import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIName
 import com.openui.compose.LocalOpenUIFormName
 import com.openui.compose.LocalOpenUIStatementId
-import com.openui.compose.OpenUIArray
-import com.openui.compose.OpenUIElement
+import com.openui.lang.OpenUIArray
+import com.openui.lang.OpenUIElement
 import com.openui.compose.OpenUIForm
 
 /** Groups fields; their values go with any @ToAssistant inside, once every field's rules pass. */

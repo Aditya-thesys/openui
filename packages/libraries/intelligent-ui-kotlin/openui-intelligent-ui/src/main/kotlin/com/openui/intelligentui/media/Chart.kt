@@ -5,8 +5,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIName
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIObject
+import com.openui.lang.OpenUIValue
 import com.openui.intelligentui.functions.TextOrNumber
 import com.openui.intelligentui.media.chart.ChartFormat
 import com.openui.intelligentui.media.chart.ChartKind

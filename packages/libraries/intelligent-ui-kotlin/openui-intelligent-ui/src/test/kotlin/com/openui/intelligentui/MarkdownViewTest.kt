@@ -1,7 +1,9 @@
 package com.openui.intelligentui
 
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.ui.semantics.SemanticsProperties
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -9,6 +11,7 @@ import kotlin.test.assertTrue
 private fun markdownProgram(text: String): String =
     "root = Col([Markdown(${OpenUIValue.of(text).toJson()})])"
 
+@RunWith(RobolectricTestRunner::class)
 class MarkdownViewTest {
     @Test
     fun rendersTheGalleryExample() = screen {

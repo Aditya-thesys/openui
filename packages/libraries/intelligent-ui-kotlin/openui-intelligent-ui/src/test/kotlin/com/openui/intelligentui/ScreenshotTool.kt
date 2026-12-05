@@ -1,12 +1,14 @@
 package com.openui.intelligentui
 
+import androidx.compose.ui.graphics.asAndroidBitmap
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalUriHandler
@@ -14,8 +16,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.openui.compose.OpenUILibrary
 import com.openui.compose.OpenUIView
-import org.jetbrains.skia.EncodedImageFormat
-import org.junit.jupiter.api.Assumptions
+import org.junit.Assume
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -32,6 +33,7 @@ import kotlin.test.assertTrue
  * Writes `<Example>-light.png` and `<Example>-dark.png`. Images draw their placeholder (the tool loads
  * nothing from the network) and links open nothing.
  */
+@RunWith(RobolectricTestRunner::class)
 class ScreenshotTool {
     private companion object {
         const val WIDTH_DP = 800
@@ -45,8 +47,7 @@ class ScreenshotTool {
     @Test
     fun drawEveryExample() {
         val folder = System.getProperty("oiu.shots")?.takeIf { it.isNotBlank() }
-        Assumptions.assumeTrue(folder != null, "set -Poiu.shots=<dir> to draw the example programs")
-        Render.assumeAvailable()
+        Assume.assumeTrue("set -Poiu.shots=<dir> to draw the example programs", folder != null)
         val out = File(checkNotNull(folder)).apply { mkdirs() }
         for (name in GalleryTest.examples()) {
             val program = Render.example(name)
@@ -68,7 +69,7 @@ class ScreenshotTool {
 
     private fun render(program: String, dark: Boolean, heightDp: Int, measured: (Int) -> Unit): ByteArray {
         val theme = IntelligentTheme.of(dark)
-        val scene = ImageComposeScene((WIDTH_DP * SCALE).toInt(), (heightDp * SCALE).toInt(), Density(SCALE)) {
+        val scene = RenderScene((WIDTH_DP * SCALE).toInt(), (heightDp * SCALE).toInt(), Density(SCALE)) {
             CompositionLocalProvider(
                 LocalUriHandler provides RecordingUriHandler(),
                 LocalIntelligentUIImageLoader provides IntelligentUIImageLoader { null },
@@ -87,9 +88,9 @@ class ScreenshotTool {
             // A few frames: the view composes, lays out and settles its first animations.
             var time = 0L
             repeat(30) { time += 16_000_000L; scene.render(time) }
-            return scene.render(time + 16_000_000L).use { image ->
-                checkNotNull(image.encodeToData(EncodedImageFormat.PNG)).use { it.bytes }
-            }
+            return java.io.ByteArrayOutputStream().also { out ->
+                scene.frame(time + 16_000_000L).asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+            }.toByteArray()
         } finally {
             scene.close()
         }

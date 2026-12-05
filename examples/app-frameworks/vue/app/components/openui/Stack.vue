@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { RenderNode, type ComponentRenderProps } from "@openuidev/vue-lang";
 import { computed } from "vue";
-import type { StackSchema } from "#shared/openui/library";
+import type { StackSchema } from "./Stack.schema";
 
 const p = defineProps<ComponentRenderProps<typeof StackSchema>>();
 const gap = computed(() => ({ sm: "gap-2", md: "gap-4", lg: "gap-6" })[p.props.gap ?? "md"]);

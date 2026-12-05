@@ -36,6 +36,6 @@ export default defineNuxtConfig({
   vite: {
     plugins: [tailwindcss()],
     resolve: { dedupe: ["vue", "zod"] },
-    optimizeDeps: { include: ["@openuidev/vue-lang", "@openuidev/lang-core"] },
+    optimizeDeps: { include: ["@openuidev/vue-lang"] },
   },
 });

@@ -7,7 +7,7 @@ import {
   type ComponentRenderProps,
 } from "@openuidev/vue-lang";
 import { computed } from "vue";
-import type { FormSchema } from "#shared/openui/library";
+import type { FormSchema } from "./Form.schema";
 
 const p = defineProps<ComponentRenderProps<typeof FormSchema>>();
 

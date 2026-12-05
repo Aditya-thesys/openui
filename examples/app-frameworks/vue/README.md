@@ -14,9 +14,9 @@ A chat app where the assistant answers with live UI: KPI tiles, charts, tables, 
 
 1. The chat route (`server/api/chat.post.ts`) generates the system prompt from the component library with `generateSystemPrompt`, then streams the model's answer with `streamText`.
 2. The model writes OpenUI Lang: `root = Stack([...])` first, then the children, so the layout appears before the data.
-3. `<Renderer>` parses the stream on every chunk and renders the components in `app/components/openui/`.
+3. `<Renderer.Root>` parses the stream on every chunk and renders the components in `app/components/openui/`; its `@action` handles the buttons.
 4. Buttons run their action: `@ToAssistant(...)` sends a new user turn, with the form's values attached as context (`buildMessage`), so the model can answer with what was submitted.
-5. Tool calls (`get_weather`, `get_stock_price`, `search_web`, all mocked) show as rows above the answer, with their input and output.
+5. Tool calls (`get_weather`, `get_stock_price`, `search_web`, all mocked) show as a quiet row above the answer; expand it for the input and output.
 
 ## Prerequisites
 
@@ -61,27 +61,29 @@ app/
 ├── app.vue                      # The chat: Chat class, messages, actions, persistence, scrolling
 ├── assets/css/main.css          # Tailwind + shadcn theme (light/dark), chart colors, markdown styles
 ├── components/
-│   ├── chat/                    # Header, theme toggle, welcome screen, messages, tool calls, composer
-│   ├── openui/                  # The Vue view of each OpenUI component (Stack, Card, Chart, Form, ...)
+│   ├── chat/                    # Header, rail, theme toggle, messages, tool calls, starters, composer
+│   ├── openui/
+│   │   ├── Card.vue             # The Vue view of each OpenUI component (Stack, Card, Chart, Form, ...)
+│   │   ├── Card.schema.ts       # ...next to its props schema
+│   │   ├── definitions.ts       # Each component's name, description and schema; prompt options
+│   │   └── library.ts           # The library with its Vue views, used by <Renderer.Root>
 │   └── ui/                      # shadcn-vue components
-├── composables/                 # useTheme, useOpenUIField (form field value + validation)
+├── composables/useTheme.ts      # Light/dark theme
 └── lib/
     ├── chat.ts                  # Action → user turn (buildMessage), user display text, localStorage
-    ├── markdown.ts              # marked + DOMPurify
-    └── library.ts               # The library with its Vue views, used by <Renderer>
-shared/openui/library.ts         # Component names, props, descriptions and prompt options
+    └── markdown.ts              # marked + DOMPurify
 server/
 ├── api/chat.post.ts             # Streaming chat route (provider by env)
 └── utils/tools.ts               # Mock tools
 ```
 
-The library is defined once in `shared/openui/library.ts`, so the browser and the server use the same definitions: the browser passes the Vue views, the server passes empty views because it only needs the prompt.
+A Nuxt server route cannot load `.vue` files, so `definitions.ts` holds what the prompt needs and imports no views: the chat route builds its prompt library from it with empty views, and `library.ts` builds the Renderer's library from it with the Vue views.
 
 ## Adding a component
 
-1. Add its props schema and a `defineComponent` entry to `createOpenUILibrary` in `shared/openui/library.ts` (positional arguments follow the key order of the schema), and its name to `componentNames`.
-2. Write the view in `app/components/openui/`: declare `defineProps<ComponentRenderProps<typeof YourSchema>>()`, read `p.props`, render children with `<RenderNode :value="p.props.children" />`.
-3. Pass the view to `createOpenUILibrary` in `app/lib/library.ts`.
+1. Write its props schema in `app/components/openui/YourComponent.schema.ts` (positional arguments follow the key order of the schema).
+2. Write the view next to it, `YourComponent.vue`: declare `defineProps<ComponentRenderProps<typeof YourComponentSchema>>()`, read `p.props`, and render children with `<RenderNode :value="p.props.children" />`. A form field reads its value with `useStateField(() => p.props.name)` and binds it with `v-model="field.value"`.
+3. Add its name, description and schema to `definitions.ts`, and `defineComponent({ ...definitions.YourComponent, component: YourComponent })` to `library.ts`.
 
 The system prompt picks it up on the next request. To add components to an existing library without editing it, use `library.extend({ components: { add: [YourComponent] } })`.
 

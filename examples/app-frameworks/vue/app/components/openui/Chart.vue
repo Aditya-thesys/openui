@@ -7,7 +7,7 @@ import {
   type ChartDataset,
 } from "chart.js";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import type { ChartSchema } from "#shared/openui/library";
+import type { ChartSchema } from "./Chart.schema";
 
 ChartJS.register(...registerables);
 
@@ -47,7 +47,8 @@ function buildConfig(): ChartConfiguration {
   const soft = palette(0.18);
   const card = cssColor("var(--card)");
   const muted = cssColor("var(--muted-foreground)");
-  const grid = cssColor("var(--border)");
+  const grid = cssColor("var(--input)");
+  const font = { size: 12, family: getComputedStyle(document.body).fontFamily };
   const { labels, series } = data.value;
 
   const datasets: ChartDataset[] = series.map((s, i) => {
@@ -67,7 +68,7 @@ function buildConfig(): ChartConfiguration {
         data: s.values,
         backgroundColor: color,
         borderRadius: 4,
-        maxBarThickness: 40,
+        maxBarThickness: 16,
       };
     }
     return {
@@ -87,12 +88,12 @@ function buildConfig(): ChartConfiguration {
     type === "pie"
       ? {}
       : {
-          x: { grid: { display: false }, ticks: { color: muted }, border: { color: grid } },
+          x: { grid: { display: false }, ticks: { color: muted, font }, border: { color: grid } },
           y: {
             beginAtZero: true,
             grid: { color: grid },
-            ticks: { color: muted },
-            border: { display: false },
+            ticks: { color: muted, font },
+            border: { display: false, dash: [4, 4] },
           },
         };
 
@@ -106,9 +107,8 @@ function buildConfig(): ChartConfiguration {
       interaction: { mode: type === "pie" ? "nearest" : "index", intersect: type === "pie" },
       plugins: {
         legend: {
-          display: type === "pie" || datasets.length > 1,
           position: "bottom",
-          labels: { color: muted, boxWidth: 10, boxHeight: 10, usePointStyle: true },
+          labels: { color: muted, font, boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: "rectRounded" },
         },
         tooltip: {
           backgroundColor: cssColor("var(--popover)"),
@@ -167,8 +167,8 @@ const summary = computed(() => {
 
 <template>
   <figure data-openui="Chart" class="flex min-w-0 flex-col gap-2">
-    <figcaption v-if="p.props.title" class="text-sm font-medium">{{ p.props.title }}</figcaption>
-    <div class="relative h-64 w-full">
+    <figcaption v-if="p.props.title" class="text-base font-semibold">{{ p.props.title }}</figcaption>
+    <div class="relative h-72 w-full">
       <canvas ref="canvas" role="img" :aria-label="summary" />
     </div>
   </figure>

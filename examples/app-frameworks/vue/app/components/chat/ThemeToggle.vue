@@ -1,34 +1,19 @@
 <script setup lang="ts">
-import { Monitor, Moon, Sun } from "@lucide/vue";
-import { useTheme, type ThemePreference } from "@/composables/useTheme";
+import { Moon, Sun } from "@lucide/vue";
+import { useTheme } from "@/composables/useTheme";
 
-const { preference } = useTheme();
-const options: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
-  { value: "light", label: "Light theme", icon: Sun },
-  { value: "dark", label: "Dark theme", icon: Moon },
-  { value: "system", label: "System theme", icon: Monitor },
-];
+const { isDark, toggle } = useTheme();
 </script>
 
 <template>
-  <div role="radiogroup" aria-label="Theme" class="bg-muted inline-flex items-center rounded-lg p-0.5">
-    <button
-      v-for="option in options"
-      :key="option.value"
-      type="button"
-      role="radio"
-      :aria-checked="preference === option.value"
-      :aria-label="option.label"
-      :title="option.label"
-      class="focus-visible:ring-ring/50 inline-flex size-7 items-center justify-center rounded-md transition-colors outline-none focus-visible:ring-3"
-      :class="
-        preference === option.value
-          ? 'bg-background text-foreground shadow-sm'
-          : 'text-muted-foreground hover:text-foreground'
-      "
-      @click="preference = option.value"
-    >
-      <component :is="option.icon" class="size-4" aria-hidden="true" />
-    </button>
-  </div>
+  <button
+    type="button"
+    class="text-foreground hover:bg-accent focus-visible:ring-ring inline-flex size-8 items-center justify-center rounded-full transition-colors outline-none focus-visible:ring-2"
+    :aria-label="isDark ? 'Switch to light theme' : 'Switch to dark theme'"
+    :title="isDark ? 'Light theme' : 'Dark theme'"
+    @click="toggle"
+  >
+    <Sun v-if="isDark" class="size-4" aria-hidden="true" />
+    <Moon v-else class="size-4" aria-hidden="true" />
+  </button>
 </template>

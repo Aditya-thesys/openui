@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RenderNode, type ComponentRenderProps } from "@openuidev/vue-lang";
-import type { RowSchema } from "#shared/openui/library";
+import type { RowSchema } from "./Row.schema";
 
 const p = defineProps<ComponentRenderProps<typeof RowSchema>>();
 </script>

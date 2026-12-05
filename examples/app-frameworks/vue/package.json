@@ -17,7 +17,6 @@
     "@ai-sdk/openai": "^4.0.129",
     "@ai-sdk/vue": "^4.0.190",
     "@lucide/vue": "^1.87.0",
-    "@openuidev/lang-core": "link:../../../packages/lang-core",
     "@openuidev/vue-lang": "link:../../../packages/vue-lang",
     "@vueuse/core": "^15.1.0",
     "ai": "^7.1.0",

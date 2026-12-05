@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ComponentRenderProps } from "@openuidev/vue-lang";
 import { computed } from "vue";
-import type { TextContentSchema } from "#shared/openui/library";
+import type { TextContentSchema } from "./TextContent.schema";
 import { renderMarkdown } from "@/lib/markdown";
 
 const p = defineProps<ComponentRenderProps<typeof TextContentSchema>>();

@@ -1,39 +1,46 @@
-import { onBeforeUnmount, onMounted, ref, watch } from "vue";
-
-export type ThemePreference = "light" | "dark" | "system";
+import { onBeforeUnmount, onMounted, ref } from "vue";
 
 const STORAGE_KEY = "openui-vue:theme";
 
-/** Light, dark or system theme: the `dark` class on <html>, saved per browser. */
+/**
+ * Light or dark: the `dark` class on <html>. Follows the system until the reader picks one, which
+ * is saved per browser (the inline script in nuxt.config.ts applies it before the first paint).
+ */
 export function useTheme() {
-  const preference = ref<ThemePreference>("system");
+  const isDark = ref(false);
   const media = typeof window === "undefined" ? null : matchMedia("(prefers-color-scheme: dark)");
 
-  const apply = () => {
-    const dark = preference.value === "dark" || (preference.value === "system" && !!media?.matches);
+  const apply = (dark: boolean) => {
+    isDark.value = dark;
     document.documentElement.classList.toggle("dark", dark);
+  };
+  const saved = () => {
+    try {
+      return localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  };
+  const followSystem = () => {
+    const choice = saved();
+    if (choice !== "light" && choice !== "dark") apply(!!media?.matches);
   };
 
   onMounted(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === "light" || saved === "dark" || saved === "system") preference.value = saved;
-    } catch {
-      // No storage: follow the system.
-    }
-    apply();
-    media?.addEventListener("change", apply);
+    const choice = saved();
+    apply(choice === "dark" || (choice !== "light" && !!media?.matches));
+    media?.addEventListener("change", followSystem);
   });
-  onBeforeUnmount(() => media?.removeEventListener("change", apply));
+  onBeforeUnmount(() => media?.removeEventListener("change", followSystem));
 
-  watch(preference, (value) => {
+  function toggle() {
+    apply(!isDark.value);
     try {
-      localStorage.setItem(STORAGE_KEY, value);
+      localStorage.setItem(STORAGE_KEY, isDark.value ? "dark" : "light");
     } catch {
       // No storage: the choice lasts for this page only.
     }
-    apply();
-  });
+  }
 
-  return { preference };
+  return { isDark, toggle };
 }

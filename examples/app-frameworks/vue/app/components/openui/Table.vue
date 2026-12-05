@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ComponentRenderProps } from "@openuidev/vue-lang";
-import type { TableSchema } from "#shared/openui/library";
+import type { TableSchema } from "./Table.schema";
 import {
   Table,
   TableBody,
@@ -18,12 +18,16 @@ const format = (cell: unknown) =>
 </script>
 
 <template>
-  <div data-openui="Table" class="min-w-0 overflow-hidden rounded-lg border">
+  <div data-openui="Table" class="min-w-0 overflow-hidden rounded-xl border">
     <Table>
       <TableCaption v-if="p.props.caption" class="mb-3">{{ p.props.caption }}</TableCaption>
-      <TableHeader class="bg-muted/50">
+      <TableHeader>
         <TableRow>
-          <TableHead v-for="(column, i) in p.props.columns ?? []" :key="i" class="px-3">
+          <TableHead
+            v-for="(column, i) in p.props.columns ?? []"
+            :key="i"
+            class="text-muted-foreground px-3 text-sm font-normal"
+          >
             {{ column }}
           </TableHead>
         </TableRow>

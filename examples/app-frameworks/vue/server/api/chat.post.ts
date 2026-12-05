@@ -1,5 +1,5 @@
 import { createOpenAI } from "@ai-sdk/openai";
-import { generateSystemPrompt } from "@openuidev/lang-core";
+import { createLibrary, defineComponent, generateSystemPrompt } from "@openuidev/vue-lang";
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
@@ -9,13 +9,8 @@ import {
   toUIMessageStream,
   type UIMessage,
 } from "ai";
-import type { FunctionalComponent } from "vue";
-import {
-  componentNames,
-  createOpenUILibrary,
-  promptOptions,
-  type OpenUIViews,
-} from "#shared/openui/library";
+import type { z } from "zod/v4";
+import { definitions, promptOptions } from "../../app/components/openui/definitions";
 import { tools } from "../utils/tools";
 
 /**
@@ -59,13 +54,16 @@ function createProvider() {
   return null;
 }
 
-// The prompt only needs each component's name, props and description: the views stay empty here.
-const noView: FunctionalComponent = () => null;
-const views = Object.fromEntries(componentNames.map((name) => [name, noView])) as OpenUIViews;
-const systemPrompt = generateSystemPrompt({
-  library: createOpenUILibrary(views).toSpec(),
-  promptOptions,
+// The prompt needs each component's name, props and description, not its view: a Nuxt server
+// route cannot load `.vue` files, so the views stay empty here (the browser's library has them).
+const promptLibrary = createLibrary({
+  root: "Stack",
+  components: Object.values(definitions).map(
+    (definition: { name: string; description: string; props: z.ZodObject }) =>
+      defineComponent({ ...definition, component: () => null }),
+  ),
 });
+const systemPrompt = generateSystemPrompt({ library: promptLibrary.toSpec(), promptOptions });
 
 export default defineEventHandler(async (event) => {
   const model = createProvider();

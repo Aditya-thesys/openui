@@ -17,9 +17,6 @@ importers:
       '@lucide/vue':
         specifier: ^1.87.0
         version: 1.87.0(vue@3.5.47(typescript@5.9.3))
-      '@openuidev/lang-core':
-        specifier: link:../../../packages/lang-core
-        version: link:../../../packages/lang-core
       '@openuidev/vue-lang':
         specifier: link:../../../packages/vue-lang
         version: link:../../../packages/vue-lang

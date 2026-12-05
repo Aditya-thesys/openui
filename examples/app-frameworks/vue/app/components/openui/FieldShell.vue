@@ -14,13 +14,12 @@ const text = computed(() => (props.required ? props.label.replace(/\s*\*\s*$/, "
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-col gap-1.5">
-    <Label :for="inputId">
-      {{ text }}
-      <span v-if="required" class="text-destructive" aria-hidden="true">*</span>
+  <div class="flex min-w-0 flex-col gap-2">
+    <Label :for="inputId" class="gap-0.5 text-base font-normal">
+      <span>{{ text }}<span v-if="required" aria-hidden="true">*</span></span>
     </Label>
     <slot />
-    <p v-if="error" :id="errorId" class="text-destructive text-xs font-medium" role="alert">
+    <p v-if="error" :id="errorId" class="text-danger text-sm" role="alert">
       {{ error }}
     </p>
   </div>

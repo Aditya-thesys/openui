@@ -1,7 +1,8 @@
 // react-lang Renderer's output: the app's slots (`<Renderer>{children}</Renderer>`, `Renderer.Content`,
 // `Renderer.DefaultContent`, `useRendererQuery()`), the environment every component reads, and the
 // link handler that turns a tapped http or https link into an open-URL event (the library never
-// opens one); any other link (`tel:`, `mailto:`) goes to the app's `openURL` around the view.
+// opens one); a `mailto:` or `tel:` link goes to the app's `openURL` around the view, and any other
+// scheme (`otherapp://`, written by the model) is dropped with a warning.
 import SwiftUI
 
 struct SessionView<Content: View>: View {
@@ -20,8 +21,10 @@ struct SessionView<Content: View>: View {
             .environment(\.openURL, OpenURLAction { [outerOpenURL] url in
                 if isWebURL(url) {
                     session.openLink(url)
-                } else {
+                } else if isPassThroughURL(url) {
                     outerOpenURL(url)
+                } else {
+                    session.droppedLink(url)
                 }
                 return .handled
             })

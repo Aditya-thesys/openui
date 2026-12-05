@@ -65,6 +65,7 @@ extension OpenUISession: QueryHost {
         list.append(contentsOf: limitErrors)
         list.append(contentsOf: componentReportErrors)
         list.append(contentsOf: queries.snapshot.errors)
+        list.append(contentsOf: droppedLinkErrors)
         return list
     }
 }

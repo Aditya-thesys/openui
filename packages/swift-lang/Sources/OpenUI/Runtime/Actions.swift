@@ -91,6 +91,19 @@ extension OpenUISession {
                                                writtenURL: url.absoluteString)))
     }
 
+    /// A link of any other scheme a component tried to open (e.g. `otherapp://` in model-written
+    /// markdown): not opened, and reported once per scheme as a runtime warning.
+    func droppedLink(_ url: URL) {
+        let scheme = url.scheme ?? ""
+        let error = OpenUIError(source: .runtime, code: .runtimeError,
+                                message: "A link with the scheme \"\(scheme)\" was not opened",
+                                hint: "OpenUIView passes only http, https, mailto and tel links on; open others from your component's own openURL",
+                                severity: .warning)
+        guard !droppedLinkErrors.contains(error) else { return }
+        droppedLinkErrors.append(error)
+        publishErrors(currentResult)
+    }
+
     private func context(_ message: String, _ formName: String?, itemParams: OpenUIValue? = nil) -> OpenUIActionContext {
         OpenUIActionContext(humanFriendlyMessage: message, formName: formName, formState: formPayload(formName),
                             itemParams: itemParams)

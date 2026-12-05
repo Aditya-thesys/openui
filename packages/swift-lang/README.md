@@ -106,8 +106,9 @@ string, price?: number, onBook?: ActionExpression)`; the model replies
 - **Links** (`@OpenUrl`, tapped markdown links) reach `.onOpenUIAction` as `.openURL(url, _)`,
   http and https only (any other `@OpenUrl` link, `javascript:` or `mailto:`, is skipped and the
   plan goes on). OpenUI opens nothing: your handler opens it (react-lang's `onAction` too).
-  Any other link a component opens (`Link` to `tel:` or `mailto:`) goes to the `openURL` around
-  `OpenUIView`, as outside it.
+  A `tel:` or `mailto:` link a component opens goes to the `openURL` around `OpenUIView`; any
+  other scheme (`otherapp://`) is dropped with an `.onOpenUIError` warning (an `openURL` your
+  component sets itself still sees every link).
 - **Main-actor default isolation** (new Xcode 26 targets): the expansions compile there; write
   `nonisolated` on a library function's `callAsFunction()`.
 

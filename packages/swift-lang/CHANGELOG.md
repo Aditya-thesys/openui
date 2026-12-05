@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 (unreleased)
+
+- `OpenUIView` passes only `mailto:` and `tel:` links on to the app's `openURL` (http and https stay
+  `.openURL` action events); a link of any other scheme, such as a model-written `otherapp://`, is
+  dropped and reported to `.onOpenUIError` as a runtime warning. An `openURL` a component sets
+  itself still sees every link.
+
 ## 1.3.0 (unreleased)
 
 First release: OpenUI Lang rendering for SwiftUI, following `@openuidev/react-lang` 1.3.

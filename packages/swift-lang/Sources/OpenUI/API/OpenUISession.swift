@@ -51,6 +51,8 @@ final class OpenUISession {
     @ObservationIgnored var evaluationErrors: [OpenUIError] = []
     @ObservationIgnored var limitErrors: [OpenUIError] = []
     @ObservationIgnored var textLimitError: OpenUIError?
+    /// Links of a scheme `OpenUIView` does not pass on (Runtime/Actions.swift `droppedLink`).
+    @ObservationIgnored var droppedLinkErrors: [OpenUIError] = []
     /// Errors component views reported, by node id (Runtime/Errors.swift).
     @ObservationIgnored var componentReports: [Int: ComponentReport] = [:]
     @ObservationIgnored var reportPublishScheduled = false
@@ -123,6 +125,7 @@ final class OpenUISession {
             lastDeclarations = nil
             evaluationErrors = []
             limitErrors = []
+            droppedLinkErrors = []
             accept(source)
             isStreaming = streaming
             refreshNeeded = true

@@ -71,3 +71,9 @@ func isWebURL(_ url: URL) -> Bool {
     let scheme = url.scheme?.lowercased()
     return scheme == "http" || scheme == "https"
 }
+
+/// A `mailto:` or `tel:` URL: the only other links `OpenUIView` passes to the app's `openURL`.
+func isPassThroughURL(_ url: URL) -> Bool {
+    let scheme = url.scheme?.lowercased()
+    return scheme == "mailto" || scheme == "tel"
+}

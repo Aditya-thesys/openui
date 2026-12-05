@@ -2,9 +2,9 @@
   import type { ComponentRenderProps } from "@openuidev/svelte-lang";
   import { AreaChart, BarChart, LineChart, PieChart } from "layerchart";
   import * as ChartUI from "$lib/components/ui/chart";
-  import type { ChartProps } from "../schemas";
+  import type { ChartSchema } from "../schemas";
 
-  let { props }: ComponentRenderProps<ChartProps> = $props();
+  let { props }: ComponentRenderProps<typeof ChartSchema> = $props();
 
   const color = (i: number) => `var(--chart-${(i % 5) + 1})`;
 

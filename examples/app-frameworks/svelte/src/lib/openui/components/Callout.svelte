@@ -6,9 +6,9 @@
   import TriangleAlertIcon from "@lucide/svelte/icons/triangle-alert";
   import * as Alert from "$lib/components/ui/alert";
   import { cn } from "$lib/utils";
-  import type { CalloutProps } from "../schemas";
+  import type { CalloutSchema } from "../schemas";
 
-  let { props }: ComponentRenderProps<CalloutProps> = $props();
+  let { props }: ComponentRenderProps<typeof CalloutSchema> = $props();
 
   const styles = {
     info: { icon: InfoIcon, class: "border-sky-500/30 bg-sky-500/5 *:[svg]:text-sky-600 dark:*:[svg]:text-sky-400" },

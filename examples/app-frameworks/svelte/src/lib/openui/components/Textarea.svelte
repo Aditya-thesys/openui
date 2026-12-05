@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { ComponentRenderProps } from "@openuidev/svelte-lang";
   import { Textarea } from "$lib/components/ui/textarea";
-  import type { TextareaProps } from "../schemas";
+  import type { TextareaSchema } from "../schemas";
   import FieldShell from "./FieldShell.svelte";
   import { createFormField } from "./form-field.svelte";
 
-  let { props }: ComponentRenderProps<TextareaProps> = $props();
+  let { props }: ComponentRenderProps<typeof TextareaSchema> = $props();
 
   const id = $props.id();
   const field = createFormField(() => props);

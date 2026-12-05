@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { ComponentRenderProps } from "@openuidev/svelte-lang";
   import { Input } from "$lib/components/ui/input";
-  import type { InputProps } from "../schemas";
+  import type { InputSchema } from "../schemas";
   import FieldShell from "./FieldShell.svelte";
   import { createFormField } from "./form-field.svelte";
 
-  let { props }: ComponentRenderProps<InputProps> = $props();
+  let { props }: ComponentRenderProps<typeof InputSchema> = $props();
 
   const id = $props.id();
   const field = createFormField(() => props);

@@ -3,9 +3,9 @@
   import MinusIcon from "@lucide/svelte/icons/minus";
   import TrendingDownIcon from "@lucide/svelte/icons/trending-down";
   import TrendingUpIcon from "@lucide/svelte/icons/trending-up";
-  import type { StatProps } from "../schemas";
+  import type { StatSchema } from "../schemas";
 
-  let { props }: ComponentRenderProps<StatProps> = $props();
+  let { props }: ComponentRenderProps<typeof StatSchema> = $props();
 
   const trend = $derived(props.trend ?? "neutral");
   const trendClass = {

@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { ComponentRenderProps } from "@openuidev/svelte-lang";
-  import type { RowProps } from "../schemas";
+  import type { RowSchema } from "../schemas";
 
-  let { props, renderNode }: ComponentRenderProps<RowProps> = $props();
+  let { props, renderNode }: ComponentRenderProps<typeof RowSchema> = $props();
 </script>
 
 <!-- Equal columns that fit the width: four tiles side by side on desktop, two per line on a phone. -->

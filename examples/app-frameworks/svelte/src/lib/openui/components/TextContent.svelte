@@ -1,9 +1,9 @@
 <script lang="ts">
   import type { ComponentRenderProps } from "@openuidev/svelte-lang";
   import { renderMarkdown } from "$lib/markdown";
-  import type { TextContentProps } from "../schemas";
+  import type { TextContentSchema } from "../schemas";
 
-  let { props }: ComponentRenderProps<TextContentProps> = $props();
+  let { props }: ComponentRenderProps<typeof TextContentSchema> = $props();
 
   const html = $derived(renderMarkdown(props.text ?? ""));
 </script>

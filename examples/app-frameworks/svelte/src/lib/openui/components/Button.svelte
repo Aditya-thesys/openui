@@ -1,22 +1,18 @@
 <script lang="ts">
   import {
     ACTION_STEPS,
-    getFormName,
     getFormValidation,
-    getIsStreaming,
-    getTriggerAction,
+    getOpenUIContext,
     type ActionPlan,
     type ComponentRenderProps,
   } from "@openuidev/svelte-lang";
   import { Button } from "$lib/components/ui/button";
-  import type { ButtonProps } from "../schemas";
+  import type { ButtonSchema } from "../schemas";
 
-  let { props }: ComponentRenderProps<ButtonProps> = $props();
+  let { props }: ComponentRenderProps<typeof ButtonSchema> = $props();
 
-  const triggerAction = getTriggerAction();
-  const formName = getFormName();
+  const ui = getOpenUIContext();
   const formValidation = getFormValidation();
-  const isStreaming = getIsStreaming();
 
   const variants = { primary: "default", secondary: "secondary", outline: "outline" } as const;
   const variant = $derived(props.variant ?? "primary");
@@ -36,10 +32,10 @@
         );
       if (needsValidation && !formValidation.validateForm()) return;
     }
-    triggerAction(props.label, formName(), props.action);
+    ui.triggerAction(props.label, ui.formName, props.action);
   }
 </script>
 
-<Button data-openui="Button" variant={variants[variant] ?? "default"} class="min-w-0 max-w-full whitespace-normal text-left h-auto min-h-9 py-2" disabled={isStreaming()} {onclick}>
+<Button data-openui="Button" variant={variants[variant] ?? "default"} class="min-w-0 max-w-full whitespace-normal text-left h-auto min-h-9 py-2" disabled={ui.isStreaming} {onclick}>
   {props.label}
 </Button>

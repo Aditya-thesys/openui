@@ -1,9 +1,9 @@
 <script lang="ts">
   import type { ComponentRenderProps } from "@openuidev/svelte-lang";
   import * as Table from "$lib/components/ui/table";
-  import type { TableProps } from "../schemas";
+  import type { TableSchema } from "../schemas";
 
-  let { props }: ComponentRenderProps<TableProps> = $props();
+  let { props }: ComponentRenderProps<typeof TableSchema> = $props();
 
   const isNumeric = (value: unknown) =>
     typeof value === "number" || (typeof value === "string" && /^[-+$€£]?[\d,.]+[%kKmMbB]?$/.test(value.trim()));

@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { ComponentRenderProps } from "@openuidev/svelte-lang";
   import * as Select from "$lib/components/ui/select";
-  import type { SelectProps } from "../schemas";
+  import type { SelectSchema } from "../schemas";
   import FieldShell from "./FieldShell.svelte";
   import { createFormField } from "./form-field.svelte";
 
-  let { props }: ComponentRenderProps<SelectProps> = $props();
+  let { props }: ComponentRenderProps<typeof SelectSchema> = $props();
 
   const id = $props.id();
   const field = createFormField(() => props);

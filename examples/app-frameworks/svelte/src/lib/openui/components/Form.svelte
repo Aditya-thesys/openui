@@ -5,9 +5,9 @@
     setFormValidationContext,
     type ComponentRenderProps,
   } from "@openuidev/svelte-lang";
-  import type { FormProps } from "../schemas";
+  import type { FormSchema } from "../schemas";
 
-  let { props, renderNode }: ComponentRenderProps<FormProps> = $props();
+  let { props, renderNode }: ComponentRenderProps<typeof FormSchema> = $props();
 
   // Fields register their rules here; a primary Button validates the whole form before it submits.
   setFormValidationContext(createFormValidation());

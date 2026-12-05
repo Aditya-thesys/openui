@@ -1,9 +1,9 @@
 <script lang="ts">
   import type { ComponentRenderProps } from "@openuidev/svelte-lang";
   import * as Card from "$lib/components/ui/card";
-  import type { CardProps } from "../schemas";
+  import type { CardSchema } from "../schemas";
 
-  let { props, renderNode }: ComponentRenderProps<CardProps> = $props();
+  let { props, renderNode }: ComponentRenderProps<typeof CardSchema> = $props();
 </script>
 
 <Card.Root data-openui="Card" class="min-w-0 gap-4">

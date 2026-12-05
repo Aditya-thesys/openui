@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { ComponentRenderProps } from "@openuidev/svelte-lang";
-  import type { StackProps } from "../schemas";
+  import type { StackSchema } from "../schemas";
 
-  let { props, renderNode }: ComponentRenderProps<StackProps> = $props();
+  let { props, renderNode }: ComponentRenderProps<typeof StackSchema> = $props();
 
   const gaps = { sm: "gap-2", md: "gap-4", lg: "gap-6" } as const;
 </script>

@@ -1,7 +1,7 @@
 import {
   createStateField,
   getFormValidation,
-  getIsStreaming,
+  getOpenUIContext,
   parseStructuredRules,
 } from "@openuidev/svelte-lang";
 import type { z } from "zod";
@@ -16,13 +16,13 @@ import type { rulesSchema } from "../schemas";
 export function createFormField(
   props: () => { name: string; rules?: z.infer<typeof rulesSchema> },
 ) {
-  const isStreaming = getIsStreaming();
+  const ui = getOpenUIContext();
   const validation = getFormValidation();
   const field = createStateField<string>(() => props().name);
   const rules = $derived(parseStructuredRules(props().rules));
 
   $effect(() => {
-    if (isStreaming() || !validation || rules.length === 0) return;
+    if (ui.isStreaming || !validation || rules.length === 0) return;
     const name = field.name;
     validation.registerField(name, rules, () => field.value);
     return () => validation.unregisterField(name);
@@ -40,7 +40,7 @@ export function createFormField(
       if (rules.length) validation?.clearFieldError(field.name);
     },
     get disabled() {
-      return isStreaming();
+      return ui.isStreaming;
     },
     get required() {
       return rules.some((rule) => rule.type === "required");

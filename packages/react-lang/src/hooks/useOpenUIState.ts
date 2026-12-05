@@ -25,15 +25,17 @@ import { parseResponseBundle } from "../responseBundle";
 import { useOpenUIErrors } from "./useOpenUIErrors";
 import { useStreamingObservability } from "./useStreamingObservability";
 
-/** Unwrap { value, componentType } wrapper from form field entries. Returns raw value. */
+/**
+ * Unwrap the { value, componentType } wrapper of a form field entry. Returns raw value.
+ * Only an object whose keys are exactly that pair (componentType may be dropped by JSON)
+ * is a wrapper: `$sel = {value: "a", label: "Apple"}` is plain state and keeps `label`.
+ */
 function unwrapFieldValue(v: unknown): unknown {
-  if (
-    v &&
-    typeof v === "object" &&
-    !Array.isArray(v) &&
-    "value" in (v as Record<string, unknown>)
-  ) {
-    return (v as Record<string, unknown>).value;
+  if (v && typeof v === "object" && !Array.isArray(v) && "value" in v) {
+    const keys = Object.keys(v);
+    if (keys.every((k) => k === "value" || k === "componentType")) {
+      return (v as Record<string, unknown>).value;
+    }
   }
   return v;
 }

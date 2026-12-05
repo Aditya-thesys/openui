@@ -1,3 +1,4 @@
+import { reactive } from "@openuidev/angular-lang";
 import { z } from "zod/v4";
 import { rulesSchema } from "./rules.ts";
 
@@ -6,6 +7,7 @@ export const textareaSchema = z.object({
   label: z.string(),
   placeholder: z.string().optional(),
   rules: rulesSchema,
+  value: reactive(z.string().optional()),
 });
 
 export const textareaSpec = {

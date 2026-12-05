@@ -12,10 +12,7 @@ import { tableSpec } from "./components/table.schema.ts";
 import { textareaSpec } from "./components/textarea.schema.ts";
 import { textContentSpec } from "./components/text-content.schema.ts";
 
-/**
- * Name, description and props schema of every component, in prompt order. library.ts binds each
- * to its Angular view; the server (plain Node, no Angular compiler) builds the prompt from these.
- */
+// Every component spec in prompt order; the server builds the prompt from these (no Angular views).
 export const componentSpecs = [
   stackSpec,
   rowSpec,

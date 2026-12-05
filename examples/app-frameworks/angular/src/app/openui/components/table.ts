@@ -9,28 +9,19 @@ import { tableSchema, tableSpec } from "./table.schema";
   imports: [HlmTableImports],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div
-      hlmTableContainer
-      data-openui="Table"
-      class="rounded-xl border"
-      tabindex="0"
-      role="region"
-      [attr.aria-label]="props().caption || 'Table'"
-    >
-      <table hlmTable class="text-base">
+    <div hlmTableContainer>
+      <table hlmTable>
         @if (props().caption) {
-          <caption hlmTableCaption class="mb-3 text-sm">
+          <caption hlmTableCaption>
             {{
               props().caption
             }}
           </caption>
         }
         <thead hlmTableHeader>
-          <tr hlmTableRow class="hover:bg-transparent">
+          <tr hlmTableRow>
             @for (column of props().columns ?? []; track $index) {
-              <th hlmTableHead scope="col" class="text-muted-foreground px-3 text-sm font-normal">
-                {{ column }}
-              </th>
+              <th hlmTableHead>{{ column }}</th>
             }
           </tr>
         </thead>
@@ -38,9 +29,7 @@ import { tableSchema, tableSpec } from "./table.schema";
           @for (row of props().rows ?? []; track $index) {
             <tr hlmTableRow>
               @for (cell of row ?? []; track $index) {
-                <td hlmTableCell class="px-3 py-2.5" [class.tabular-nums]="isNumber(cell)">
-                  {{ format(cell) }}
-                </td>
+                <td hlmTableCell>{{ cell }}</td>
               }
             </tr>
           }
@@ -51,13 +40,6 @@ import { tableSchema, tableSpec } from "./table.schema";
 })
 export class TableView {
   readonly props = input.required<z.infer<typeof tableSchema>>();
-  protected isNumber(cell: unknown): boolean {
-    return typeof cell === "number";
-  }
-  protected format(cell: string | number | null | undefined): string {
-    if (typeof cell === "number") return cell.toLocaleString();
-    return cell ?? "";
-  }
 }
 
 export const Table = defineComponent({ ...tableSpec, component: TableView });

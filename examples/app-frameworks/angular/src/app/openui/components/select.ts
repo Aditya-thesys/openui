@@ -12,20 +12,15 @@ import { selectSchema, selectSpec } from "./select.schema";
   imports: [HlmSelectImports, HlmLabel, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div data-openui="Select" class="flex min-w-0 flex-col gap-2">
-      <label hlmLabel class="text-base font-normal" [for]="check.id">
-        {{ props().label }}
-        @if (check.required()) {
-          <span class="text-destructive -ms-1.5" aria-hidden="true">*</span>
-        }
-      </label>
+    <div class="grid gap-2">
+      <label hlmLabel [for]="check.id">{{ props().label }}{{ check.required() ? " *" : "" }}</label>
       <hlm-select
+        [disabled]="isStreaming()"
         [(ngModel)]="field.value"
         (ngModelChange)="check.check($event)"
-        [disabled]="isStreaming()"
       >
         <hlm-select-trigger
-          class="w-full data-[size=default]:h-9 bg-field dark:bg-field border-input rounded-lg px-3 text-base md:text-base"
+          class="w-full"
           [buttonId]="check.id"
           [aria-invalid]="check.error() ? true : undefined"
         >
@@ -38,14 +33,17 @@ import { selectSchema, selectSpec } from "./select.schema";
         </hlm-select-content>
       </hlm-select>
       @if (check.error()) {
-        <p class="text-danger text-sm" role="alert" [id]="check.errorId">{{ check.error() }}</p>
+        <p class="text-destructive text-sm">{{ check.error() }}</p>
       }
     </div>
   `,
 })
 export class SelectView {
   readonly props = input.required<z.infer<typeof selectSchema>>();
-  protected readonly field = injectStateField(() => ({ name: this.props().name }));
+  protected readonly field = injectStateField(() => ({
+    name: this.props().name,
+    value: this.props().value,
+  }));
   protected readonly isStreaming = injectIsStreaming();
   protected readonly check = injectFieldValidation(this.props, this.field.value);
 }

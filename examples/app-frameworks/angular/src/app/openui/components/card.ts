@@ -9,22 +9,14 @@ import { cardSchema, cardSpec } from "./card.schema";
   imports: [RenderNode, HlmCardImports],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section
-      hlmCard
-      data-openui="Card"
-      class="border-border min-w-0 flex-[1_1_14rem] gap-4 border bg-transparent py-4 text-base ring-0"
-    >
-      @if (props().title || props().description) {
-        <div hlmCardHeader class="gap-1">
-          @if (props().title) {
-            <h3 hlmCardTitle class="text-lg leading-tight font-semibold">{{ props().title }}</h3>
-          }
-          @if (props().description) {
-            <p hlmCardDescription class="text-base">{{ props().description }}</p>
-          }
-        </div>
-      }
-      <div hlmCardContent class="grid min-w-0 gap-4">
+    <section hlmCard class="min-w-0 flex-[1_1_14rem]">
+      <div hlmCardHeader>
+        <h3 hlmCardTitle>{{ props().title }}</h3>
+        @if (props().description) {
+          <p hlmCardDescription>{{ props().description }}</p>
+        }
+      </div>
+      <div hlmCardContent class="grid gap-4">
         <openui-render-node [value]="props().children" />
       </div>
     </section>

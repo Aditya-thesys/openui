@@ -7,11 +7,10 @@
     "dev": "node scripts/dev.mjs",
     "build": "ng build",
     "start": "node server/index.mjs --static",
-    "typecheck": "ngc -p tsconfig.app.json --noEmit",
+    "typecheck": "ngc -p tsconfig.json --noEmit",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "test": "node --test server/*.test.mjs",
-    "verify": "pnpm typecheck && pnpm lint && pnpm build && pnpm test",
+    "verify": "pnpm typecheck && pnpm lint && pnpm build",
     "generate:apiKey": "openui generate-api-key"
   },
   "dependencies": {

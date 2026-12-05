@@ -8,29 +8,18 @@ import {
 import type { z } from "zod/v4";
 import { formSchema, formSpec } from "./form.schema";
 
-/**
- * A Form gives its fields a form name (their values are stored under it and sent with the
- * action as formState) and a validation context (a primary Button validates before it acts).
- */
+// The form name keys the fields' values, sent with a button's action as formState.
 @Component({
   selector: "openui-form",
   imports: [RenderNode],
   providers: [provideOpenUiForm()],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <form
-      data-openui="Form"
-      class="flex min-w-0 flex-col gap-4"
-      novalidate
-      [attr.aria-label]="props().name"
-      (submit)="$event.preventDefault()"
-    >
+    <form class="grid gap-4" novalidate (submit)="$event.preventDefault()">
       <openui-render-node [value]="props().fields" />
-      @if (props().buttons?.length) {
-        <div class="flex flex-wrap gap-2">
-          <openui-render-node [value]="props().buttons" />
-        </div>
-      }
+      <div class="flex flex-wrap gap-2">
+        <openui-render-node [value]="props().buttons" />
+      </div>
     </form>
   `,
 })

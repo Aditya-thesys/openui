@@ -13,11 +13,7 @@ import { Table } from "./components/table";
 import { Textarea } from "./components/textarea";
 import { TextContent } from "./components/text-content";
 
-/**
- * The components the model may use, in prompt order. Each file under components/ binds its
- * schema (the matching .schema.ts) to its Angular view with defineComponent. Built once at
- * module scope and shared by every message.
- */
+// The components the model may use, in prompt order.
 export const library = createLibrary({
   root: "Stack",
   components: [

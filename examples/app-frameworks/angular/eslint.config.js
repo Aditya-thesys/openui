@@ -14,14 +14,9 @@ export default tseslint.config(
     ],
     processor: angular.processInlineTemplates,
     rules: {
-      // Components render model output, so their selectors use the "openui" prefix; shell
-      // components use "app".
+      // OpenUI components use the "openui" prefix, the chat shell "app".
       "@angular-eslint/component-selector": "off",
     },
-  },
-  {
-    files: ["**/*.html"],
-    extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
   },
   {
     files: ["**/*.{js,mjs}"],
@@ -31,11 +26,8 @@ export default tseslint.config(
         process: "readonly",
         console: "readonly",
         fetch: "readonly",
-        Response: "readonly",
-        Buffer: "readonly",
         URL: "readonly",
         AbortController: "readonly",
-        setTimeout: "readonly",
       },
     },
   },

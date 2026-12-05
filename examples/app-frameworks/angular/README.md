@@ -105,7 +105,7 @@ libs/ui/                         # spartan/ui helm components (imported as @spar
 2. Add the view in `your-component.ts` with a signal input `readonly props = input.required<z.infer<typeof yourComponentSchema>>()`. Render children with `<openui-render-node [value]="props().children" />`; bind form values with `field = injectStateField(() => ({ name: this.props().name }))` and `[(ngModel)]="field.value"`. Export `defineComponent({ ...yourComponentSpec, component: YourView })`; the compiler checks that the view's props accept the schema.
 3. Add it to `createLibrary` in `src/app/openui/library.ts`.
 
-Schemas live in their own files because the server is plain Node: it imports them (and `@openuidev/angular-lang`, after `@angular/compiler`) to build the system prompt, but cannot load Angular components. The model sees the new component on the next request. To build on a library instead of editing it, use `library.extend({ components: { add: [MyComponent] } })`.
+Schemas live in their own files because the server is plain Node: it imports them (and `@openuidev/angular-lang`) to build the system prompt, but cannot load Angular components. A plain-Node server needs `import "@angular/compiler"` first, before any `@openuidev/angular-lang` import (see `server/library.mjs`). The model sees the new component on the next request. To build on a library instead of editing it, use `library.extend({ components: { add: [MyComponent] } })`.
 
 To add more spartan/ui components, run the spartan CLI (`npx ng g @spartan-ng/cli:ui <name>` after `pnpm add -D @spartan-ng/cli`); it copies them into `libs/ui` and adds the import path to `tsconfig.json`.
 

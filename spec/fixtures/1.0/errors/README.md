@@ -10,7 +10,7 @@ These cases protect a client from crashing, dropping too much, or reporting the 
 | 005-shape-missing-required-metric | `Metric("Revenue")` has no required `value`: the Metric is dropped, and the error object has `source: "parser"`, `component: "Metric"`, and `path: "/value"`. | [8.3](../../../language.md#83-the-error-object) |
 | 006-null-required-dropped | `Text(null)`: `null-required`, and the Text is dropped. | [8.2](../../../language.md#82-error-codes) |
 | 007-type-mismatch-enum | `Tag("x", "purple")` with a color outside the enum: `type-mismatch`, the optional prop is removed, and the Tag renders. | [8.2](../../../language.md#82-error-codes) |
-| 008-type-mismatch-bare-list | Card children given a bare Text instead of `[...]`: `type-mismatch`, the children prop is removed, and the Card renders. | [8.4](../../../language.md#84-component-validation) |
+| 008-type-mismatch-bare-list | Card children given a bare Text instead of `[...]`: `type-mismatch`, and the Text renders as a one-item children list. | [8.4](../../../language.md#84-component-validation) |
 | 009-excess-args-dropped | `Text` with three arguments: the third is dropped, `excess-args` is reported, and the Text renders. | [8.2](../../../language.md#82-error-codes) |
 | 010-inline-reserved-array | `Query(...)` as an array element: `inline-reserved` on `root`, and the element is left out. | [2.1](../../../language.md#21-statement-kinds), [8.2](../../../language.md#82-error-codes) |
 | 012-validate-array-elements | In a children array, an unknown component is dropped with an error, an explicit `null` is kept, and an unresolved reference is left out. | [8.4](../../../language.md#84-component-validation) |

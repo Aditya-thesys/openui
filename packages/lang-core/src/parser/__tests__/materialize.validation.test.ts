@@ -288,6 +288,21 @@ describe("components in data slots", () => {
     ]);
   });
 
+  it("a lone component in a component-list slot renders as a one-item list, mismatch still reported", () => {
+    const single = parser.parse('root = SlotBox(CardBox("hi"))');
+    expect(single.root?.props.children).toEqual([
+      expect.objectContaining({ typeName: "CardBox", props: { text: "hi" } }),
+    ]);
+    expect(single.meta.errors).toEqual([
+      expect.objectContaining({ code: "type-mismatch", component: "SlotBox", path: "/children" }),
+    ]);
+    expect(single.meta.errors[0].message).toContain('expects array but got component "CardBox"');
+    // the list form is unchanged and error-free
+    const list = parser.parse('root = SlotBox([CardBox("hi")])');
+    expect(list.root?.props.children).toEqual(single.root?.props.children);
+    expect(list.meta.errors).toEqual([]);
+  });
+
   it("component slots ($ref/anyOf) accept any component; a misplaced component's own args still validate", () => {
     const slot = parser.parse('root = SlotBox([CardBox("hi"), EnumBox("active")])');
     expect(slot.meta.errors).toEqual([]);

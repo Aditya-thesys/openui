@@ -6,7 +6,15 @@
         {
           "type": "Card",
           "props": {
-            "title": "T"
+            "title": "T",
+            "children": [
+              {
+                "type": "Text",
+                "props": {
+                  "text": "a"
+                }
+              }
+            ]
           }
         }
       ]

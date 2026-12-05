@@ -540,7 +540,7 @@ Fixtures: `errors/*-shape-*`
 
 Arguments map to props by position against the library schema, then each prop is checked per section 8.2. Also:
 
-- A list prop needs `[...]`, even for one item. A bare value is a `type-mismatch`.
+- A list prop needs `[...]`, even for one item. A bare value is a `type-mismatch`. A bare component in a list whose items can be components still renders, as a one-item list.
 - A slot that takes only components (every option of its schema is a `$ref` to a component) accepts any component. Data there (an object, array, string, number, or boolean) is a `type-mismatch`, and the value is left out.
 - Inside arrays, invalid components and unresolved references are left out, in computed expressions too (section 2.3). Explicit `null` literals are kept and render nothing.
 - An unknown component in a value position is dropped. In a computed expression it stays in the tree for the error to point at, but renders nothing.

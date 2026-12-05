@@ -230,6 +230,16 @@ function validateElementPosition(
   return false;
 }
 
+/** True when array items may be components ($ref / anyOf / oneOf members). */
+function isComponentItems(items: unknown): boolean {
+  return (
+    !!items &&
+    typeof items === "object" &&
+    !Array.isArray(items) &&
+    isCompositeSchema(items as Record<string, unknown>)
+  );
+}
+
 /** The `$ref` names a slot allows: one for `$ref`, several for anyOf/oneOf. */
 function slotRefNames(s: Record<string, unknown>): (string | undefined)[] {
   return ((s["anyOf"] ?? s["oneOf"] ?? [s]) as Record<string, unknown>[]).map(refName);
@@ -390,7 +400,13 @@ export function validateSchemaValue(
   if (isASTNode(value)) return value;
   // Child components: only their position is checked here.
   if (isElementNode(value)) {
-    return validateElementPosition(value, s, component, path, ctx) ? INVALID : value;
+    const invalid = validateElementPosition(value, s, component, path, ctx);
+    // Stack(Card(...)) where Stack takes a list of components: render it as
+    // [Card(...)], keeping the type-mismatch above for the repair loop.
+    if (invalid && s["type"] === "array" && isComponentItems(s["items"])) {
+      return validateArrayValue([value], s, component, path, ctx);
+    }
+    return invalid ? INVALID : value;
   }
   if (isCompositeSchema(s)) {
     // Data (an object, array, string, number or boolean) in a component-only slot is invalid.

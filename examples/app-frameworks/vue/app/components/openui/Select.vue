@@ -13,13 +13,7 @@ import FieldShell from "./FieldShell.vue";
 
 const p = defineProps<ComponentRenderProps<SelectProps>>();
 const f = useOpenUIField(() => p.props);
-const { field, error, isStreaming, required } = f;
-
-function onChange(value: unknown) {
-  f.setValue(value);
-  // A choice is final: validate now instead of waiting for a blur.
-  f.validate();
-}
+const { field, value, error, isStreaming, required } = f;
 </script>
 
 <template>
@@ -32,10 +26,10 @@ function onChange(value: unknown) {
       :required="required"
     >
       <Select
+        v-model="value"
         :name="field.name"
-        :model-value="(field.value as string | undefined) ?? ''"
         :disabled="isStreaming"
-        @update:model-value="onChange"
+        @update:model-value="f.validate"
       >
         <SelectTrigger
           :id="f.inputId"

@@ -9,7 +9,8 @@ import { computed, useId, watchEffect } from "vue";
 /**
  * A form field's value, validation and ids, shared by Input, Select and Textarea.
  * The value lives in the OpenUI form state (never in local state), so it survives re-renders
- * while the answer streams and travels with the action that submits the form.
+ * while the answer streams and travels with the action that submits the form. `value` is
+ * writable, so an input binds with `v-model="value"`; writing it also clears the field's error.
  */
 export function useOpenUIField(props: () => { name: string; rules?: unknown }) {
   const isStreaming = useIsStreaming();
@@ -27,20 +28,25 @@ export function useOpenUIField(props: () => { name: string; rules?: unknown }) {
   });
 
   const error = computed(() => formValidation?.getFieldError(field.name));
+  const value = computed({
+    get: () => field.value as string | number | undefined,
+    set: (next) => {
+      field.value = next;
+      if (rules.value.length > 0) formValidation?.clearFieldError(field.name);
+    },
+  });
 
   return {
     field,
+    value,
     error,
     isStreaming,
     inputId: `${uid}-field`,
     errorId: `${uid}-error`,
     required: computed(() => rules.value.some((rule) => rule.type === "required")),
-    setValue(value: unknown) {
-      field.setValue(value);
-      if (rules.value.length > 0) formValidation?.clearFieldError(field.name);
-    },
     validate() {
-      if (rules.value.length > 0) formValidation?.validateField(field.name, field.value, rules.value);
+      if (rules.value.length > 0)
+        formValidation?.validateField(field.name, field.value, rules.value);
     },
   };
 }

@@ -7,7 +7,7 @@ import FieldShell from "./FieldShell.vue";
 
 const p = defineProps<ComponentRenderProps<InputProps>>();
 const f = useOpenUIField(() => p.props);
-const { field, error, isStreaming, required } = f;
+const { field, value, error, isStreaming, required } = f;
 </script>
 
 <template>
@@ -21,15 +21,14 @@ const { field, error, isStreaming, required } = f;
     >
       <Input
         :id="f.inputId"
+        v-model="value"
         :name="field.name"
         :type="p.props.type ?? 'text'"
         :placeholder="p.props.placeholder ?? ''"
-        :model-value="(field.value as string | number | undefined) ?? ''"
         :disabled="isStreaming"
         :aria-invalid="error ? true : undefined"
         :aria-describedby="error ? f.errorId : undefined"
         :aria-required="required || undefined"
-        @update:model-value="f.setValue"
         @blur="f.validate"
       />
     </FieldShell>

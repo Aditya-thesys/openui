@@ -70,7 +70,7 @@ See [The Renderer](/docs/openui-lang/renderer) for all of its props, including e
 Buttons, follow-ups, and forms in a generated interface report clicks through the renderer's `onAction` callback. Without it, they do nothing. Handle the two built-in action types:
 
 - `continue_conversation`: send a new user turn. Include the form values so the model knows what the user entered, as described in [Conversation history](/docs/build-agents/conversation-history#user-actions).
-- `open_url`: open `event.params.url` in a new tab.
+- `open_url`: open `event.params.url` in a new tab. The model writes this URL, so open it only when its scheme is `http:`, `https:` or `mailto:`; a `javascript:` URL would run script in your app.
 
 Append the user turn with assistant-ui's `useAui()` API:
 

@@ -46,6 +46,8 @@ saveBtn = Button("Save", onSave)
 
 The renderer runs `@Set`, `@Reset`, and `@Run` itself. `@ToAssistant`, `@OpenUrl`, and custom actions reach your app as events.
 
+If your `onAction` opens `@OpenUrl` links itself, open only `http:`, `https:` and `mailto:` URLs: the model writes the URL, and a `javascript:` URL would run script in your app.
+
 ### Context for `@ToAssistant`
 
 The second argument of `@ToAssistant` is optional context: a string, number, object, or array. The host receives it unchanged in `event.params.context`:

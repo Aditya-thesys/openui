@@ -15,6 +15,17 @@ export function buildActionUserMessage(event: ActionEvent): string {
   return event.humanFriendlyMessage ? built : built.slice(built.indexOf("\n") + 1);
 }
 
+const OPEN_URL_SCHEMES = new Set(["http:", "https:", "mailto:"]);
+
+/** The model writes `@OpenUrl` URLs, so only http, https and mailto links are opened; `javascript:` would run in the app. */
+export function isOpenableUrl(url: string): boolean {
+  try {
+    return OPEN_URL_SCHEMES.has(new URL(url, window.location.href).protocol);
+  } catch {
+    return false;
+  }
+}
+
 /** continue_conversation sends a user turn, open_url opens a tab, any other action (e.g. a custom one) goes to `onAction`. */
 export function runChatAction(
   event: ActionEvent,
@@ -25,7 +36,9 @@ export function runChatAction(
     send(buildActionUserMessage(event));
   } else if (event.type === BuiltinActionType.OpenUrl) {
     const url = event.params?.["url"] as string | undefined;
-    if (typeof window !== "undefined" && url) window.open(url, "_blank");
+    if (typeof window === "undefined" || !url) return;
+    if (isOpenableUrl(url)) window.open(url, "_blank");
+    else console.warn(`[openui] @OpenUrl blocked a URL that is not http, https or mailto: ${url}`);
   } else {
     onAction?.(event);
   }

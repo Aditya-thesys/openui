@@ -26,3 +26,41 @@ it("sends continue_conversation itself and hands a custom action to onAction", (
   expect(send).toHaveBeenCalledTimes(1);
   expect(onAction.mock.calls.map(([e]) => e.type)).toEqual(["CopyToClipboard"]);
 });
+
+it("opens only http, https and mailto URLs and warns about the rest", () => {
+  const open = vi.fn();
+  vi.stubGlobal("window", { open, location: { href: "https://app.test/chat" } });
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const openUrl = (url: string) =>
+    runChatAction(
+      { type: BuiltinActionType.OpenUrl, params: { url }, humanFriendlyMessage: "Open" },
+      vi.fn(),
+    );
+  for (const url of [
+    "https://example.com",
+    "http://example.com",
+    "mailto:a@example.com",
+    "/docs",
+  ]) {
+    openUrl(url);
+  }
+  for (const url of [
+    "javascript:alert(1)",
+    " JavaScript:alert(1)",
+    "java\tscript:alert(1)",
+    "data:text/html,<script>alert(1)</script>",
+    "vbscript:x",
+    "file:///etc/passwd",
+  ]) {
+    openUrl(url);
+  }
+  expect(open.mock.calls.map(([url]) => url)).toEqual([
+    "https://example.com",
+    "http://example.com",
+    "mailto:a@example.com",
+    "/docs",
+  ]);
+  expect(warn).toHaveBeenCalledTimes(6);
+  vi.unstubAllGlobals();
+  warn.mockRestore();
+});

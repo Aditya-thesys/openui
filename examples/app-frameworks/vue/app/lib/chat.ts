@@ -1,5 +1,5 @@
 import { BuiltinActionType, buildMessage, parseMessage, type ActionEvent } from "@openuidev/vue-lang";
-import type { UIMessage } from "ai";
+import type { ChatMessage } from "./stream";
 
 // A button's user turn: its label as the content, plus what was clicked and the form values.
 function buildActionUserMessage(event: ActionEvent): string {
@@ -21,11 +21,7 @@ export function runChatAction(event: ActionEvent, send: (text: string) => void):
   }
 }
 
-export function messageText(message: UIMessage): string {
-  return message.parts.map((part) => (part.type === "text" ? part.text : "")).join("");
-}
-
 // A user bubble shows the content line only, without the `]]>openui:context` part.
-export function userDisplayText(message: UIMessage): string {
-  return parseMessage(messageText(message)).content;
+export function userDisplayText(message: ChatMessage): string {
+  return parseMessage(message.content).content;
 }

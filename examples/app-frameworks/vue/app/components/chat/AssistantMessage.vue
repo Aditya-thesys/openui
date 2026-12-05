@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { Renderer, type ActionEvent, type OpenUIError } from "@openuidev/vue-lang";
-import type { UIMessage } from "ai";
 import { computed } from "vue";
 import { library } from "@/components/openui/library";
-import { messageText } from "@/lib/chat";
+import type { ChatMessage } from "@/lib/stream";
 
-const props = defineProps<{ message: UIMessage; isStreaming: boolean }>();
+const props = defineProps<{ message: ChatMessage; isStreaming: boolean }>();
 const emit = defineEmits<{ action: [event: ActionEvent] }>();
-const text = computed(() => messageText(props.message));
+const text = computed(() => props.message.content);
 
 function onError(errors: OpenUIError[]) {
   // Mid-stream programs are often incomplete: report only what is left at the end.

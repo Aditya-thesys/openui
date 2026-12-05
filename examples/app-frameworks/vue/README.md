@@ -2,11 +2,11 @@
 
 A chat app where the assistant answers with live UI (stats, charts, tables, callouts and forms), rendered by [`@openuidev/vue-lang`](../../../packages/vue-lang/) while the answer streams.
 
-Built with [Nuxt 4](https://nuxt.com), the [AI SDK](https://ai-sdk.dev) (`streamText` on the server, the `@ai-sdk/vue` `Chat` class in the browser), [shadcn-vue](https://www.shadcn-vue.com) with Tailwind CSS v4, and [Chart.js](https://www.chartjs.org).
+Built with [Nuxt 4](https://nuxt.com), [shadcn-vue](https://www.shadcn-vue.com) with Tailwind CSS v4, and [Chart.js](https://www.chartjs.org).
 
 ## How it works
 
-1. `server/api/chat.post.ts` generates the system prompt from the component definitions and streams the model's answer.
+1. `server/api/chat.post.ts` sends the thread to OpenUI Cloud with the component library as the managed prompt, runs the app tools, and streams the answer (see [Backend](#backend)).
 2. The model writes OpenUI Lang; `<Renderer.Root>` in `AssistantMessage.vue` parses it on every chunk and renders the components in `app/components/openui/`.
 3. Buttons run their action: `@ToAssistant(...)` sends a new user turn with the form values attached (`buildMessage` in `app/lib/chat.ts`); `@OpenUrl(...)` opens a tab.
 
@@ -31,12 +31,9 @@ Open [http://localhost:3000](http://localhost:3000). `pnpm verify` runs the type
 
 ## Environment
 
-| Variable          | Used for                                                                                       |
-| :---------------- | :--------------------------------------------------------------------------------------------- |
-| `THESYS_API_KEY`  | OpenUI Cloud ([console.thesys.dev/keys](https://console.thesys.dev/keys), or `pnpm generate:apiKey`). Default model `google/gemini-3.6-flash-free`. |
-| `OPENAI_API_KEY`  | Any OpenAI-compatible API, used when `THESYS_API_KEY` is empty. Default model `gpt-5.4-mini`.  |
-| `OPENAI_BASE_URL` | Optional base URL for that API (defaults to OpenAI).                                           |
-| `OPENUI_MODEL`    | Optional model id, for either provider.                                                        |
+| Variable         | Description                                                                                      |
+| :--------------- | :----------------------------------------------------------------------------------------------- |
+| `THESYS_API_KEY` | OpenUI Cloud key ([console.thesys.dev/keys](https://console.thesys.dev/keys), or `pnpm generate:apiKey`). |
 
 ## Project structure
 
@@ -50,11 +47,24 @@ app/
 │   │   ├── library.ts         # The Renderer's library: definitions + Vue views
 │   │   └── *.vue              # One view per component
 │   └── ui/                    # shadcn-vue components
-└── lib/                       # Action handling, markdown
-server/api/chat.post.ts        # Streaming chat route (provider by env)
+└── lib/                       # Action handling, the SSE reader (stream.ts), markdown
+server/
+├── api/chat.post.ts           # OpenUI Cloud Completions proxy + app tools
+└── lib/                       # env, cloud prompt, app tools and the tool loop
 ```
 
-`definitions.ts` imports no `.vue` files, because the server route builds the prompt from it.
+`definitions.ts` imports no `.vue` files, because the server builds the prompt from it.
+
+## Backend
+
+`server/api/chat.post.ts` works like the React examples (`examples/design-systems/shadcn`):
+
+1. It calls OpenUI Cloud's Chat Completions API (`https://api.thesys.dev/v1/embed`) through the `openai` SDK with `THESYS_API_KEY` and the model `google/gemini-3.6-flash-free` (`server/lib/env.ts`).
+2. The system prompt is Cloud's managed prompt block: `generateSystemPrompt({ cloud: true, library, promptOptions })` in `server/lib/cloud-prompt.ts`.
+3. The app's mock tools (`get_weather`, `get_stock_price`, `search_web` in `server/lib/app-tools.ts`) run on the server in `runChatToolLoop` (`server/lib/tool-loop.ts`) until the model answers.
+4. Only the answer text streams back, as Chat Completions SSE: `data: <chunk>` frames, then `data: [DONE]`. If the run fails before the first chunk (a rejected key, a rate limit), the route answers with that HTTP status and `{ "error": "..." }` instead.
+
+The page posts the thread as `{ messages: [{ role, content }] }` and reads the stream with `streamChat` (`app/lib/stream.ts`).
 
 ## Adding a component
 

@@ -1,80 +1,76 @@
-import { createOpenAI } from "@ai-sdk/openai";
-import { createLibrary, defineComponent, generateSystemPrompt } from "@openuidev/vue-lang";
-import {
-  convertToModelMessages,
-  createUIMessageStreamResponse,
-  smoothStream,
-  streamText,
-  toUIMessageStream,
-  type UIMessage,
-} from "ai";
-import type { z } from "zod/v4";
-import { definitions, promptOptions } from "../../app/components/openui/definitions";
-
-// THESYS_API_KEY selects OpenUI Cloud; otherwise OPENAI_API_KEY (+ OPENAI_BASE_URL) for any
-// OpenAI-compatible API. OPENUI_MODEL overrides the model.
-function createProvider() {
-  const thesysKey = process.env.THESYS_API_KEY;
-  if (thesysKey) {
-    const provider = createOpenAI({
-      apiKey: thesysKey,
-      baseURL: "https://api.thesys.dev/v1/embed",
-      // OpenUI Cloud holds tokens back until the end when stream_options is set: drop it.
-      fetch: (input, init) => {
-        if (typeof init?.body === "string" && init.body.includes('"stream_options"')) {
-          const body = JSON.parse(init.body) as { stream_options?: unknown };
-          delete body.stream_options;
-          init = { ...init, body: JSON.stringify(body) };
-        }
-        return globalThis.fetch(input, init);
-      },
-    });
-    return provider.chat(process.env.OPENUI_MODEL || "google/gemini-3.6-flash-free");
-  }
-  const openaiKey = process.env.OPENAI_API_KEY;
-  if (openaiKey) {
-    const provider = createOpenAI({
-      apiKey: openaiKey,
-      baseURL: process.env.OPENAI_BASE_URL || undefined,
-    });
-    return provider.chat(process.env.OPENUI_MODEL || "gpt-5.4-mini");
-  }
-  return null;
-}
-
-// A server route cannot load .vue files: the prompt only needs names, props and descriptions.
-const promptLibrary = createLibrary({
-  root: "Stack",
-  components: Object.values(definitions).map(
-    (definition: { name: string; description: string; props: z.ZodObject }) =>
-      defineComponent({ ...definition, component: () => null }),
-  ),
-});
-const systemPrompt = generateSystemPrompt({ library: promptLibrary.toSpec(), promptOptions });
+import OpenAI from "openai";
+import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
+import { appToolDeclarations, appToolExecutors } from "../lib/app-tools";
+import { cloudInstructions } from "../lib/cloud-prompt";
+import { DEFAULT_MODEL, requiredEnv } from "../lib/env";
+import { runChatToolLoop } from "../lib/tool-loop";
 
 export default defineEventHandler(async (event) => {
-  const model = createProvider();
-  if (!model) {
-    return new Response(
-      "No model provider is configured. Set THESYS_API_KEY or OPENAI_API_KEY in .env, then restart the dev server.",
-      { status: 500, headers: { "Content-Type": "text/plain; charset=utf-8" } },
+  const { messages } = await readBody<{ messages?: ChatCompletionMessageParam[] }>(event);
+
+  if (!Array.isArray(messages) || messages.length === 0) {
+    return Response.json(
+      { error: { message: "messages must be a non-empty ChatCompletionMessageParam[]" } },
+      { status: 400 },
     );
   }
-  const { messages } = await readBody<{ messages: UIMessage[] }>(event);
 
-  const result = streamText({
-    model,
-    instructions: systemPrompt,
-    messages: await convertToModelMessages(messages),
-    experimental_transform: smoothStream({ chunking: "line" }),
+  const client = new OpenAI({
+    baseURL: "https://api.thesys.dev/v1/embed",
+    apiKey: requiredEnv("THESYS_API_KEY"),
   });
 
-  return createUIMessageStreamResponse({
-    stream: toUIMessageStream({
-      stream: result.stream,
-      // Show the real error (e.g. a rejected key) instead of a generic message.
-      onError: (error) => (error instanceof Error ? error.message : String(error)),
-    }),
-    headers: { "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" },
+  // Stop the model when the browser stops reading (the Stop button).
+  const abort = new AbortController();
+  event.node.res.on("close", () => abort.abort());
+
+  // Resolves on the first chunk, or with the error if the run fails before any output,
+  // so a rejected key or rate limit returns as an HTTP error the chat can show.
+  let settle!: (error?: unknown) => void;
+  const started = new Promise<unknown>((resolve) => (settle = resolve));
+
+  const encoder = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const enqueue = (chunk: unknown) => {
+        settle();
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`));
+      };
+      try {
+        await runChatToolLoop({
+          client,
+          model: DEFAULT_MODEL,
+          messages: [{ role: "system", content: cloudInstructions() }, ...messages],
+          tools: appToolDeclarations,
+          executors: appToolExecutors,
+          enqueue,
+          signal: abort.signal,
+        });
+      } catch (err) {
+        settle(err);
+        enqueue({ error: err instanceof Error ? err.message : String(err) });
+      } finally {
+        settle();
+        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+        controller.close();
+      }
+    },
+  });
+
+  const error = await started;
+  if (error) {
+    const status = (error as { status?: number }).status ?? 500;
+    return Response.json(
+      { error: error instanceof Error ? error.message : String(error) },
+      { status },
+    );
+  }
+
+  return new Response(body, {
+    headers: {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache, no-transform",
+      Connection: "keep-alive",
+    },
   });
 });

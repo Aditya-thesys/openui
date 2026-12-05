@@ -60,6 +60,8 @@ health = Query("get_server_health", {}, {cpu: 0, memory: 0}, 30)
 
 This fetches the data again every 30 seconds.
 
+The interval is clamped to 1 to 2147483 seconds (about 24.8 days). A value that is not a number, or is negative, turns auto-refresh off and reports a runtime error.
+
 ## Writing data with Mutation
 
 ```text

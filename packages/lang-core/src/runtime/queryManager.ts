@@ -97,6 +97,8 @@ interface QueryEntry {
   waiting?: boolean;
   waitFor?: string[];
   error?: OpenUIError;
+  /** The refresh interval is not a valid number of seconds. */
+  intervalError?: OpenUIError;
 }
 
 interface MutationEntry {
@@ -133,6 +135,22 @@ function stableStringify(value: unknown): string {
     }
     return val;
   });
+}
+
+const MIN_REFRESH_SECONDS = 1;
+/** The largest delay setInterval keeps (2^31-1 ms); a larger one fires after about 4 ms. */
+const MAX_REFRESH_SECONDS = 2_147_483;
+
+/** Seconds between refetches, clamped to 1..2147483; 0 for no refresh. An invalid value returns an error and no refresh. */
+function toRefreshSeconds(value: unknown): { seconds: number; error?: string } {
+  if (value == null || value === 0) return { seconds: 0 };
+  if (typeof value !== "number" || Number.isNaN(value) || value < 0) {
+    return {
+      seconds: 0,
+      error: `Query refresh interval must be a number of seconds from ${MIN_REFRESH_SECONDS} to ${MAX_REFRESH_SECONDS}, got ${String(value)}`,
+    };
+  }
+  return { seconds: Math.min(Math.max(value, MIN_REFRESH_SECONDS), MAX_REFRESH_SECONDS) };
 }
 
 function buildCacheKey(toolName: string, args: unknown, deps: unknown): string {
@@ -204,6 +222,7 @@ export function createQueryManager(toolProvider: ToolProvider | null): QueryMana
         if (q.everFetched) out.__openui_refetching.push(sid);
       }
       if (q.error) out.__openui_errors.push(q.error);
+      if (q.intervalError) out.__openui_errors.push(q.intervalError);
     }
 
     for (const [sid, m] of mutations) {
@@ -430,7 +449,18 @@ export function createQueryManager(toolProvider: ToolProvider | null): QueryMana
         executeFetch(cacheKey, node.statementId);
       }
 
-      const newInterval = node.refreshInterval ?? 0;
+      const refresh = toRefreshSeconds(node.refreshInterval);
+      q.intervalError = refresh.error
+        ? {
+            source: "runtime",
+            code: "runtime-error",
+            message: refresh.error,
+            statementId: node.statementId,
+            component: "Query",
+            toolName: node.toolName,
+          }
+        : undefined;
+      const newInterval = refresh.seconds;
       if (newInterval !== q.refreshInterval) {
         if (q.timer) {
           clearInterval(q.timer);

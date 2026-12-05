@@ -200,7 +200,7 @@ metrics = Query("tool_name", {arg1: value, arg2: $binding}, {defaultField: 0, de
 - First arg: tool name (string)
 - Second arg: arguments object (may reference $bindings — re-fetches automatically on change)
 - Third arg: default data (rendered immediately before fetch resolves)
-- Fourth arg (optional): refresh interval in seconds (e.g. 30 for auto-refresh every 30s)
+- Fourth arg (optional): refresh interval in seconds, from 1 to 2147483 (e.g. 30 for auto-refresh every 30s)
 - Use dot access on results: metrics.totalEvents, metrics.data.day (array pluck)
 - Query results must use regular identifiers: \`metrics = Query(...)\`, NOT \`$metrics = Query(...)\`
 - Manual refresh: \`Button("Refresh", Action([@Run(query1), @Run(query2)]), "secondary")\` — re-fetches the listed queries

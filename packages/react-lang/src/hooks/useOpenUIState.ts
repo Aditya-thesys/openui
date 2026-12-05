@@ -455,7 +455,11 @@ export function useOpenUIState(
   const runtimeErrorsRef = useRef<OpenUIError[]>([]);
 
   const evaluatedResult = useMemo<ParseResult | null>(() => {
-    if (!result?.root && !result?.rootExpression) return result;
+    if (!result?.root && !result?.rootExpression) {
+      // Nothing to evaluate: drop the errors of the program this one replaced
+      runtimeErrorsRef.current = [];
+      return result;
+    }
     // Fresh errors array each pass — avoids mutating memoized context
     const errors: OpenUIError[] = [];
     const evalCtx: EvalContext = { ctx: evaluationContext, library, store, errors };

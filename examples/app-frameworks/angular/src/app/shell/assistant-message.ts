@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from "@an
 import { type ActionEvent, Renderer } from "@openuidev/angular-lang";
 import type { DynamicToolUIPart, ToolUIPart } from "ai";
 import { library } from "../openui/library";
-import { ToolCall } from "./tool-call";
+import { ToolCalls } from "./tool-calls";
+import { Working } from "./working";
 
 /**
  * An assistant turn: its tool calls, then the OpenUI Lang text rendered as components.
@@ -11,16 +12,12 @@ import { ToolCall } from "./tool-call";
  */
 @Component({
   selector: "app-assistant-message",
-  imports: [Renderer, ToolCall],
+  imports: [Renderer, ToolCalls, Working],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: "flex min-w-0 flex-col gap-3", "[attr.aria-busy]": "streaming()" },
+  host: { class: "flex min-w-0 flex-col gap-4", "[attr.aria-busy]": "streaming()" },
   template: `
     @if (tools().length) {
-      <div class="flex flex-col gap-2">
-        @for (part of tools(); track part.toolCallId) {
-          <app-tool-call [part]="part" />
-        }
-      </div>
+      <app-tool-calls [parts]="tools()" />
     }
     @if (text()) {
       <div class="min-w-0" data-testid="assistant-ui">
@@ -31,20 +28,8 @@ import { ToolCall } from "./tool-call";
           (action)="action.emit($event)"
         />
       </div>
-    }
-    @if (thinking()) {
-      <div class="text-muted-foreground flex items-center gap-2 text-sm" role="status">
-        <span class="flex gap-1" aria-hidden="true">
-          <span class="bg-muted-foreground/60 size-1.5 animate-bounce rounded-full"></span>
-          <span
-            class="bg-muted-foreground/60 size-1.5 animate-bounce rounded-full [animation-delay:150ms]"
-          ></span>
-          <span
-            class="bg-muted-foreground/60 size-1.5 animate-bounce rounded-full [animation-delay:300ms]"
-          ></span>
-        </span>
-        Thinking…
-      </div>
+    } @else if (streaming() && !toolRunning()) {
+      <app-working />
     }
   `,
 })
@@ -55,12 +40,8 @@ export class AssistantMessage {
   readonly streaming = input(false);
   readonly action = output<ActionEvent>();
   protected readonly library = library;
-
-  /** Before the first token (and while a tool runs without output yet) show a subtle indicator. */
-  protected readonly thinking = computed(
-    () =>
-      this.streaming() &&
-      !this.text().trim() &&
-      this.tools().every((part) => part.state === "output-available"),
+  /** A running tool shows its own spinner in the tool row. */
+  protected readonly toolRunning = computed(() =>
+    this.tools().some((part) => part.state !== "output-available" && part.state !== "output-error"),
   );
 }

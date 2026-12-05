@@ -3,7 +3,7 @@ import {
   BuiltinActionType,
   buildMessage,
   parseMessage,
-} from "@openuidev/lang-core";
+} from "@openuidev/angular-lang";
 
 /**
  * The stored user turn for a continue_conversation action (as react-ui's buildActionUserMessage):

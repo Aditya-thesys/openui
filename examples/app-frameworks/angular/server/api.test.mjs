@@ -1,4 +1,6 @@
-import { createParser } from "@openuidev/lang-core";
+// angular-lang loads Angular, which needs the JIT compiler in plain Node (see library.mjs).
+import "@angular/compiler";
+import { createParser } from "@openuidev/angular-lang";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:http";

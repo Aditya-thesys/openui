@@ -1,15 +1,17 @@
-// The same component definitions as the Angular library (src/app/openui/schema.ts), bound to no
-// renderer: the server only needs them to generate the system prompt.
-import { createLibrary, defineComponent, generateSystemPrompt } from "@openuidev/lang-core";
-import { definitions, promptOptions } from "../src/app/openui/schema.ts";
+// angular-lang's entry point also loads Angular, whose packages are partially compiled: in plain
+// Node (no Angular build) the JIT compiler has to be loaded first.
+import "@angular/compiler";
+import { createLibrary, defineComponent, generateSystemPrompt } from "@openuidev/angular-lang";
+import { componentSpecs } from "../src/app/openui/component-specs.ts";
+import { promptOptions } from "../src/app/openui/prompt-options.ts";
 
 export { promptOptions };
 
+// The same components as the Angular library (src/app/openui/library.ts), without their views:
+// the server only generates the system prompt from them.
 export const library = createLibrary({
   root: "Stack",
-  components: Object.entries(definitions).map(([name, { props, description }]) =>
-    defineComponent({ name, props, description, component: null }),
-  ),
+  components: componentSpecs.map((spec) => defineComponent({ ...spec, component: null })),
 });
 
 /** The full system prompt generated from the library (the model writes `root` first). */

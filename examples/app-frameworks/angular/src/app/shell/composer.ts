@@ -9,58 +9,53 @@ import {
   viewChild,
 } from "@angular/core";
 import { NgIcon, provideIcons } from "@ng-icons/core";
-import { lucideArrowUp, lucideSquare } from "@ng-icons/lucide";
-import { HlmButton } from "@spartan-ng/helm/button";
+import { lucideArrowUp } from "@ng-icons/lucide";
 
+/** The pill composer: Enter sends, Shift+Enter adds a line; the send button turns into Stop. */
 @Component({
   selector: "app-composer",
-  imports: [HlmButton, NgIcon],
-  providers: [provideIcons({ lucideArrowUp, lucideSquare })],
+  imports: [NgIcon],
+  providers: [provideIcons({ lucideArrowUp })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "block" },
   template: `
-    <form
-      class="bg-card focus-within:border-ring focus-within:ring-ring/50 flex items-end gap-2 rounded-2xl border p-2 shadow-sm transition-shadow focus-within:ring-3"
-      (submit)="$event.preventDefault(); submit()"
+    <div
+      class="bg-background flex min-h-14 items-center gap-2 rounded-[28px] border border-transparent py-[11px] ps-6 pe-3 shadow-(--composer-shadow)"
     >
       <label for="composer-input" class="sr-only">Message</label>
       <textarea
         #textarea
         id="composer-input"
         rows="1"
-        class="placeholder:text-muted-foreground max-h-48 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm outline-none"
-        placeholder="Ask anything…"
+        class="placeholder:text-muted-foreground max-h-40 min-w-0 flex-1 resize-none bg-transparent text-[15px] leading-[22px] outline-none"
+        placeholder="Ask anything..."
         [value]="text()"
         (input)="onInput($event)"
         (keydown.enter)="onEnter($any($event))"
       ></textarea>
       @if (busy()) {
         <button
-          hlmBtn
-          size="icon"
-          variant="secondary"
           type="button"
-          class="size-9 shrink-0 rounded-xl"
+          class="bg-ink text-ink-foreground focus-visible:ring-ring grid size-8 shrink-0 place-items-center rounded-full outline-none focus-visible:ring-3"
           aria-label="Stop generating"
           title="Stop"
           (click)="stop.emit()"
         >
-          <ng-icon name="lucideSquare" class="fill-current" />
+          <span class="size-2.5 rounded-[2px] bg-current" aria-hidden="true"></span>
         </button>
       } @else {
         <button
-          hlmBtn
-          size="icon"
-          type="submit"
-          class="size-9 shrink-0 rounded-xl"
+          type="button"
+          class="bg-ink text-ink-foreground focus-visible:ring-ring grid size-8 shrink-0 place-items-center rounded-full outline-none focus-visible:ring-3 disabled:cursor-default"
           aria-label="Send message"
           title="Send"
           [disabled]="empty()"
+          (click)="submit()"
         >
-          <ng-icon name="lucideArrowUp" />
+          <ng-icon name="lucideArrowUp" class="text-[16px]" aria-hidden="true" />
         </button>
       }
-    </form>
+    </div>
   `,
 })
 export class Composer {

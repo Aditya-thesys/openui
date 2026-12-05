@@ -15,7 +15,7 @@ import {
   BarController,
   BarElement,
   CategoryScale,
-  Chart,
+  Chart as ChartJS,
   type ChartConfiguration,
   type ChartDataset,
   Filler,
@@ -27,10 +27,14 @@ import {
   PointElement,
   Tooltip,
 } from "chart.js";
+import { defineComponent } from "@openuidev/angular-lang";
+import type { z } from "zod/v4";
 import { ThemeService } from "../../shell/theme.service";
-import type { ChartProps } from "../schema";
+import { chartSchema, chartSpec } from "./chart.schema";
 
-Chart.register(
+type ChartProps = z.infer<typeof chartSchema>;
+
+ChartJS.register(
   ArcElement,
   BarController,
   BarElement,
@@ -45,21 +49,25 @@ Chart.register(
   Tooltip,
 );
 
-/** Resolves a CSS color (including oklch() theme variables) to rgb components via a 1px canvas. */
-function resolveColor(cssColor: string): [number, number, number] {
+type Rgba = [number, number, number, number];
+
+/** Resolves a CSS color (including oklch() theme variables with alpha) via a 1px canvas. */
+function resolveColor(cssColor: string): Rgba {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 1;
   const context = canvas.getContext("2d", { willReadFrequently: true });
-  if (!context) return [128, 128, 128];
+  if (!context) return [128, 128, 128, 1];
   context.fillStyle = "#808080";
   context.fillStyle = cssColor;
   context.fillRect(0, 0, 1, 1);
-  const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
-  return [r, g, b];
+  const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
+  return [r, g, b, a / 255];
 }
 
+const css = ([r, g, b, a]: Rgba, alpha = a) => `rgb(${r} ${g} ${b} / ${alpha})`;
+
 interface Palette {
-  series: [number, number, number][];
+  series: Rgba[];
   text: string;
   foreground: string;
   grid: string;
@@ -70,20 +78,16 @@ interface Palette {
 /** Reads the chart palette and surface colors from the theme's CSS variables. */
 function readPalette(): Palette {
   const styles = getComputedStyle(document.documentElement);
-  const value = (name: string) => styles.getPropertyValue(name).trim();
-  const rgb = (name: string) => `rgb(${resolveColor(value(name)).join(" ")})`;
-  const [gr, gg, gb] = resolveColor(value("--muted-foreground"));
+  const color = (name: string) => resolveColor(styles.getPropertyValue(name).trim());
   return {
-    series: [1, 2, 3, 4, 5].map((i) => resolveColor(value(`--chart-${i}`))),
-    text: rgb("--muted-foreground"),
-    foreground: rgb("--popover-foreground"),
-    grid: `rgb(${gr} ${gg} ${gb} / 0.15)`,
-    surface: rgb("--popover"),
-    border: rgb("--border"),
+    series: [1, 2, 3, 4, 5].map((i) => color(`--chart-${i}`)),
+    text: css(color("--muted-foreground")),
+    foreground: css(color("--popover-foreground")),
+    grid: css(color("--foreground"), 0.1),
+    surface: css(color("--popover")),
+    border: css(color("--input")),
   };
 }
-
-const rgba = ([r, g, b]: [number, number, number], alpha = 1) => `rgb(${r} ${g} ${b} / ${alpha})`;
 
 @Component({
   selector: "openui-chart",
@@ -91,7 +95,7 @@ const rgba = ([r, g, b]: [number, number, number], alpha = 1) => `rgb(${r} ${g} 
   template: `
     <div data-openui="Chart" class="flex min-w-0 flex-col gap-2">
       @if (props().title) {
-        <h4 class="text-sm font-medium">{{ props().title }}</h4>
+        <h4 class="text-base font-semibold">{{ props().title }}</h4>
       }
       <div class="relative h-64 w-full sm:h-72">
         <canvas #canvas role="img" [attr.aria-label]="summary()"></canvas>
@@ -103,7 +107,7 @@ export class ChartView {
   readonly props = input.required<ChartProps>();
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>("canvas");
   private readonly theme = inject(ThemeService);
-  private chart: Chart | null = null;
+  private chart: ChartJS | null = null;
   private chartType: string | null = null;
 
   /** A text alternative for screen readers: every series with its values. */
@@ -141,7 +145,7 @@ export class ChartView {
       return;
     }
     this.chart?.destroy();
-    this.chart = new Chart(canvas, config);
+    this.chart = new ChartJS(canvas, config);
     this.chartType = props.type;
     this.lastTheme = theme;
   }
@@ -158,29 +162,29 @@ export class ChartView {
       ? series.slice(0, 1).map((s) => ({
           label: s.name,
           data: s.values ?? [],
-          backgroundColor: labels.map((_, i) => rgba(color(i))),
+          backgroundColor: labels.map((_, i) => css(color(i), 1)),
           borderColor: palette.surface,
           borderWidth: 2,
         }))
       : series.map((s, i) => ({
           label: s.name,
           data: s.values ?? [],
-          backgroundColor: rgba(color(i), type === "area" ? 0.18 : type === "line" ? 1 : 0.85),
-          borderColor: rgba(color(i)),
+          backgroundColor: css(color(i), type === "area" ? 0.18 : type === "line" ? 1 : 0.85),
+          borderColor: css(color(i), 1),
           borderWidth: type === "bar" ? 0 : 2,
-          borderRadius: type === "bar" ? 6 : 0,
-          maxBarThickness: 48,
+          borderRadius: type === "bar" ? 4 : 0,
+          maxBarThickness: 24,
           fill: type === "area" ? "origin" : false,
           tension: 0.35,
           pointRadius: type === "bar" ? 0 : 3,
           pointHoverRadius: 5,
-          pointBackgroundColor: rgba(color(i)),
+          pointBackgroundColor: css(color(i), 1),
         }));
 
     const axis = {
-      ticks: { color: palette.text, font: { size: 11 } },
+      ticks: { color: palette.text, font: { size: 12 } },
       grid: { color: palette.grid },
-      border: { display: false },
+      border: { display: false, dash: [3, 3] },
     };
     return {
       type: isPie ? "pie" : type === "bar" ? "bar" : "line",
@@ -195,7 +199,7 @@ export class ChartView {
           : { x: { ...axis, grid: { display: false } }, y: { ...axis, beginAtZero: true } },
         plugins: {
           legend: {
-            display: isPie || series.length > 1,
+            display: true,
             position: "bottom",
             labels: {
               color: palette.text,
@@ -223,3 +227,5 @@ export class ChartView {
     } as ChartConfiguration;
   }
 }
+
+export const Chart = defineComponent({ ...chartSpec, component: ChartView });

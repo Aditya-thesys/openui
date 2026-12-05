@@ -7,7 +7,7 @@ A chat app where the model answers with live Angular components: cards, stat til
 - [Angular](https://angular.dev) 22 (standalone components, signals, zoneless)
 - [AI SDK](https://ai-sdk.dev) (`ai`, [`@ai-sdk/angular`](https://ai-sdk.dev/docs/getting-started/angular) `Chat`) for chat state, streaming and tools, served by a small Node server
 - [spartan/ui](https://spartan.ng) components (helm copied into `libs/ui` with the spartan CLI, on [`@spartan-ng/brain`](https://www.npmjs.com/package/@spartan-ng/brain)) on [Tailwind CSS v4](https://tailwindcss.com), with charts by [Chart.js](https://www.chartjs.org) themed from the same CSS variables
-- [`@openuidev/angular-lang`](../../../packages/angular-lang/README.md) to define the component library and render OpenUI Lang; [`@openuidev/lang-core`](../../../packages/lang-core/) generates the system prompt on the server
+- [`@openuidev/angular-lang`](../../../packages/angular-lang/README.md) (with `zod`) to define the component library, generate the system prompt on the server and render OpenUI Lang
 
 ## How it works
 
@@ -16,7 +16,7 @@ A chat app where the model answers with live Angular components: cards, stat til
 3. The model writes OpenUI Lang, `root = Stack(...)` first, then the children.
 4. `<openui-renderer>` from `@openuidev/angular-lang` parses the stream and renders the components as each line arrives.
 5. Buttons send follow-up turns. A form's primary button validates the fields first, then sends the form values with the message.
-6. Tool calls (weather, stock prices, web search, all mocked) show as rows with their input and output.
+6. Tool calls (weather, stock prices, web search, all mocked) show as a quiet "Behind the scenes" row that expands to their input and output.
 
 `pnpm dev` starts the API server on a free local port and `ng serve` on `PORT` (default 4200), which proxies `/api` to it. Only the server reads your key.
 
@@ -63,19 +63,23 @@ For a production build, run `pnpm build`, then `pnpm start` serves the app and t
 ```
 server/
 ├── index.mjs                    # POST /api/chat: AI SDK stream with tools; pnpm start serves dist too
-├── library.mjs                  # Builds the system prompt from src/app/openui/schema.ts
+├── library.mjs                  # Builds the system prompt from the component specs
 ├── tools.mjs                    # Mock tools: get_weather, get_stock_price, search_web
 └── *.test.mjs                   # Server and action tests (node --test)
 src/
 ├── index.html                   # Applies the saved theme before first paint
-├── styles.css                   # Tailwind + spartan/ui theme (light and dark)
+├── styles.css                   # Tailwind + spartan/ui theme variables (light and dark)
 └── app/
     ├── app.ts                   # Chat: AI SDK Chat, messages, actions, errors
     ├── openui/
-    │   ├── schema.ts            # Zod props, descriptions and prompt options (shared with the server)
-    │   ├── library.ts           # Binds each schema to its Angular view
-    │   └── components/          # Angular views: Stack, Row, Card, Chart, Form, ...
-    └── shell/                   # Chat UI: header, welcome, messages, tool calls, composer, theme
+    │   ├── components/
+    │   │   ├── button.schema.ts # Button's zod props schema and description
+    │   │   ├── button.ts        # Button's Angular view, bound to its schema with defineComponent
+    │   │   └── ...              # the same pair for Stack, Row, Card, Chart, Form, Input, ...
+    │   ├── library.ts           # createLibrary with the 13 components
+    │   ├── component-specs.ts   # Every *.schema.ts spec in prompt order (read by the server)
+    │   └── prompt-options.ts    # Preamble, rules and examples of the system prompt
+    └── shell/                   # Chat UI: rail, composer, starters, messages, tool calls, theme
 libs/ui/                         # spartan/ui helm components (imported as @spartan-ng/helm/*)
 ```
 
@@ -97,11 +101,11 @@ libs/ui/                         # spartan/ui helm components (imported as @spar
 
 ## Add a component
 
-1. Add its props schema and description to `src/app/openui/schema.ts`. The key order is the argument order in OpenUI Lang. Add the schema to the children of the containers that may hold it.
-2. Create the view in `src/app/openui/components/` with a signal input `readonly props = input.required<YourProps>()`. Render children with `<openui-render-node [value]="props().children" />`; read and write form values with `injectStateField()`.
-3. Register it in `src/app/openui/library.ts` with `defineComponent({ name, ...definitions.YourComponent, component: YourView })`. The compiler checks that the view's props accept the schema.
+1. Add `src/app/openui/components/your-component.schema.ts` with its zod schema and a spec: `export const yourComponentSpec = { name, description, props: yourComponentSchema }`. The key order is the argument order in OpenUI Lang. Add the schema to the children of the containers that may hold it, and the spec to `component-specs.ts`.
+2. Add the view in `your-component.ts` with a signal input `readonly props = input.required<z.infer<typeof yourComponentSchema>>()`. Render children with `<openui-render-node [value]="props().children" />`; bind form values with `field = injectStateField(() => ({ name: this.props().name }))` and `[(ngModel)]="field.value"`. Export `defineComponent({ ...yourComponentSpec, component: YourView })`; the compiler checks that the view's props accept the schema.
+3. Add it to `createLibrary` in `src/app/openui/library.ts`.
 
-The server builds the system prompt from the same `schema.ts`, so the model sees the new component on the next request. To build on a library instead of editing it, use `library.extend({ components: { add: [MyComponent] } })`.
+Schemas live in their own files because the server is plain Node: it imports them (and `@openuidev/angular-lang`, after `@angular/compiler`) to build the system prompt, but cannot load Angular components. The model sees the new component on the next request. To build on a library instead of editing it, use `library.extend({ components: { add: [MyComponent] } })`.
 
 To add more spartan/ui components, run the spartan CLI (`npx ng g @spartan-ng/cli:ui <name>` after `pnpm add -D @spartan-ng/cli`); it copies them into `libs/ui` and adds the import path to `tsconfig.json`.
 

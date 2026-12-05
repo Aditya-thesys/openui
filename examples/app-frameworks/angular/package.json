@@ -26,7 +26,6 @@
     "@ng-icons/core": "^36.2.0",
     "@ng-icons/lucide": "^36.2.0",
     "@openuidev/angular-lang": "link:../../../packages/angular-lang",
-    "@openuidev/lang-core": "link:../../../packages/lang-core",
     "@spartan-ng/brain": "1.11.2",
     "ai": "7.1.0",
     "chart.js": "^4.6.2",
@@ -56,7 +55,6 @@
   },
   "pnpm": {
     "onlyBuiltDependencies": [
-      "@openuidev/lang-core",
       "@parcel/watcher",
       "@tailwindcss/oxide",
       "esbuild",
@@ -65,7 +63,6 @@
     ]
   },
   "allowScripts": {
-    "@openuidev/lang-core": true,
     "esbuild": true,
     "lmdb": true,
     "msgpackr-extract": true,

@@ -1,4 +1,6 @@
-import { parseMessage } from "@openuidev/lang-core";
+// angular-lang loads Angular, which needs the JIT compiler in plain Node (see library.mjs).
+import "@angular/compiler";
+import { parseMessage } from "@openuidev/angular-lang";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildActionUserMessage, displayText } from "../src/app/shell/actions.ts";

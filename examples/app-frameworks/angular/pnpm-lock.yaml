@@ -41,9 +41,6 @@ importers:
       '@openuidev/angular-lang':
         specifier: link:../../../packages/angular-lang
         version: link:../../../packages/angular-lang
-      '@openuidev/lang-core':
-        specifier: link:../../../packages/lang-core
-        version: link:../../../packages/lang-core
       '@spartan-ng/brain':
         specifier: 1.11.2
         version: 1.11.2(b4f9738815f820c42e1d74335cdafed0)

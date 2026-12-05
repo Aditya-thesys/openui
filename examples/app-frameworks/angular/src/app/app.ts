@@ -7,11 +7,7 @@ import {
   viewChild,
 } from "@angular/core";
 import { Chat } from "@ai-sdk/angular";
-import { NgIcon, provideIcons } from "@ng-icons/core";
-import { lucideCircleAlert, lucideRotateCw } from "@ng-icons/lucide";
 import type { ActionEvent } from "@openuidev/angular-lang";
-import { HlmAlertImports } from "@spartan-ng/helm/alert";
-import { HlmButton } from "@spartan-ng/helm/button";
 import {
   DefaultChatTransport,
   type DynamicToolUIPart,
@@ -22,78 +18,96 @@ import {
 import { displayText, runChatAction } from "./shell/actions";
 import { AssistantMessage } from "./shell/assistant-message";
 import { Composer } from "./shell/composer";
-import { Header } from "./shell/header";
+import { NewChatButton } from "./shell/new-chat-button";
+import { Starters } from "./shell/starters";
 import { loadMessages, saveMessages } from "./shell/storage";
-import { Welcome } from "./shell/welcome";
+import { ThemeToggle } from "./shell/theme-toggle";
+import { Working } from "./shell/working";
 
+/**
+ * The chat shell: a left rail (New chat, theme) beside a rounded panel with the thread title, the
+ * 728px message column and the pill composer. On phones the rail becomes a top bar.
+ */
 @Component({
   selector: "app-root",
-  imports: [AssistantMessage, Composer, Header, HlmAlertImports, HlmButton, NgIcon, Welcome],
-  providers: [provideIcons({ lucideCircleAlert, lucideRotateCw })],
+  imports: [AssistantMessage, Composer, NewChatButton, Starters, ThemeToggle, Working],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: "flex h-dvh flex-col bg-background text-foreground" },
+  host: { class: "flex h-dvh bg-app text-foreground" },
   template: `
-    <app-header (newChat)="newChat()" />
+    <nav class="hidden w-16 shrink-0 flex-col items-center gap-3 pt-4 sm:flex" aria-label="Chat">
+      <app-new-chat-button (pressed)="newChat()" />
+      <app-theme-toggle />
+    </nav>
 
-    <main #scroller class="flex min-h-0 flex-1 flex-col overflow-y-auto" (scroll)="onScroll()">
-      <div class="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6">
-        @if (!chat.messages.length) {
-          <app-welcome (pick)="send($event)" />
-        }
-        @for (message of chat.messages; track message.id; let last = $last) {
-          @if (message.role === "user") {
-            <div class="flex justify-end" data-role="user">
-              <div
-                class="bg-primary text-primary-foreground max-w-[85%] rounded-2xl rounded-br-md px-4 py-2.5 text-sm break-words whitespace-pre-wrap"
-                [textContent]="userText(message)"
-              ></div>
+    <div
+      class="bg-background flex min-w-0 flex-1 flex-col overflow-hidden sm:my-1 sm:me-1 sm:rounded-2xl"
+    >
+      <header class="flex h-14 shrink-0 items-center gap-2 px-4">
+        <span class="flex-1 truncate sm:hidden">OpenUI + Angular</span>
+        <h1 class="hidden flex-1 truncate px-12 text-center text-sm sm:block">{{ title() }}</h1>
+        <div class="flex items-center gap-2 sm:hidden">
+          <app-theme-toggle />
+          <app-new-chat-button (pressed)="newChat()" />
+        </div>
+      </header>
+
+      <main #scroller class="flex min-h-0 flex-1 flex-col overflow-y-auto" (scroll)="onScroll()">
+        <div class="mx-auto flex w-full max-w-[760px] flex-1 flex-col gap-10 px-4 pt-2 pb-10">
+          @if (!chat.messages.length) {
+            <div class="flex flex-1 flex-col items-center justify-center gap-2 text-center">
+              <p class="text-2xl font-semibold">OpenUI + Angular</p>
+              <p class="text-muted-foreground">
+                Answers stream in as interactive UI: charts, tables, forms and more.
+              </p>
             </div>
-          } @else {
-            <app-assistant-message
-              data-role="assistant"
-              [text]="textOf(message)"
-              [tools]="toolsOf(message)"
-              [streaming]="last && busy()"
-              (action)="onAction($event)"
-            />
           }
-        }
-        @if (chat.status === "submitted" && lastIsUser()) {
-          <div class="text-muted-foreground flex items-center gap-2 text-sm" role="status">
-            <span class="flex gap-1" aria-hidden="true">
-              <span class="bg-muted-foreground/60 size-1.5 animate-bounce rounded-full"></span>
-              <span
-                class="bg-muted-foreground/60 size-1.5 animate-bounce rounded-full [animation-delay:150ms]"
-              ></span>
-              <span
-                class="bg-muted-foreground/60 size-1.5 animate-bounce rounded-full [animation-delay:300ms]"
-              ></span>
-            </span>
-            Thinking…
-          </div>
-        }
-        @if (chat.error) {
-          <div hlmAlert variant="destructive" data-testid="chat-error">
-            <ng-icon name="lucideCircleAlert" aria-hidden="true" />
-            <h4 hlmAlertTitle>Something went wrong</h4>
-            <p hlmAlertDescription class="break-words">{{ errorText() }}</p>
-            <div hlmAlertAction>
-              <button hlmBtn variant="outline" size="sm" type="button" (click)="retry()">
-                <ng-icon name="lucideRotateCw" data-icon="inline-start" />
+          @for (message of chat.messages; track message.id; let last = $last) {
+            @if (message.role === "user") {
+              <div class="flex justify-end" data-role="user">
+                <div
+                  class="bg-ink text-ink-foreground max-w-[75%] rounded-[20px] px-4 py-2 text-sm leading-[21px] break-words whitespace-pre-wrap"
+                  [textContent]="userText(message)"
+                ></div>
+              </div>
+            } @else {
+              <app-assistant-message
+                data-role="assistant"
+                [text]="textOf(message)"
+                [tools]="toolsOf(message)"
+                [streaming]="last && busy()"
+                (action)="onAction($event)"
+              />
+            }
+          }
+          @if (busy() && lastIsUser()) {
+            <app-working />
+          }
+          @if (chat.error) {
+            <div
+              class="bg-destructive/12 text-danger flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-4 py-3 text-sm"
+              role="alert"
+              data-testid="chat-error"
+            >
+              <span class="min-w-0 flex-1 break-words">{{ errorText() }}</span>
+              <button
+                type="button"
+                class="focus-visible:ring-ring shrink-0 rounded-md font-medium underline underline-offset-4 outline-none focus-visible:ring-3"
+                (click)="retry()"
+              >
                 Retry
               </button>
             </div>
-          </div>
-        }
-      </div>
-    </main>
+          }
+        </div>
+      </main>
 
-    <div class="shrink-0 px-4 pt-2 pb-4">
-      <div class="mx-auto w-full max-w-3xl">
-        <app-composer [busy]="busy()" (send)="send($event)" (stop)="chat.stop()" />
-        <p class="text-muted-foreground mt-2 text-center text-xs">
-          Generated UI can be wrong. Check important information.
-        </p>
+      <div class="shrink-0 px-4 pb-4 sm:pb-5">
+        <div class="mx-auto flex w-full max-w-[728px] flex-col gap-3">
+          @if (!chat.messages.length) {
+            <app-starters (pick)="send($event)" />
+          }
+          <app-composer [busy]="busy()" (send)="send($event)" (stop)="chat.stop()" />
+        </div>
       </div>
     </div>
   `,
@@ -107,6 +121,11 @@ export class App {
     () => this.chat.status === "submitted" || this.chat.status === "streaming",
   );
   protected readonly lastIsUser = computed(() => this.chat.messages.at(-1)?.role === "user");
+  /** The thread title: the first user message. */
+  protected readonly title = computed(() => {
+    const first = this.chat.messages.find((message) => message.role === "user");
+    return first ? this.userText(first) : "";
+  });
   /** The server answers errors as JSON ({ error }); show its message, not the raw body. */
   protected readonly errorText = computed(() => {
     const message = this.chat.error?.message ?? "";

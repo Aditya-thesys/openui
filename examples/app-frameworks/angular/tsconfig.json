@@ -7,6 +7,7 @@
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
     "isolatedModules": true,
+    "rewriteRelativeImportExtensions": true,
     "experimentalDecorators": true,
     "importHelpers": true,
     "target": "ES2022",
@@ -14,8 +15,6 @@
     "paths": {
       "@angular/core": ["./node_modules/@angular/core"],
       "@angular/common": ["./node_modules/@angular/common"],
-      "@openuidev/lang-core": ["./node_modules/@openuidev/lang-core"],
-      "@openuidev/lang-core/*": ["./node_modules/@openuidev/lang-core/*"],
       "zod": ["./node_modules/zod"],
       "zod/*": ["./node_modules/zod/*"],
       "@spartan-ng/helm/button": ["./libs/ui/button/src/index.ts"],

@@ -1,6 +1,6 @@
 package contract
 
-import com.openui.compose.OpenUIObject
+import com.openui.lang.OpenUIObject
 import com.openui.lang.mergeStatements
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.Test

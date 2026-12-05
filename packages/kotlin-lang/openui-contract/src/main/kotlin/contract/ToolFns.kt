@@ -1,9 +1,9 @@
 // The scenarios' tool bodies (`returns: {fnSource}`), ported by hand from their JavaScript (PORTING.md section 1).
 package contract
 
-import com.openui.compose.OpenUIArray
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIArray
+import com.openui.lang.OpenUIObject
+import com.openui.lang.OpenUIValue
 
 object ToolFns {
     private fun a(args: OpenUIValue, vararg path: String): OpenUIValue? {

@@ -473,7 +473,6 @@ export function createRendererRuntime(options: RendererOptions): RendererRuntime
     },
     getParseResult: () => last?.result ?? null,
     setRenderError(owner, failure) {
-      // Skip during streaming — render errors are transient and onError won't fire until streaming stops
       if (reporter.setRenderError(owner, failure, !!last?.inputStreaming)) renderErrorsChanged();
     },
     reportOnServer() {

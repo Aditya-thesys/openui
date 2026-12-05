@@ -59,8 +59,8 @@ interface ErrorReporter {
    */
   report(input: ErrorInput, onError: ((errors: OpenUIError[]) => void) | undefined): void;
   /**
-   * Record or clear a boundary's render failure. A failure while streaming is not reported; it
-   * only marks the boundary. True when the reported list changes.
+   * Record or clear a boundary's render failure. A failure while streaming is not recorded. True
+   * when the recorded failures change.
    */
   setRenderError(owner: object, failure: RenderFailure | null, isStreaming: boolean): boolean;
   clearRenderErrors(): void;
@@ -68,15 +68,11 @@ interface ErrorReporter {
 
 export function createErrorReporter(): ErrorReporter {
   let lastErrorKey = "";
-  // One render error per element boundary, listed after the runtime errors.
+  // One render error per element boundary, listed after the runtime errors, and only for a
+  // settled commit: react-lang's boundary retries a failed element after the commit's effects
+  // (queries registered, defaults set), so a failure that only lasts until then never reaches
+  // onError.
   const renderErrors = new Map<object, OpenUIError>();
-  // Boundaries that failed while streaming and have not rendered since.
-  const failedWhileStreaming = new Set<object>();
-  // Render errors of those boundaries' first attempts after the stream. react-lang's boundary
-  // retries a failed element after the commit's effects (queries registered, defaults set), so
-  // a failure that only lasts until then never reaches onError. These are listed only once no
-  // commit registers a query the render read before it existed.
-  const afterStream = new Set<object>();
 
   return {
     report(input, onError) {
@@ -118,10 +114,7 @@ export function createErrorReporter(): ErrorReporter {
       }
 
       errors.push(...input.runtimeErrors);
-      for (const [owner, error] of renderErrors) {
-        if (input.settled || !afterStream.has(owner)) errors.push(error);
-      }
-      if (input.settled) afterStream.clear();
+      if (input.settled) errors.push(...renderErrors.values());
       errors.push(...(input.queryErrors ?? []));
 
       const errorKey = JSON.stringify(errors);
@@ -136,17 +129,7 @@ export function createErrorReporter(): ErrorReporter {
     },
 
     setRenderError(owner, failure, isStreaming) {
-      if (!failure) {
-        failedWhileStreaming.delete(owner);
-        afterStream.delete(owner);
-        return renderErrors.delete(owner);
-      }
-      if (isStreaming) {
-        failedWhileStreaming.add(owner);
-        afterStream.delete(owner);
-        return renderErrors.delete(owner);
-      }
-      if (failedWhileStreaming.delete(owner)) afterStream.add(owner);
+      if (!failure || isStreaming) return renderErrors.delete(owner);
       const error = renderErrorOf(failure);
       if (renderErrors.get(owner)?.message === error.message) return false;
       renderErrors.set(owner, error);
@@ -155,8 +138,6 @@ export function createErrorReporter(): ErrorReporter {
 
     clearRenderErrors() {
       renderErrors.clear();
-      failedWhileStreaming.clear();
-      afterStream.clear();
     },
   };
 }

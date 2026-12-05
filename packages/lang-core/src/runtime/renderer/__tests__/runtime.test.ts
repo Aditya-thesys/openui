@@ -491,6 +491,52 @@ describe("render errors re-report", () => {
     });
   });
 
+  // A stored message is rendered once with isStreaming false: its first render reads a query
+  // reference before the commit registers the query, as a streamed one does.
+  describe("an element of a stored message", () => {
+    const program = 'root = Stack([t])\nq = Query("load", {}, {n: 0})\nt = Text("n=" + q.n)';
+    const nullRead = {
+      component: "Text",
+      error: new TypeError("Cannot read properties of null (reading 'n')"),
+    };
+    function start() {
+      const lists: string[][] = [];
+      const rt = create(
+        { onError: (errors) => lists.push(errors.map((e) => e.code)) },
+        { current: { load: () => new Promise(() => {}) } },
+      );
+      const owner = {};
+      rt.render(program, false);
+      rt.mount();
+      rt.setRenderError(owner, nullRead);
+      rt.commit(); // registers the query
+      return { rt, owner, lists };
+    }
+
+    it("is not reported when it fails before the commit registers its query and then renders", async () => {
+      const { rt, owner, lists } = start();
+      await flush();
+      rt.render(program, false); // the port renders again for the registered query
+      rt.setRenderError(owner, null);
+      rt.commit();
+      await flush();
+      expect(lists.some((list) => list.includes("render-error"))).toBe(false);
+      rt.unmount();
+    });
+
+    it("is reported when it still fails once the query is registered", async () => {
+      const { rt, owner, lists } = start();
+      await flush();
+      expect(lists.at(-1) ?? []).toEqual([]);
+      rt.render(program, false);
+      rt.setRenderError(owner, nullRead);
+      rt.commit();
+      await flush();
+      expect(lists.at(-1)).toEqual(["render-error"]);
+      rt.unmount();
+    });
+  });
+
   it("an unmounted runtime reports nothing", async () => {
     const onError = vi.fn();
     const msg = createHeadlessRenderer({ onError });

@@ -1,10 +1,8 @@
-<script lang="ts"></script>
+<script lang="ts">
+  import LoaderIcon from "@lucide/svelte/icons/loader-circle";
+</script>
 
-<div class="text-muted-foreground flex items-center gap-2 text-sm" role="status" aria-live="polite">
-  <span class="flex gap-1" aria-hidden="true">
-    <span class="size-1.5 animate-bounce rounded-full bg-current [animation-delay:-0.3s]"></span>
-    <span class="size-1.5 animate-bounce rounded-full bg-current [animation-delay:-0.15s]"></span>
-    <span class="size-1.5 animate-bounce rounded-full bg-current"></span>
-  </span>
-  Thinking…
+<div class="text-muted-foreground flex items-center gap-1.5 text-sm" role="status" aria-live="polite">
+  <LoaderIcon class="size-3.5 animate-spin" aria-hidden="true" />
+  Working
 </div>

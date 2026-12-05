@@ -1,32 +1,17 @@
 import { createLibrary, defineComponent, type PromptOptions } from "@openuidev/svelte-lang";
-import Button from "./components/Button.svelte";
-import Callout from "./components/Callout.svelte";
-import Card from "./components/Card.svelte";
-import Chart from "./components/Chart.svelte";
-import Form from "./components/Form.svelte";
-import Input from "./components/Input.svelte";
-import Row from "./components/Row.svelte";
-import Select from "./components/Select.svelte";
-import Stack from "./components/Stack.svelte";
-import Stat from "./components/Stat.svelte";
-import Table from "./components/Table.svelte";
-import TextContent from "./components/TextContent.svelte";
-import Textarea from "./components/Textarea.svelte";
-import {
-  ButtonSchema,
-  CalloutSchema,
-  CardSchema,
-  ChartSchema,
-  FormSchema,
-  InputSchema,
-  RowSchema,
-  SelectSchema,
-  StackSchema,
-  StatSchema,
-  TableSchema,
-  TextareaSchema,
-  TextContentSchema,
-} from "./schemas";
+import Button, { schema as ButtonSchema } from "./components/Button.svelte";
+import Callout, { schema as CalloutSchema } from "./components/Callout.svelte";
+import Card, { schema as CardSchema } from "./components/Card.svelte";
+import Chart, { schema as ChartSchema } from "./components/Chart.svelte";
+import Form, { schema as FormSchema } from "./components/Form.svelte";
+import Input, { schema as InputSchema } from "./components/Input.svelte";
+import Row, { schema as RowSchema } from "./components/Row.svelte";
+import Select, { schema as SelectSchema } from "./components/Select.svelte";
+import Stack, { schema as StackSchema } from "./components/Stack.svelte";
+import Stat, { schema as StatSchema } from "./components/Stat.svelte";
+import Table, { schema as TableSchema } from "./components/Table.svelte";
+import TextContent, { schema as TextContentSchema } from "./components/TextContent.svelte";
+import Textarea, { schema as TextareaSchema } from "./components/Textarea.svelte";
 
 /** The components the model may use. Built once at module scope and shared by every message. */
 export const library = createLibrary({

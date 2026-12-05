@@ -14,7 +14,7 @@
 </script>
 
 <DropdownMenu.Root>
-  <DropdownMenu.Trigger class={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Change theme">
+  <DropdownMenu.Trigger class={buttonVariants({ variant: "ghost", size: "icon-sm", class: "rounded-full" })} aria-label="Change theme">
     <SunIcon class="size-4 dark:hidden" />
     <MoonIcon class="hidden size-4 dark:block" />
   </DropdownMenu.Trigger>

@@ -1,7 +1,6 @@
 <script lang="ts">
   import ArrowUpIcon from "@lucide/svelte/icons/arrow-up";
   import SquareIcon from "@lucide/svelte/icons/square";
-  import { Button } from "$lib/components/ui/button";
 
   let {
     busy,
@@ -35,12 +34,8 @@
   }
 </script>
 
-<form
-  class="bg-card focus-within:border-ring focus-within:ring-ring/50 flex items-end gap-2 rounded-2xl border p-2 shadow-sm transition-shadow focus-within:ring-3"
-  onsubmit={(event) => {
-    event.preventDefault();
-    submit();
-  }}
+<div
+  class="bg-background flex min-h-14 items-end gap-2 rounded-[28px] border border-transparent py-[11px] pr-3 pl-6 shadow-(--composer-shadow)"
 >
   <label for="composer" class="sr-only">Message</label>
   <textarea
@@ -49,16 +44,27 @@
     bind:value
     {onkeydown}
     rows={1}
-    placeholder="Ask anything…"
-    class="placeholder:text-muted-foreground max-h-[200px] min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-base outline-none sm:text-sm"
+    placeholder="Ask anything..."
+    class="placeholder:text-muted-foreground max-h-[200px] min-h-8 flex-1 resize-none self-center bg-transparent py-1 text-[15px] leading-6 outline-none"
   ></textarea>
   {#if busy}
-    <Button type="button" size="icon" variant="secondary" class="rounded-xl" onclick={onStop} aria-label="Stop">
-      <SquareIcon class="fill-current" />
-    </Button>
+    <button
+      type="button"
+      class="bg-ink text-ink-foreground focus-visible:ring-ring grid size-8 shrink-0 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+      onclick={onStop}
+      aria-label="Stop"
+    >
+      <SquareIcon class="size-3 fill-current" aria-hidden="true" />
+    </button>
   {:else}
-    <Button type="submit" size="icon" class="rounded-xl" disabled={!value.trim()} aria-label="Send">
-      <ArrowUpIcon />
-    </Button>
+    <button
+      type="button"
+      class="bg-ink text-ink-foreground focus-visible:ring-ring grid size-8 shrink-0 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+      disabled={!value.trim()}
+      onclick={submit}
+      aria-label="Send"
+    >
+      <ArrowUpIcon class="size-4" aria-hidden="true" />
+    </button>
   {/if}
-</form>
+</div>

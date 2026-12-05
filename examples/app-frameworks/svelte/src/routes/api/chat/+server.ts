@@ -2,7 +2,6 @@ import { env } from "$env/dynamic/private";
 import { library, promptOptions } from "$lib/openui/library";
 import { tools } from "$lib/tools";
 import { createOpenAI } from "@ai-sdk/openai";
-import { generateSystemPrompt } from "@openuidev/lang-core";
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
@@ -54,10 +53,7 @@ function getModel() {
 
 // The full prompt generated from the component library: syntax, every component's signature,
 // and the examples. It asks for `root = Stack(...)` first, so the UI shell streams in first.
-const systemPrompt = generateSystemPrompt({
-  library: library.toSpec(),
-  promptOptions,
-});
+const systemPrompt = library.prompt(promptOptions);
 
 export const POST: RequestHandler = async ({ request }) => {
   const model = getModel();

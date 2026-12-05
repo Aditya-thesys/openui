@@ -15,7 +15,6 @@
   "dependencies": {
     "@ai-sdk/openai": "^4.0.129",
     "@ai-sdk/svelte": "^5.0.190",
-    "@openuidev/lang-core": "link:../../../packages/lang-core",
     "@openuidev/svelte-lang": "link:../../../packages/svelte-lang",
     "ai": "^7.1.0",
     "dompurify": "^3.5.1",
@@ -24,7 +23,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@fontsource-variable/inter": "^5.3.0",
     "@lucide/svelte": "^1.87.0",
     "@openuidev/cli": "0.6.3",
     "@sveltejs/adapter-auto": "^7.0.1",

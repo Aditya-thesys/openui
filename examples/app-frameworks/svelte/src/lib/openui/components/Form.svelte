@@ -1,3 +1,17 @@
+<script module lang="ts">
+  import { z } from "zod/v4";
+  import { schema as ButtonSchema } from "./Button.svelte";
+  import { schema as InputSchema } from "./Input.svelte";
+  import { schema as SelectSchema } from "./Select.svelte";
+  import { schema as TextareaSchema } from "./Textarea.svelte";
+
+  export const schema = z.object({
+    name: z.string(),
+    fields: z.array(z.union([InputSchema, SelectSchema, TextareaSchema])),
+    buttons: z.array(ButtonSchema),
+  });
+</script>
+
 <script lang="ts">
   import {
     createFormValidation,
@@ -5,9 +19,8 @@
     setFormValidationContext,
     type ComponentRenderProps,
   } from "@openuidev/svelte-lang";
-  import type { FormSchema } from "../schemas";
 
-  let { props, renderNode }: ComponentRenderProps<typeof FormSchema> = $props();
+  let { props, renderNode }: ComponentRenderProps<typeof schema> = $props();
 
   // Fields register their rules here; a primary Button validates the whole form before it submits.
   setFormValidationContext(createFormValidation());
@@ -15,7 +28,14 @@
   setFormNameContext(() => props.name);
 </script>
 
-<div data-openui="Form" role="form" aria-label={props.name} class="flex min-w-0 flex-col gap-5">
+<!-- The buttons run the actions, so the browser never submits the form itself. -->
+<form
+  data-openui="Form"
+  aria-label={props.name}
+  novalidate
+  class="flex min-w-0 flex-col gap-5"
+  onsubmit={(event) => event.preventDefault()}
+>
   <div class="flex flex-col gap-4">
     {@render renderNode(props.fields)}
   </div>
@@ -24,4 +44,4 @@
       {@render renderNode(props.buttons)}
     </div>
   {/if}
-</div>
+</form>

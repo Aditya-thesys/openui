@@ -59,7 +59,7 @@
   }
 </script>
 
-<div data-role="assistant" class="flex min-w-0 flex-col gap-3">
+<div data-role="assistant" class="flex min-w-0 flex-col gap-4">
   {#each toolCalls as call (call.id)}
     <ToolCall name={call.name} state={call.state} input={call.input} output={call.output} errorText={call.errorText} />
   {/each}

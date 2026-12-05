@@ -1,3 +1,13 @@
+<script module lang="ts">
+  import { z } from "zod/v4";
+
+  export const schema = z.object({
+    variant: z.enum(["info", "success", "warning", "error"]),
+    title: z.string(),
+    description: z.string().optional(),
+  });
+</script>
+
 <script lang="ts">
   import type { ComponentRenderProps } from "@openuidev/svelte-lang";
   import CircleAlertIcon from "@lucide/svelte/icons/circle-alert";
@@ -6,30 +16,27 @@
   import TriangleAlertIcon from "@lucide/svelte/icons/triangle-alert";
   import * as Alert from "$lib/components/ui/alert";
   import { cn } from "$lib/utils";
-  import type { CalloutSchema } from "../schemas";
 
-  let { props }: ComponentRenderProps<typeof CalloutSchema> = $props();
+  let { props }: ComponentRenderProps<typeof schema> = $props();
 
   const styles = {
-    info: { icon: InfoIcon, class: "border-sky-500/30 bg-sky-500/5 *:[svg]:text-sky-600 dark:*:[svg]:text-sky-400" },
-    success: {
-      icon: CircleCheckIcon,
-      class: "border-emerald-500/30 bg-emerald-500/5 *:[svg]:text-emerald-600 dark:*:[svg]:text-emerald-400",
-    },
-    warning: {
-      icon: TriangleAlertIcon,
-      class: "border-amber-500/40 bg-amber-500/5 *:[svg]:text-amber-600 dark:*:[svg]:text-amber-400",
-    },
-    error: { icon: CircleAlertIcon, class: "border-destructive/40 bg-destructive/5 *:[svg]:text-destructive" },
+    info: { icon: InfoIcon, class: "*:[svg]:text-chart-1" },
+    success: { icon: CircleCheckIcon, class: "*:[svg]:text-success" },
+    warning: { icon: TriangleAlertIcon, class: "*:[svg]:text-chart-3" },
+    error: { icon: CircleAlertIcon, class: "*:[svg]:text-danger" },
   } as const;
 
   const style = $derived(styles[props.variant] ?? styles.info);
 </script>
 
-<Alert.Root data-openui="Callout" class={cn(style.class)} role={props.variant === "error" ? "alert" : "status"}>
+<Alert.Root
+  data-openui="Callout"
+  class={cn("bg-muted rounded-[12px] border px-3 py-2.5 text-base", style.class)}
+  role={props.variant === "error" ? "alert" : "status"}
+>
   <style.icon aria-hidden="true" />
-  <Alert.Title>{props.title}</Alert.Title>
+  <Alert.Title class="text-base font-semibold">{props.title}</Alert.Title>
   {#if props.description}
-    <Alert.Description>{props.description}</Alert.Description>
+    <Alert.Description class="text-muted-foreground text-base">{props.description}</Alert.Description>
   {/if}
 </Alert.Root>

@@ -1,10 +1,20 @@
+<script module lang="ts">
+  import { z } from "zod/v4";
+
+  export const schema = z.object({
+    type: z.enum(["bar", "line", "area", "pie"]),
+    labels: z.array(z.string()),
+    series: z.array(z.object({ name: z.string(), values: z.array(z.number()) })),
+    title: z.string().optional(),
+  });
+</script>
+
 <script lang="ts">
   import type { ComponentRenderProps } from "@openuidev/svelte-lang";
   import { AreaChart, BarChart, LineChart, PieChart } from "layerchart";
   import * as ChartUI from "$lib/components/ui/chart";
-  import type { ChartSchema } from "../schemas";
 
-  let { props }: ComponentRenderProps<typeof ChartSchema> = $props();
+  let { props }: ComponentRenderProps<typeof schema> = $props();
 
   const color = (i: number) => `var(--chart-${(i % 5) + 1})`;
 
@@ -44,7 +54,7 @@
 
 <figure data-openui="Chart" class="flex min-w-0 flex-col gap-3">
   {#if props.title}
-    <figcaption class="text-sm font-medium">{props.title}</figcaption>
+    <figcaption class="text-lg leading-tight font-semibold">{props.title}</figcaption>
   {/if}
   {#if ready}
     {#if props.type === "pie"}
@@ -65,7 +75,10 @@
         </PieChart>
       </ChartUI.Container>
     {:else}
-      <ChartUI.Container {config} class="aspect-auto h-64 w-full">
+      <ChartUI.Container
+        {config}
+        class="aspect-auto h-64 w-full [&_.lc-axis-tick-label]:fill-muted-foreground [&_.lc-grid-y-rule]:[stroke-dasharray:3_3]"
+      >
         {#if props.type === "line"}
           <LineChart data={rows} x="label" series={seriesDefs} axis grid={{ y: true, x: false }} points>
             {#snippet tooltip()}
@@ -104,8 +117,8 @@
         {/if}
       </ChartUI.Container>
     {/if}
-    {#if legend.length > 1}
-      <ul class="text-muted-foreground flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
+    {#if legend.length > 0}
+      <ul class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
         {#each legend as item, i (i)}
           <li class="flex items-center gap-1.5">
             <span class="size-2.5 shrink-0 rounded-[3px]" style:background={item.color} aria-hidden="true"></span>

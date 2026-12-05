@@ -22,23 +22,14 @@
 
   let { props, renderNode }: ComponentRenderProps<typeof schema> = $props();
 
-  // Fields register their rules here; a primary Button validates the whole form before it submits.
+  // Fields register their rules here; a primary Button validates them before it submits
   setFormValidationContext(createFormValidation());
-  // Field values are stored under this form's name and sent along with the action.
+  // Field values are stored under the form's name and sent with the action
   setFormNameContext(() => props.name);
 </script>
 
-<!-- The buttons run the actions, so the browser never submits the form itself. -->
-<form
-  data-openui="Form"
-  aria-label={props.name}
-  novalidate
-  class="flex min-w-0 flex-col gap-5"
-  onsubmit={(event) => event.preventDefault()}
->
-  <div class="flex flex-col gap-4">
-    {@render renderNode(props.fields)}
-  </div>
+<form novalidate class="flex flex-col gap-4" onsubmit={(event) => event.preventDefault()}>
+  {@render renderNode(props.fields)}
   {#if props.buttons?.length}
     <div class="flex flex-wrap gap-2">
       {@render renderNode(props.buttons)}

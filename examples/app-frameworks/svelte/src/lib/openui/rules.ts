@@ -1,9 +1,6 @@
 import { z } from "zod/v4";
 
-/**
- * Validation rules shared by the form fields (Input, Select, Textarea),
- * e.g. { required: true, email: true, minLength: 5 }.
- */
+// Validation rules shared by Input, Select and Textarea, e.g. {required: true, email: true}
 export const rulesSchema = z
   .object({
     required: z.boolean().optional(),

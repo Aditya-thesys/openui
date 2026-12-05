@@ -1,22 +1,6 @@
 # OpenUI + Svelte
 
-A chat app where the model answers with live Svelte components: cards, stat tiles, charts, tables and forms that render while the response streams in. Built with [`@openuidev/svelte-lang`](../../../packages/svelte-lang/). The chat has the same look as the React example (rail and panel, pill composer, starter chips), themed through the shadcn variables.
-
-## Kit
-
-- [SvelteKit](https://svelte.dev/docs/kit) for the app and the `/api/chat` endpoint
-- [AI SDK](https://ai-sdk.dev) (`ai`, [`@ai-sdk/svelte`](https://ai-sdk.dev/docs/getting-started/svelte) `Chat`) for chat state, streaming and tools
-- [shadcn-svelte](https://shadcn-svelte.com) components (copied into `src/lib/components/ui`) on [Tailwind CSS v4](https://tailwindcss.com), with charts by [LayerChart](https://layerchart.com)
-- [`@openuidev/svelte-lang`](../../../packages/svelte-lang/README.md) to define the component library, generate the system prompt and render OpenUI Lang
-
-## How it works
-
-1. The user sends a message, or clicks a starter.
-2. `src/routes/api/chat/+server.ts` streams the answer with the AI SDK. The system prompt comes from `library.prompt()`, so the model knows every component and its arguments.
-3. The model writes OpenUI Lang, `root = Stack(...)` first, then the children.
-4. `<Renderer>` from `@openuidev/svelte-lang` parses the stream and renders the components as each line arrives.
-5. Buttons send follow-up turns. A form's primary button validates the fields first, then sends the form values with the message.
-6. Tool calls (weather, stock prices, web search, all mocked) show as rows with their input and output.
+A chat app where the model answers with live Svelte components (cards, stats, tables, charts, forms) that render while the response streams in. Built with SvelteKit, the [AI SDK](https://ai-sdk.dev) `Chat` class, [shadcn-svelte](https://shadcn-svelte.com) and [`@openuidev/svelte-lang`](../../../packages/svelte-lang/README.md).
 
 ## Prerequisites
 
@@ -58,37 +42,16 @@ Open [http://localhost:5173](http://localhost:5173). The dev server uses `PORT` 
 
 ```
 src/
-├── app.css                      # Tailwind + shadcn-svelte theme (light and dark)
-├── app.html                     # Applies the saved theme before first paint
 ├── routes/
-│   ├── +page.svelte             # Chat: AI SDK Chat, rail + panel layout, messages, actions, errors
-│   ├── +layout.svelte           # Global styles, follows the OS theme
-│   └── api/chat/+server.ts      # Streams the model's answer with tools
+│   ├── +page.svelte             # The chat page
+│   └── api/chat/+server.ts      # Picks the provider and streams the answer
 └── lib/
+    ├── chat/                    # Messages, composer and the action handler
     ├── openui/
     │   ├── library.ts           # The component library and prompt options
-    │   ├── rules.ts             # Validation rules shared by the form fields
     │   └── components/          # One .svelte file per component; each exports its own schema
-    ├── chat/                    # Chat UI: new chat, starter chips, messages, tool calls, composer
-    ├── components/ui/           # shadcn-svelte components
-    └── tools.ts                 # Mock tools: get_weather, get_stock_price, search_web
+    └── components/ui/           # shadcn-svelte components
 ```
-
-## Components
-
-| Component                                          | Use                                     |
-| :------------------------------------------------- | :-------------------------------------- |
-| `Stack(children, gap?)`                            | Root, vertical layout                   |
-| `Row(children)`                                    | Stat tiles, Buttons or Cards side by side |
-| `Card(title, children, description?)`              | Group related content                   |
-| `TextContent(text)`                                | Markdown text                           |
-| `Callout(variant, title, description?)`            | Info, success, warning or error message |
-| `Stat(label, value, change?, trend?)`              | KPI tile                                |
-| `Table(columns, rows, caption?)`                   | Data table                              |
-| `Chart(type, labels, series, title?)`              | bar, line, area or pie chart            |
-| `Form(name, fields, buttons)`                      | Form with validation                    |
-| `Input`, `Select`, `Textarea`                      | Form fields with `rules`                |
-| `Button(label, action?, variant?)`                 | Runs an action, e.g. `@ToAssistant("...")` |
 
 ## Add a component
 

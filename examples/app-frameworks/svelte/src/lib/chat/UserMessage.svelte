@@ -1,17 +1,13 @@
 <script lang="ts">
+  import { parseMessage } from "@openuidev/svelte-lang";
   import type { UIMessage } from "ai";
-  import { messageText } from "./message-text";
 
   let { message }: { message: UIMessage } = $props();
 
-  const text = $derived(messageText(message));
+  // An action turn also carries a `]]>openui:context` part with the form state: show only the message
+  const text = $derived(parseMessage(message.parts.map((part) => (part.type === "text" ? part.text : "")).join("")).content);
 </script>
 
-<div class="flex justify-end">
-  <div
-    data-role="user"
-    class="bg-ink text-ink-foreground max-w-[75%] rounded-[20px] px-4 py-2 text-sm leading-[21px] break-words whitespace-pre-wrap"
-  >
-    {text}
-  </div>
+<div data-role="user" class="bg-primary text-primary-foreground max-w-[80%] self-end rounded-lg px-3 py-2 text-sm whitespace-pre-wrap">
+  {text}
 </div>

@@ -13,7 +13,7 @@ import Table, { schema as TableSchema } from "./components/Table.svelte";
 import TextContent, { schema as TextContentSchema } from "./components/TextContent.svelte";
 import Textarea, { schema as TextareaSchema } from "./components/Textarea.svelte";
 
-/** The components the model may use. Built once at module scope and shared by every message. */
+// The components the model may use
 export const library = createLibrary({
   root: "Stack",
   components: [
@@ -101,6 +101,7 @@ export const library = createLibrary({
 });
 
 export const promptOptions: PromptOptions = {
+  bindings: true,
   preamble:
     "You are a helpful assistant that answers with interactive UI. Every reply is an OpenUI Lang program: use cards, stats, tables, charts and forms to make answers easy to scan, and keep the text short.",
   additionalRules: [
@@ -110,7 +111,6 @@ export const promptOptions: PromptOptions = {
     "Chart labels and every series' values must have the same length.",
     "In forms, every field has a name and a label; required fields use rules, e.g. {required: true}.",
     'End with 2 or 3 follow-up suggestions as Buttons with @ToAssistant("...") in a Row.',
-    "Use the tools for weather, stock prices and web searches instead of guessing.",
   ],
   examples: [
     `User: How did sales do last month?

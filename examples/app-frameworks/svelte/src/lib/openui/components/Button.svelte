@@ -25,15 +25,14 @@
   const validation = getFormValidation();
 
   const variants = { primary: "default", secondary: "secondary", outline: "outline" } as const;
-  const variant = $derived(props.variant ?? "primary");
 
-  // At runtime the action prop holds the evaluated action plan (its JSON type is the legacy shape).
+  // The action prop holds the evaluated action plan at runtime
   const isActionPlan = (value: unknown): value is ActionPlan =>
     typeof value === "object" && value !== null && "steps" in value && Array.isArray(value.steps);
 
   function onclick() {
-    // A primary button in a Form validates the form first when its action sends or changes data.
-    if (validation && variant === "primary") {
+    // A primary button in a Form validates the form first when its action sends or changes data
+    if (validation && (props.variant ?? "primary") === "primary") {
       const needsValidation =
         !isActionPlan(props.action) ||
         props.action.steps.some(
@@ -50,11 +49,8 @@
 
 <Button
   data-openui="Button"
-  variant={variants[variant] ?? "default"}
-  class={[
-    "h-auto min-h-9 max-w-full min-w-0 rounded-lg px-2.5 py-[7px] text-left text-base font-normal whitespace-normal",
-    variant !== "primary" && "border-input dark:border-input hover:bg-muted bg-transparent shadow-none dark:bg-transparent",
-  ]}
+  variant={variants[props.variant ?? "primary"]}
+  class="h-auto min-h-9 whitespace-normal"
   disabled={ui.isStreaming}
   {onclick}
 >

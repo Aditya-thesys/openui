@@ -13,30 +13,17 @@
   import * as Table from "$lib/components/ui/table";
 
   let { props }: ComponentRenderProps<typeof schema> = $props();
-
-  const isNumeric = (value: unknown) =>
-    typeof value === "number" || (typeof value === "string" && /^[-+$€£]?[\d,.]+[%kKmMbB]?$/.test(value.trim()));
-  // Right-align a column when all of its cells are numbers
-  const numericColumns = $derived(
-    (props.columns ?? []).map((_, c) => {
-      const cells = (props.rows ?? []).map((row) => row?.[c]).filter((v) => v !== undefined && v !== "");
-      return cells.length > 0 && cells.every(isNumeric);
-    }),
-  );
 </script>
 
-<!-- The table scrolls inside its own box, so wide tables never widen the page. -->
-<div data-openui="Table" class="min-w-0 overflow-hidden rounded-[12px] border">
-  <Table.Root class="text-base">
+<div class="rounded-lg border">
+  <Table.Root>
     {#if props.caption}
-      <Table.Caption class="text-muted-foreground mb-3 text-sm">{props.caption}</Table.Caption>
+      <Table.Caption class="mb-3">{props.caption}</Table.Caption>
     {/if}
     <Table.Header>
-      <Table.Row class="hover:bg-transparent">
+      <Table.Row>
         {#each props.columns ?? [] as column, i (i)}
-          <Table.Head class="text-muted-foreground h-10 px-3 text-sm font-normal {numericColumns[i] ? 'text-right' : ''}">
-            {column}
-          </Table.Head>
+          <Table.Head>{column}</Table.Head>
         {/each}
       </Table.Row>
     </Table.Header>
@@ -44,9 +31,7 @@
       {#each props.rows ?? [] as row, r (r)}
         <Table.Row>
           {#each row ?? [] as cell, c (c)}
-            <Table.Cell class="px-3 py-2.5 {numericColumns[c] ? 'text-right tabular-nums' : ''}">
-              {cell}
-            </Table.Cell>
+            <Table.Cell>{cell}</Table.Cell>
           {/each}
         </Table.Row>
       {/each}

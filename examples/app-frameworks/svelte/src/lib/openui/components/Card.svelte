@@ -11,7 +11,7 @@
 
   export const schema = z.object({
     title: z.string(),
-    // A getter: Card and Row can hold each other
+    // A getter, because Card and Row hold each other
     get children() {
       return z.array(
         z.union([
@@ -37,15 +37,15 @@
   let { props, renderNode }: ComponentRenderProps<typeof schema> = $props();
 </script>
 
-<Card.Root data-openui="Card" class="min-w-0 gap-4 rounded-[12px] border py-4 text-base shadow-none ring-0">
-  <Card.Header class="gap-1 px-4">
-    <Card.Title class="text-lg leading-tight font-semibold">{props.title}</Card.Title>
+<Card.Root>
+  <Card.Header>
+    <Card.Title>{props.title}</Card.Title>
     {#if props.description}
-      <Card.Description class="text-muted-foreground text-base">{props.description}</Card.Description>
+      <Card.Description>{props.description}</Card.Description>
     {/if}
   </Card.Header>
   {#if props.children?.length}
-    <Card.Content class="flex min-w-0 flex-col gap-4 px-4 *:data-[openui=Button]:self-start">
+    <Card.Content class="flex flex-col gap-4 *:data-[openui=Button]:self-start">
       {@render renderNode(props.children)}
     </Card.Content>
   {/if}

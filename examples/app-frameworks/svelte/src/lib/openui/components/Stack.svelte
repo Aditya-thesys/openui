@@ -36,6 +36,6 @@
   const gaps = { sm: "gap-2", md: "gap-4", lg: "gap-6" } as const;
 </script>
 
-<div data-openui="Stack" class="flex min-w-0 flex-col *:data-[openui=Button]:self-start {gaps[props.gap ?? 'md']}">
+<div class="flex flex-col *:data-[openui=Button]:self-start {gaps[props.gap ?? 'md']}">
   {@render renderNode(props.children)}
 </div>

@@ -17,12 +17,12 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import com.openui.compose.OpenUIActionEvent
-import com.openui.compose.OpenUIArray
+import com.openui.lang.OpenUIArray
 import com.openui.compose.OpenUILibrary
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIToolNotFound
+import com.openui.lang.OpenUIObject
+import com.openui.compose.OpenUIToolNotFoundException
 import com.openui.compose.OpenUIToolProvider
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIValue
 import com.openui.compose.OpenUIView
 import com.openui.compose.rememberOpenUIState
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -221,13 +221,13 @@ object Contract {
 
         fun buildTools(): OpenUIToolProvider? {
             if (scn.keys.contains("toolProvider") && scn["toolProvider"]!!.isNull) return null
-            val specs = (scn["tools"] as? OpenUIObject) ?: OpenUIObject.EMPTY
+            val specs = (scn["tools"] as? OpenUIObject) ?: OpenUIObject.Empty
             return ToolCaller(specs, HashMap())
         }
 
         inner class ToolCaller(val specs: OpenUIObject, val counters: HashMap<String, Int>) : OpenUIToolProvider {
             override suspend fun call(name: String, arguments: OpenUIValue): OpenUIValue {
-                val t = specs[name] as? OpenUIObject ?: throw OpenUIToolNotFound(name, specs.keys)
+                val t = specs[name] as? OpenUIObject ?: throw OpenUIToolNotFoundException(name, specs.keys)
                 val call = counters.merge(name, 1, Int::plus)!!
                 rec.add("toolCall", jo("tool" to j(name), "call" to j(call), "args" to arguments))
                 val delays = t["delays"] as? OpenUIArray

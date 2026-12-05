@@ -14,16 +14,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.openui.compose.LocalOpenUIStatementId
 import com.openui.compose.OpenUIActionPlan
-import com.openui.compose.OpenUIArray
+import com.openui.lang.OpenUIArray
 import com.openui.compose.OpenUIChild
 import com.openui.compose.OpenUIChildren
-import com.openui.compose.OpenUIObject
-import com.openui.compose.OpenUIRender
+import com.openui.lang.OpenUIObject
+import com.openui.compose.OpenUIValueContent
 import com.openui.compose.OpenUIRules
-import com.openui.compose.OpenUIValue
-import com.openui.lang.ActionPlan
+import com.openui.lang.OpenUIValue
+import com.openui.lang.OpenUIActionPlanValue
 import com.openui.lang.ActionStep
-import com.openui.lang.PropValue
 import com.openui.lang.RefType
 import java.util.concurrent.atomic.AtomicLong
 
@@ -94,7 +93,7 @@ fun js(d: Double): String = OpenUIValue.of(d).toJsString()
 @Composable fun T(d: Double?) { if (d != null) BasicText(js(d)) }
 @Composable fun T(i: Int?) { if (i != null) BasicText(i.toString()) }
 @Composable fun T(b: Boolean?) { if (b != null) BasicText(b.toString()) }
-@Composable fun R(v: OpenUIValue?) { if (v != null) OpenUIRender(v) }
+@Composable fun R(v: OpenUIValue?) { if (v != null) OpenUIValueContent(v) }
 
 // ---- encoding what a component received, as react's capture does ----
 
@@ -109,7 +108,7 @@ fun jc(name: String, props: OpenUIValue): OpenUIValue = jo("\$component" to j(na
 /** An `any` value; parser-made elements as react's `{$component, props}`. */
 fun jAny(v: OpenUIValue?): OpenUIValue = when (v) {
     null -> OpenUIValue.NULL
-    is com.openui.lang.ElementNode -> jc(v.typeName, jAny(v.props))
+    is com.openui.lang.OpenUIElement -> jc(v.typeName, jAny(v.props))
     is OpenUIObject -> OpenUIObject(v.keys.map { it to jAny(v[it]) })
     is OpenUIArray -> OpenUIArray(v.items.map { jAny(it) })
     else -> v
@@ -122,7 +121,7 @@ fun jb(v: OpenUIValue): OpenUIValue = jo("\$bindingValue" to v)
  * not read it); the contract reads it to compare the steps with react's.
  */
 private val planField = OpenUIActionPlan::class.java.getDeclaredField("plan").apply { isAccessible = true }
-fun planOf(p: OpenUIActionPlan?): ActionPlan? = p?.let { planField.get(it) as ActionPlan? }
+fun planOf(p: OpenUIActionPlan?): OpenUIActionPlanValue? = p?.let { planField.get(it) as OpenUIActionPlanValue? }
 
 /** A plan as react's capture writes it: `{$action: [steps]}`. */
 fun jPlan(p: OpenUIActionPlan?): OpenUIValue =
@@ -173,13 +172,13 @@ fun jKids(c: OpenUIChildren?, enc: (OpenUIChild) -> OpenUIValue?): OpenUIValue {
 fun jsJson(v: OpenUIValue): String = when (v) {
     is OpenUIObject -> v.keys.filter { v[it]?.isNull == false }.joinToString(",", "{", "}") { OpenUIValue.of(it).toJson() + ":" + jsJson(v[it]!!) }
     is OpenUIArray -> v.items.joinToString(",", "[", "]") { jsJson(it) }
-    is PropValue.Num -> v.toJsString()
+    is OpenUIValue.Num -> v.toJsString()
     else -> v.toJson()
 }
 
 fun inspectLine(v: OpenUIValue): String {
     val o = v as? OpenUIObject ?: return "null:null"
-    return (o["\$component"]?.stringOrNull() ?: "?") + jsJson(o["props"] ?: OpenUIObject.EMPTY)
+    return (o["\$component"]?.stringOrNull() ?: "?") + jsJson(o["props"] ?: OpenUIObject.Empty)
 }
 
 fun inspectKids(c: OpenUIChildren, enc: (OpenUIChild) -> OpenUIValue?): String = c.joinToString(" | ") { child ->
@@ -189,9 +188,9 @@ fun inspectKids(c: OpenUIChildren, enc: (OpenUIChild) -> OpenUIValue?): String =
         child.typeName != null -> child.typeName + "{}"
         else -> when (val s = child.value) {
             null -> "?"
-            is PropValue.Str -> "string:" + s.toJson()
-            is PropValue.Num -> "number:" + s.toJsString()
-            is PropValue.Bool -> "boolean:" + s.toJson()
+            is OpenUIValue.Str -> "string:" + s.toJson()
+            is OpenUIValue.Num -> "number:" + s.toJsString()
+            is OpenUIValue.Bool -> "boolean:" + s.toJson()
             is OpenUIArray -> "array(${s.size})"
             else -> if (s.isNull) "null:null" else "object:" + jsJson(s)
         }

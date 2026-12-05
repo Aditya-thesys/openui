@@ -11,8 +11,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 //                 are unique per compilation, so each bucket is its own compilation (its own KSP run)
 //   src/test      mergeStatements scenarios
 // ./gradlew :openui-contract:contractTest   (verdicts: build/contract-results/<id>.json, observations: .../native/<id>.json)
-// :openui is an Android library; the driver renders in a desktop ImageComposeScene, so this module compiles
-// openui's sources (openui/src/main, no Android APIs) against Compose Multiplatform 1.12.2, which is AndroidX
+// :openui-compose is an Android library; the driver renders in a desktop ImageComposeScene, so this module compiles
+// openui-compose's sources (openui-compose/src/main, no Android APIs) against Compose Multiplatform 1.12.2, which is AndroidX
 // Compose 1.12.1 on Android.
 plugins {
     kotlin("jvm")
@@ -30,12 +30,12 @@ val skikoTarget: String = run {
         else -> "linux-$arch"
     }
 }
-sourceSets.main { kotlin.srcDir(rootDir.resolve("openui/src/main/kotlin")) }
+sourceSets.main { kotlin.srcDir(rootDir.resolve("openui-compose/src/main/kotlin")) }
 
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
-        optIn.add("com.openui.compose.OpenUIInternalApi")
+        optIn.add("com.openui.lang.OpenUIInternalApi")
     }
 }
 java {

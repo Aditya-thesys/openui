@@ -22,7 +22,7 @@ import com.openui.compose.OpenUIChildren
 import com.openui.compose.OpenUIForm
 import com.openui.compose.OpenUILibrary
 import com.openui.compose.OpenUIRules
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIValue
 import com.openui.compose.rememberOpenUIField
 
 enum class CardSize { @OpenUIName("s") E0, @OpenUIName("m") E1, @OpenUIName("l") E2 }

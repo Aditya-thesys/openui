@@ -22,7 +22,7 @@ import com.openui.compose.OpenUIChildren
 import com.openui.compose.OpenUIForm
 import com.openui.compose.OpenUILibrary
 import com.openui.compose.OpenUIRules
-import com.openui.compose.OpenUIValue
+import com.openui.lang.OpenUIValue
 import com.openui.compose.rememberOpenUIField
 
 /** Icon test component */

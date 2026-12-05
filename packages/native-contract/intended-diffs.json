@@ -66,7 +66,7 @@
     },
     "children-exact-type-wrong-child": {
       "verdict": "typed (keep native)",
-      "reason": "a wrong child in a typed slot is dropped",
+      "reason": "a wrong child in a typed slot is dropped and reported as a type-mismatch warning (react draws it)",
       "native": {
         "step 1 text": "ab",
         "step 1 tree": "List@root{items=[Item{label=\"a\"},Item{label=\"b\"}]}",
@@ -84,17 +84,101 @@
             }
           }
         ],
-        "step 1 Other#1 props.x": null
+        "step 1 Other#1 props.x": null,
+        "step 1 events": [
+          {
+            "codes": ["type-mismatch"],
+            "errors": [
+              {
+                "code": "type-mismatch",
+                "component": "List",
+                "message": "field \"/items/2\" expects Item but got string",
+                "path": "/items/2",
+                "source": "parser",
+                "statementId": "root"
+              }
+            ],
+            "kind": "onError",
+            "streaming": false
+          },
+          {
+            "codes": ["type-mismatch", "type-mismatch"],
+            "errors": [
+              {
+                "code": "type-mismatch",
+                "component": "List",
+                "message": "field \"/items/2\" expects Item but got string",
+                "path": "/items/2",
+                "source": "parser",
+                "statementId": "root"
+              },
+              {
+                "code": "type-mismatch",
+                "component": "List",
+                "hint": "Pass one of the components the signature lists for \"items\"",
+                "message": "Component \"List\": prop \"items\" got component Other, which fits none of its types; it is not drawn",
+                "path": "items",
+                "severity": "warning",
+                "source": "runtime",
+                "statementId": "root"
+              }
+            ],
+            "kind": "onError",
+            "streaming": false
+          }
+        ]
       }
     },
     "children-single-component-slot": {
       "verdict": "typed (keep native)",
-      "reason": "a wrong child in a typed slot is dropped",
+      "reason": "a wrong child in a typed slot is dropped and reported as a type-mismatch warning (react draws it)",
       "native": {
         "step 1 text": "Hwithdataother",
         "step 1 tree": "Stack@root{children=[Card@a{body=\"with\",header=[Header{title=\"H\"}]},Card@b{body=\"data\"},Card@c{body=\"other\"}]}",
         "step 1 Card#3 props.header": null,
-        "step 1 Text#1 props.text": null
+        "step 1 Text#1 props.text": null,
+        "step 1 events": [
+          {
+            "codes": ["type-mismatch"],
+            "errors": [
+              {
+                "code": "type-mismatch",
+                "component": "Card",
+                "message": "field \"/header\" expects Header but got string",
+                "path": "/header",
+                "source": "parser",
+                "statementId": "b"
+              }
+            ],
+            "kind": "onError",
+            "streaming": false
+          },
+          {
+            "codes": ["type-mismatch", "type-mismatch"],
+            "errors": [
+              {
+                "code": "type-mismatch",
+                "component": "Card",
+                "message": "field \"/header\" expects Header but got string",
+                "path": "/header",
+                "source": "parser",
+                "statementId": "b"
+              },
+              {
+                "code": "type-mismatch",
+                "component": "Card",
+                "hint": "Pass one of the components the signature lists for \"header\"",
+                "message": "Component \"Card\": prop \"header\" got component Text, which fits none of its types; it is not drawn",
+                "path": "header",
+                "severity": "warning",
+                "source": "runtime",
+                "statementId": "c"
+              }
+            ],
+            "kind": "onError",
+            "streaming": false
+          }
+        ]
       }
     },
     "children-tool-result-shaped-like-component": {
@@ -347,11 +431,11 @@
     },
     "reactive-binding-and-field-different-types": {
       "verdict": "typed (keep native)",
-      "reason": "a typed binding reads only values of its type; a $var holding another type reads the empty value",
+      "reason": "a typed binding reads only values of its type; a $var holding another type reads the empty value, except that a String binding shows it as its text (react's input shows 1)",
       "native": {
-        "step 1 Field#1 value": null,
+        "step 1 Field#1 value": "1",
         "step 2 Stepper#1 value": 0,
-        "step 3 Field#1 value": null
+        "step 3 Field#1 value": "3"
       }
     },
     "streaming-enum-checked-at-end": {
@@ -404,7 +488,7 @@
     },
     "unions-components-list": {
       "verdict": "typed (keep native)",
-      "reason": "a wrong child in a typed slot is dropped",
+      "reason": "a wrong child in a typed slot is dropped and reported as a type-mismatch warning (react draws it)",
       "native": {
         "step 1 text": "ti",
         "step 1 tree": "Bar@root{items=[Text{text=\"t\"},Icon{name=\"i\"}]}",
@@ -422,7 +506,32 @@
             }
           }
         ],
-        "step 1 Other#1 props.x": null
+        "step 1 Other#1 props.x": null,
+        "step 1 events": [
+          {
+            "codes": [],
+            "errors": [],
+            "kind": "onError",
+            "streaming": false
+          },
+          {
+            "codes": ["type-mismatch"],
+            "errors": [
+              {
+                "code": "type-mismatch",
+                "component": "Bar",
+                "hint": "Pass one of the components the signature lists for \"items\"",
+                "message": "Component \"Bar\": prop \"items\" got component Other, which fits none of its types; it is not drawn",
+                "path": "items",
+                "severity": "warning",
+                "source": "runtime",
+                "statementId": "root"
+              }
+            ],
+            "kind": "onError",
+            "streaming": false
+          }
+        ]
       }
     },
     "unions-literal-or-number": {

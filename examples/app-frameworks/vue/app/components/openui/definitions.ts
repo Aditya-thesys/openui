@@ -1,26 +1,134 @@
-import type { PromptOptions } from "@openuidev/vue-lang";
-import { ButtonSchema } from "./Button.schema";
-import { CalloutSchema } from "./Callout.schema";
-import { CardSchema } from "./Card.schema";
-import { ChartSchema } from "./Chart.schema";
-import { FormSchema } from "./Form.schema";
-import { InputSchema } from "./Input.schema";
-import { RowSchema } from "./Row.schema";
-import { SelectSchema } from "./Select.schema";
-import { StackSchema } from "./Stack.schema";
-import { StatSchema } from "./Stat.schema";
-import { TableSchema } from "./Table.schema";
-import { TextareaSchema } from "./Textarea.schema";
-import { TextContentSchema } from "./TextContent.schema";
+import { action, reactive, type PromptOptions } from "@openuidev/vue-lang";
+import { z } from "zod/v4";
 
-/**
- * Each component's name, description and props schema, shared with the Svelte and Angular examples
- * so the prompts match. Positional arguments in OpenUI Lang follow the key order of each schema,
- * e.g. `Card(title, children, description?)`.
- *
- * No `.vue` imports here: the chat route builds the system prompt from these, because a Nuxt
- * server route cannot load `.vue` files. `library.ts` adds the views for the Renderer.
- */
+// Props schemas, names and descriptions, without the .vue views: the server route builds the
+// prompt from this file. Positional arguments follow each schema's key order.
+
+const rules = z
+  .object({
+    required: z.boolean().optional(),
+    email: z.boolean().optional(),
+    url: z.boolean().optional(),
+    numeric: z.boolean().optional(),
+    min: z.number().optional(),
+    max: z.number().optional(),
+    minLength: z.number().optional(),
+    maxLength: z.number().optional(),
+    pattern: z.string().optional(),
+  })
+  .optional();
+
+export const ButtonSchema = z.object({
+  label: z.string(),
+  action: action().optional(),
+  variant: z.enum(["primary", "secondary", "outline"]).optional(),
+});
+
+export const CalloutSchema = z.object({
+  variant: z.enum(["info", "success", "warning", "error"]),
+  title: z.string(),
+  description: z.string().optional(),
+});
+
+export const TextContentSchema = z.object({
+  text: z.string(),
+});
+
+export const StatSchema = z.object({
+  label: z.string(),
+  value: z.string(),
+  change: z.string().optional(),
+  trend: z.enum(["up", "down", "neutral"]).optional(),
+});
+
+export const TableSchema = z.object({
+  columns: z.array(z.string()),
+  rows: z.array(z.array(z.union([z.string(), z.number()]))),
+  caption: z.string().optional(),
+});
+
+export const ChartSchema = z.object({
+  type: z.enum(["bar", "line", "area", "pie"]),
+  labels: z.array(z.string()),
+  series: z.array(z.object({ name: z.string(), values: z.array(z.number()) })),
+  title: z.string().optional(),
+});
+
+export const InputSchema = z.object({
+  name: z.string(),
+  label: z.string(),
+  placeholder: z.string().optional(),
+  type: z.enum(["text", "email", "number", "password", "url"]).optional(),
+  rules,
+  value: reactive(z.string().optional()),
+});
+
+export const SelectSchema = z.object({
+  name: z.string(),
+  label: z.string(),
+  options: z.array(z.string()),
+  placeholder: z.string().optional(),
+  rules,
+  value: reactive(z.string().optional()),
+});
+
+export const TextareaSchema = z.object({
+  name: z.string(),
+  label: z.string(),
+  placeholder: z.string().optional(),
+  rules,
+  value: reactive(z.string().optional()),
+});
+
+export const FormSchema = z.object({
+  name: z.string(),
+  fields: z.array(z.union([InputSchema, SelectSchema, TextareaSchema])),
+  buttons: z.array(ButtonSchema),
+});
+
+// Card and Row nest each other: the getters let zod resolve them lazily.
+export const CardSchema = z.object({
+  title: z.string(),
+  get children() {
+    return z.array(
+      z.union([
+        TextContentSchema,
+        CalloutSchema,
+        StatSchema,
+        TableSchema,
+        ChartSchema,
+        FormSchema,
+        ButtonSchema,
+        RowSchema,
+      ]),
+    );
+  },
+  description: z.string().optional(),
+});
+
+export const RowSchema = z.object({
+  get children() {
+    return z.array(z.union([StatSchema, ButtonSchema, CardSchema, CalloutSchema]));
+  },
+});
+
+export const StackSchema = z.object({
+  children: z.array(
+    z.union([
+      CardSchema,
+      RowSchema,
+      TextContentSchema,
+      CalloutSchema,
+      StatSchema,
+      TableSchema,
+      ChartSchema,
+      FormSchema,
+      ButtonSchema,
+    ]),
+  ),
+  gap: z.enum(["sm", "md", "lg"]).optional(),
+});
+
 export const definitions = {
   Stack: {
     name: "Stack",
@@ -92,6 +200,7 @@ export const definitions = {
 };
 
 export const promptOptions: PromptOptions = {
+  bindings: true,
   preamble:
     "You are a helpful assistant that answers with interactive UI. Every reply is an OpenUI Lang program: use cards, stats, tables, charts and forms to make answers easy to scan, and keep the text short.",
   additionalRules: [
@@ -101,7 +210,6 @@ export const promptOptions: PromptOptions = {
     "Chart labels and every series' values must have the same length.",
     "In forms, every field has a name and a label; required fields use rules, e.g. {required: true}.",
     'End with 2 or 3 follow-up suggestions as Buttons with @ToAssistant("...") in a Row.',
-    "Use the tools for weather, stock prices and web searches instead of guessing.",
   ],
   examples: [
     `User: How did sales do last month?

@@ -1,74 +1,62 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+/* Follow the system theme. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
-/*
- * shadcn-vue theme through its CSS variables, with the tokens of the React AgentInterface chat.
- * "ink" is the near-black (light) or near-white (dark) of the user bubble and the send button.
- * --app-background is the page behind the chat panel; --success/--danger text the Stat trends.
- */
 :root {
-  --radius: 0.5rem;
-  --app-background: oklch(0.97 0 89.876);
-  --background: oklch(0.994 0 89.876);
-  --foreground: oklch(0.097 0 0);
-  --card: oklch(0.994 0 89.876);
-  --card-foreground: oklch(0.097 0 0);
-  --popover: oklch(0.994 0 89.876);
-  --popover-foreground: oklch(0.097 0 0);
-  --primary: oklch(0.546 0.215 262.881);
-  --primary-foreground: oklch(0.994 0 89.876);
-  --secondary: oklch(0.097 0 0 / 0.04);
-  --secondary-foreground: oklch(0.097 0 0);
-  --muted: oklch(0.097 0 0 / 0.04);
-  --muted-foreground: oklch(0.097 0 0 / 0.6);
-  --accent: oklch(0.097 0 0 / 0.04);
-  --accent-foreground: oklch(0.097 0 0);
-  --destructive: oklch(0.577 0.215 27.325);
-  --border: oklch(0.097 0 0 / 0.06);
-  --input: oklch(0.097 0 0 / 0.12);
-  --field: oklch(0.097 0 0 / 0.02);
-  --ring: oklch(0.546 0.215 262.881 / 0.5);
-  --ink: oklch(0.097 0 0);
-  --ink-foreground: oklch(0.994 0 89.876);
-  --composer-shadow: 0 0 0 0.5px oklch(0.097 0 0 / 0.08), 0 4px 16px 0 oklch(0 0 0 / 0.06);
-  --success: oklch(0.448 0.108 151.328);
-  --danger: oklch(0.505 0.19 27.518);
-  --warning: oklch(0.555 0.13 70);
-  --info: oklch(0.546 0.215 262.881);
-  --chart-1: oklch(0.623 0.188 259.815);
-  --chart-2: oklch(0.627 0.17 149.214);
-  --chart-3: oklch(0.795 0.162 86.047);
-  --chart-4: oklch(0.637 0.208 25.331);
-  --chart-5: oklch(0.606 0.25 292.717);
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.141 0.005 285.823);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.141 0.005 285.823);
+  --primary: oklch(0.21 0.006 285.885);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --accent: oklch(0.967 0.001 286.375);
+  --accent-foreground: oklch(0.21 0.006 285.885);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.92 0.004 286.32);
+  --input: oklch(0.92 0.004 286.32);
+  --ring: oklch(0.705 0.015 286.067);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
 }
 
-.dark {
-  --app-background: oklch(0.145 0 0);
-  --background: oklch(0.205 0 0);
-  --foreground: oklch(0.985 0 89.876);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 89.876);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 89.876);
-  --secondary: oklch(0.994 0 89.876 / 0.04);
-  --secondary-foreground: oklch(0.985 0 89.876);
-  --muted: oklch(0.994 0 89.876 / 0.04);
-  --muted-foreground: oklch(0.985 0 89.876 / 0.6);
-  --accent: oklch(0.994 0 89.876 / 0.04);
-  --accent-foreground: oklch(0.985 0 89.876);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(0.994 0 89.876 / 0.06);
-  --input: oklch(0.994 0 89.876 / 0.12);
-  --field: oklch(0.994 0 89.876 / 0.02);
-  --ink: oklch(0.994 0 89.876);
-  --ink-foreground: oklch(0.205 0 0);
-  --composer-shadow: 0 0 0 0.5px oklch(0.994 0 89.876 / 0.12), 0 4px 16px 0 oklch(0 0 0 / 0.2);
-  --success: oklch(0.871 0.136 154.449);
-  --danger: oklch(0.808 0.103 19.571);
-  --warning: oklch(0.85 0.12 85);
-  --info: oklch(0.75 0.13 260);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.141 0.005 285.823);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.21 0.006 285.885);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.21 0.006 285.885);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.92 0.004 286.32);
+    --primary-foreground: oklch(0.21 0.006 285.885);
+    --secondary: oklch(0.274 0.006 286.033);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.274 0.006 286.033);
+    --muted-foreground: oklch(0.705 0.015 286.067);
+    --accent: oklch(0.274 0.006 286.033);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.552 0.016 285.938);
+    --chart-1: oklch(0.488 0.243 264.376);
+    --chart-2: oklch(0.696 0.17 162.48);
+    --chart-3: oklch(0.769 0.188 70.08);
+    --chart-4: oklch(0.627 0.265 303.9);
+    --chart-5: oklch(0.645 0.246 16.439);
+  }
 }
 
 @theme inline {
@@ -91,9 +79,6 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-  --color-info: var(--info);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -102,11 +87,6 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --color-app-background: var(--app-background);
-  --color-ink: var(--ink);
-  --color-ink-foreground: var(--ink-foreground);
-  --color-field: var(--field);
-  --color-danger: var(--danger);
 }
 
 @layer base {
@@ -114,70 +94,34 @@
     @apply border-border outline-ring/50;
   }
   html {
-    color-scheme: light;
-  }
-  html.dark {
-    color-scheme: dark;
+    color-scheme: light dark;
   }
   body {
-    @apply bg-app-background text-foreground antialiased;
-    /* As the React chat: Inter when installed, else the system sans (no webfont is loaded). */
-    font-family: "Inter", sans-serif;
-    font-size: 16px;
-    line-height: 1.5;
-    letter-spacing: -0.01em;
+    @apply bg-background text-foreground;
   }
 }
 
-/* Markdown from TextContent (rendered with marked, sanitized with DOMPurify). */
-.prose-chat {
-  @apply text-base text-foreground;
-  overflow-wrap: anywhere;
-}
-.prose-chat > * + * {
+/* Markdown in TextContent: Tailwind resets list and heading styles. */
+.markdown > * + * {
   @apply mt-3;
 }
-.prose-chat h1 {
-  @apply text-xl font-semibold tracking-tight;
-}
-.prose-chat h2 {
-  @apply text-lg font-semibold tracking-tight;
-}
-.prose-chat h3,
-.prose-chat h4 {
-  @apply text-base font-semibold;
-}
-.prose-chat a {
-  @apply font-medium underline underline-offset-4;
-}
-.prose-chat strong {
+.markdown h1,
+.markdown h2,
+.markdown h3 {
   @apply font-semibold;
 }
-.prose-chat ul {
+.markdown a {
+  @apply underline underline-offset-4;
+}
+.markdown ul {
   @apply list-disc pl-5;
 }
-.prose-chat ol {
+.markdown ol {
   @apply list-decimal pl-5;
 }
-.prose-chat li + li {
-  @apply mt-1;
+.markdown code {
+  @apply bg-muted rounded px-1 font-mono text-sm;
 }
-.prose-chat code {
-  @apply rounded bg-muted px-1 py-0.5 font-mono text-[0.85em];
-}
-.prose-chat pre {
-  @apply overflow-x-auto rounded-lg bg-muted p-3 text-xs;
-}
-.prose-chat pre code {
-  @apply bg-transparent p-0;
-}
-.prose-chat blockquote {
-  @apply border-l-2 pl-3 text-muted-foreground italic;
-}
-.prose-chat table {
-  @apply block w-full overflow-x-auto text-left;
-}
-.prose-chat th,
-.prose-chat td {
-  @apply border-b px-2 py-1;
+.markdown pre {
+  @apply bg-muted overflow-x-auto rounded-md p-3;
 }

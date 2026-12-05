@@ -3,7 +3,6 @@ import { createLibrary, defineComponent, generateSystemPrompt } from "@openuidev
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
-  isStepCount,
   smoothStream,
   streamText,
   toUIMessageStream,
@@ -11,32 +10,21 @@ import {
 } from "ai";
 import type { z } from "zod/v4";
 import { definitions, promptOptions } from "../../app/components/openui/definitions";
-import { tools } from "../utils/tools";
 
-/**
- * Provider by env: with THESYS_API_KEY, OpenUI Cloud; otherwise any OpenAI-compatible API with
- * OPENAI_API_KEY (and OPENAI_BASE_URL for a provider other than OpenAI). OPENUI_MODEL overrides
- * the model in both cases.
- */
+// THESYS_API_KEY selects OpenUI Cloud; otherwise OPENAI_API_KEY (+ OPENAI_BASE_URL) for any
+// OpenAI-compatible API. OPENUI_MODEL overrides the model.
 function createProvider() {
   const thesysKey = process.env.THESYS_API_KEY;
   if (thesysKey) {
     const provider = createOpenAI({
       apiKey: thesysKey,
       baseURL: "https://api.thesys.dev/v1/embed",
-      // The AI SDK always sends stream_options.include_usage; OpenUI Cloud then holds the tokens
-      // back until the stream ends. Drop it so the deltas flush as they arrive.
+      // OpenUI Cloud holds tokens back until the end when stream_options is set: drop it.
       fetch: (input, init) => {
-        if (typeof init?.body === "string") {
-          try {
-            const body = JSON.parse(init.body) as { stream_options?: unknown };
-            if (body.stream_options) {
-              delete body.stream_options;
-              init = { ...init, body: JSON.stringify(body) };
-            }
-          } catch {
-            // Not JSON: send the body unchanged.
-          }
+        if (typeof init?.body === "string" && init.body.includes('"stream_options"')) {
+          const body = JSON.parse(init.body) as { stream_options?: unknown };
+          delete body.stream_options;
+          init = { ...init, body: JSON.stringify(body) };
         }
         return globalThis.fetch(input, init);
       },
@@ -54,8 +42,7 @@ function createProvider() {
   return null;
 }
 
-// The prompt needs each component's name, props and description, not its view: a Nuxt server
-// route cannot load `.vue` files, so the views stay empty here (the browser's library has them).
+// A server route cannot load .vue files: the prompt only needs names, props and descriptions.
 const promptLibrary = createLibrary({
   root: "Stack",
   components: Object.values(definitions).map(
@@ -68,9 +55,8 @@ const systemPrompt = generateSystemPrompt({ library: promptLibrary.toSpec(), pro
 export default defineEventHandler(async (event) => {
   const model = createProvider();
   if (!model) {
-    // Plain text, so the chat's error banner shows it as is.
     return new Response(
-      "No model provider is configured. Set THESYS_API_KEY (OpenUI Cloud) or OPENAI_API_KEY (any OpenAI-compatible API) in .env, then restart the dev server.",
+      "No model provider is configured. Set THESYS_API_KEY or OPENAI_API_KEY in .env, then restart the dev server.",
       { status: 500, headers: { "Content-Type": "text/plain; charset=utf-8" } },
     );
   }
@@ -80,20 +66,15 @@ export default defineEventHandler(async (event) => {
     model,
     instructions: systemPrompt,
     messages: await convertToModelMessages(messages),
-    tools,
-    stopWhen: isStepCount(5),
     experimental_transform: smoothStream({ chunking: "line" }),
   });
 
   return createUIMessageStreamResponse({
     stream: toUIMessageStream({
       stream: result.stream,
-      // Pass the real error (for example a rejected key) to the client instead of a generic text.
+      // Show the real error (e.g. a rejected key) instead of a generic message.
       onError: (error) => (error instanceof Error ? error.message : String(error)),
     }),
-    headers: {
-      "Cache-Control": "no-cache, no-transform",
-      "X-Accel-Buffering": "no",
-    },
+    headers: { "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" },
   });
 });

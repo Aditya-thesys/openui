@@ -14,7 +14,7 @@ import Table from "./Table.vue";
 import Textarea from "./Textarea.vue";
 import TextContent from "./TextContent.vue";
 
-/** The library the Renderer uses: each definition with its Vue view. Built once, at module scope. */
+// The Renderer's library: each definition with its Vue view.
 export const library = createLibrary({
   root: "Stack",
   components: [

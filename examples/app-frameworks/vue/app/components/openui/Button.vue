@@ -5,11 +5,10 @@ import {
   useFormValidation,
   useIsStreaming,
   useTriggerAction,
-  type ActionPlan,
   type ComponentRenderProps,
 } from "@openuidev/vue-lang";
 import { Button } from "@/components/ui/button";
-import type { ButtonSchema } from "./Button.schema";
+import type { ButtonSchema } from "./definitions";
 
 const p = defineProps<ComponentRenderProps<typeof ButtonSchema>>();
 const triggerAction = useTriggerAction();
@@ -19,18 +18,14 @@ const isStreaming = useIsStreaming();
 
 const variants = { primary: "default", secondary: "secondary", outline: "outline" } as const;
 
-// The action prop arrives as an action plan (`@ToAssistant(...)`), or a legacy `{ type }` object.
-function isActionPlan(action: unknown): action is ActionPlan {
-  return typeof action === "object" && action !== null && "steps" in action && Array.isArray(action.steps);
-}
-
 function onClick() {
   const action = p.props.action;
   // A primary button in a form validates it first when its action sends or saves the form.
   if (formValidation && (p.props.variant ?? "primary") === "primary") {
+    const steps = action && "steps" in action && Array.isArray(action.steps) ? action.steps : null;
     const needsValidation =
-      !isActionPlan(action) ||
-      action.steps.some(
+      !steps ||
+      steps.some(
         (step) =>
           step.type === ACTION_STEPS.ToAssistant ||
           step.type === "custom_action" ||
@@ -44,12 +39,10 @@ function onClick() {
 
 <template>
   <Button
-    data-openui="Button"
     type="button"
     :variant="variants[p.props.variant ?? 'primary']"
     :disabled="isStreaming"
-    class="h-auto min-h-9 max-w-full rounded-lg px-2.5 py-[7px] text-base font-normal whitespace-normal shadow-none"
-    :class="p.props.variant === 'outline' ? 'border-input bg-transparent dark:bg-transparent' : ''"
+    class="h-auto min-h-9 max-w-full whitespace-normal"
     @click="onClick"
   >
     {{ p.props.label }}

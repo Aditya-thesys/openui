@@ -8,20 +8,19 @@ import {
 } from "@openuidev/vue-lang";
 import { computed, useId, watchEffect } from "vue";
 import { Input } from "@/components/ui/input";
+import type { InputSchema } from "./definitions";
 import FieldShell from "./FieldShell.vue";
-import type { InputSchema } from "./Input.schema";
 
 const p = defineProps<ComponentRenderProps<typeof InputSchema>>();
 const isStreaming = useIsStreaming();
 const formValidation = useFormValidation();
-// The value lives in the form state (never local state), so the submit action sends it.
-const field = useStateField<string>(() => p.props.name);
+// The value lives in the form state, so actions send it with the form.
+const field = useStateField(() => p.props.name, () => p.props.value);
 const rules = computed(() => parseStructuredRules(p.props.rules));
-const required = computed(() => rules.value.some((rule) => rule.type === "required"));
 const error = computed(() => formValidation?.getFieldError(field.name));
 const id = useId();
 
-// Register the rules once the field has streamed in, so a primary Button validates the form.
+// Register the rules once the field has streamed in.
 watchEffect((onCleanup) => {
   const name = field.name;
   if (isStreaming.value || !formValidation || rules.value.length === 0) return;
@@ -31,14 +30,7 @@ watchEffect((onCleanup) => {
 </script>
 
 <template>
-  <FieldShell
-    data-openui="Input"
-    :label="p.props.label"
-    :input-id="id"
-    :error-id="`${id}-error`"
-    :error="error"
-    :required="required"
-  >
+  <FieldShell :label="p.props.label" :input-id="id" :error="error">
     <Input
       :id="id"
       v-model="field.value"
@@ -48,8 +40,6 @@ watchEffect((onCleanup) => {
       :disabled="isStreaming"
       :aria-invalid="error ? true : undefined"
       :aria-describedby="error ? `${id}-error` : undefined"
-      :aria-required="required || undefined"
-      class="bg-field dark:bg-field rounded-lg text-base shadow-none md:text-base"
       @update:model-value="formValidation?.clearFieldError(field.name)"
       @blur="formValidation?.validateField(field.name, field.value, rules)"
     />

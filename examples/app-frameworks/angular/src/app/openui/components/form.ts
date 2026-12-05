@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input } from "@angular/core";
+import { FormsModule } from "@angular/forms";
 import {
   ACTION_STEPS,
   type ActionPlan,
@@ -69,11 +70,8 @@ abstract class FieldBase<P extends { name: string; label: string; rules?: unknow
   protected readonly id = `openui-field-${nextFieldId++}`;
   protected readonly errorId = `${this.id}-error`;
 
+  // Writing field().value stores it, so an input binds with [(ngModel)]="field().value"
   protected readonly field = computed(() => this.stateField<string>(this.props().name ?? ""));
-  protected readonly value = computed(() => {
-    const value = this.field().value;
-    return value == null ? "" : String(value);
-  });
   protected readonly rules = computed(() => parseStructuredRules(this.props().rules));
   protected readonly required = computed(() =>
     this.rules().some((rule) => rule.type === "required"),
@@ -91,8 +89,7 @@ abstract class FieldBase<P extends { name: string; label: string; rules?: unknow
     });
   }
 
-  protected setValue(value: string): void {
-    this.field().setValue(value);
+  protected clearError(): void {
     if (this.rules().length) this.validation?.clearFieldError(this.props().name);
   }
 
@@ -103,7 +100,7 @@ abstract class FieldBase<P extends { name: string; label: string; rules?: unknow
 
 @Component({
   selector: "openui-input",
-  imports: [HlmInput, HlmLabel],
+  imports: [HlmInput, HlmLabel, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div data-openui="Input" class="flex min-w-0 flex-col gap-2">
@@ -120,12 +117,12 @@ abstract class FieldBase<P extends { name: string; label: string; rules?: unknow
         [name]="props().name"
         [type]="props().type || 'text'"
         [placeholder]="props().placeholder ?? ''"
-        [value]="value()"
+        [(ngModel)]="field().value"
+        (ngModelChange)="clearError()"
         [disabled]="isStreaming()"
         [attr.aria-invalid]="error() ? true : null"
         [attr.aria-describedby]="error() ? errorId : null"
         [attr.aria-required]="required() || null"
-        (input)="setValue($any($event.target).value)"
         (blur)="validate($any($event.target).value)"
       />
       @if (error()) {
@@ -140,7 +137,7 @@ export class InputView extends FieldBase<InputProps> {
 
 @Component({
   selector: "openui-textarea",
-  imports: [HlmTextarea, HlmLabel],
+  imports: [HlmTextarea, HlmLabel, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div data-openui="Textarea" class="flex min-w-0 flex-col gap-2">
@@ -156,12 +153,12 @@ export class InputView extends FieldBase<InputProps> {
         [id]="id"
         [name]="props().name"
         [placeholder]="props().placeholder ?? ''"
-        [value]="value()"
+        [(ngModel)]="field().value"
+        (ngModelChange)="clearError()"
         [disabled]="isStreaming()"
         [attr.aria-invalid]="error() ? true : null"
         [attr.aria-describedby]="error() ? errorId : null"
         [attr.aria-required]="required() || null"
-        (input)="setValue($any($event.target).value)"
         (blur)="validate($any($event.target).value)"
       ></textarea>
       @if (error()) {
@@ -176,7 +173,7 @@ export class TextareaView extends FieldBase<TextareaProps> {
 
 @Component({
   selector: "openui-select",
-  imports: [HlmSelectImports, HlmLabel],
+  imports: [HlmSelectImports, HlmLabel, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div data-openui="Select" class="flex min-w-0 flex-col gap-2">
@@ -187,9 +184,9 @@ export class TextareaView extends FieldBase<TextareaProps> {
         }
       </label>
       <hlm-select
-        [value]="value() || null"
+        [(ngModel)]="field().value"
+        (ngModelChange)="validate($event)"
         [disabled]="isStreaming()"
-        (valueChange)="choose($any($event))"
       >
         <hlm-select-trigger
           class="w-full"
@@ -212,11 +209,6 @@ export class TextareaView extends FieldBase<TextareaProps> {
 })
 export class SelectView extends FieldBase<SelectProps> {
   readonly props = input.required<SelectProps>();
-
-  protected choose(value: string | null): void {
-    this.setValue(value ?? "");
-    this.validate(value ?? "");
-  }
 }
 
 const buttonVariants = { primary: "default", secondary: "secondary", outline: "outline" } as const;

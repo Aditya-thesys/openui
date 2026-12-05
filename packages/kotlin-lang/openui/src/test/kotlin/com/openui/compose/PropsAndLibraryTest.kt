@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
@@ -24,14 +23,16 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * Props and libraries: defaults when absent, per-prop descriptions,
  * type-mismatch errors, required props never drawn missing, the public action constructor,
  * `library.extend(listOf(component))`, the tools DSL, @OpenUrl only through onAction, the Material accent.
  */
+@RunWith(RobolectricTestRunner::class)
 class PropsAndLibraryTest {
-    private fun available(): Boolean = skiaAvailable
 
     /** What the generated entry of `fun Gauge(value: Double, max: Double = 10.0, label: String? = null)` does. */
     private val drawn = ArrayList<String>()
@@ -105,7 +106,7 @@ class PropsAndLibraryTest {
             override fun didUnmount(node: OpenUINodeInfo) {}
         }
         val session = OpenUISession(lib, coroutineContext = Dispatchers.Unconfined, onAction = { actions.add(it) }, onError = { errors = it })
-        val scene = ImageComposeScene(780, 2000, Density(2f)) {
+        val scene = TestScene(780, 2000, Density(2f)) {
             CompositionLocalProvider(LocalOpenUIRenderObserver provides observer) {
                 NoBrowser { Box(Modifier.width(390.dp)) { wrap { OpenUIView(session) } } }
             }
@@ -124,7 +125,6 @@ class PropsAndLibraryTest {
 
     @Test
     fun aMissingRequiredPropIsNeverDrawn() {
-        if (!available()) return
         drawn.clear()
         Scene(lib).use { s ->
             // A literal missing required prop: lang-core drops the element (missing-required).
@@ -144,7 +144,6 @@ class PropsAndLibraryTest {
 
     @Test
     fun aRuntimeValueOfTheWrongTypeIsNotReported() {
-        if (!available()) return
         drawn.clear()
         Scene(lib).use { s ->
             s.show("\$v = \"four\"\nroot = Stack([Gauge(\$v), Gauge(1, 2, \$v), Gauge(1, \$v)])", finish = false)
@@ -175,7 +174,7 @@ class PropsAndLibraryTest {
     // ---- tools ----
 
     @Test
-    fun untypedToolsTakeAndReturnKotlinValues() = runBlocking {
+    fun untypedToolsTakeAndReturnKotlinValues(): Unit = runBlocking {
         val tools = openUITools {
             tool("weather") { args -> mapOf("city" to args["city"]?.stringOrNull(), "temps" to listOf(1, 2.5, null), "ok" to true) }
             tool("same") { args -> args }
@@ -184,7 +183,7 @@ class PropsAndLibraryTest {
         assertEquals("""{"city":"Paris","temps":[1,2.5,null],"ok":true}""", out.toJson())
         assertEquals("""{"a":1}""", tools.call("same", OpenUIValue.fromJson("""{"a":1}""")).toJson())
         val missing = assertFailsWith<OpenUIToolNotFound> { tools.call("nope", OpenUIValue.NULL) }
-        assertEquals(listOf("same", "weather"), missing.available)
+        assertEquals(listOf("weather", "same"), missing.available)   // the order they were added (react-lang Object.keys)
         assertFailsWith<IllegalArgumentException> { OpenUIValue.from(Any()) }
     }
 
@@ -201,7 +200,6 @@ class PropsAndLibraryTest {
 
     @Test
     fun anUnknownStepIsSkippedAndThePlanGoesOn() {
-        if (!available()) return
         Scene(basicLibrary().extend(listOf(link))).use { s ->
             s.show("root = Stack([a])\na = Link(\"Go\", Action([{type: \"nope\"}, @ToAssistant(\"after\")]))")
             s.click("Go")
@@ -212,7 +210,6 @@ class PropsAndLibraryTest {
 
     @Test
     fun aLiteralOfTheWrongTypeIsReportedOnce() {
-        if (!available()) return
         Scene(lib).use { s ->
             s.show("root = Stack([Gauge(1, \"ten\")])")
             val mism = s.errors.filter { it.code.wire == "type-mismatch" }
@@ -222,7 +219,6 @@ class PropsAndLibraryTest {
 
     @Test
     fun theRendererOpensNoLinkItself() {
-        if (!available()) return
         val opened = ArrayList<String>()
         val handler = object : UriHandler { override fun openUri(uri: String) { opened.add(uri) } }
         Scene(basicLibrary().extend(listOf(link)), wrap = { content -> CompositionLocalProvider(LocalUriHandler provides handler) { content() } }).use { s ->

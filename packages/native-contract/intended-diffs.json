@@ -160,44 +160,6 @@
         "step 1 Text#1 props.text": null
       }
     },
-    "edit-form-renamed": {
-      "verdict": "l",
-      "reason": "a renamed form's old stored values are dropped: the press sends the new form's empty values (g)",
-      "native": {
-        "step 4 events": [
-          {
-            "event": {
-              "formName": "contact2",
-              "formState": {},
-              "humanFriendlyMessage": "S",
-              "params": {},
-              "type": "continue_conversation"
-            },
-            "kind": "onAction",
-            "streaming": false
-          }
-        ]
-      }
-    },
-    "forms-hidden-field-not-validated": {
-      "verdict": "g",
-      "reason": "an untouched form submits only its own (empty) values, never the page state",
-      "native": {
-        "step 2 events": [
-          {
-            "event": {
-              "formName": "f",
-              "formState": {},
-              "humanFriendlyMessage": "S",
-              "params": {},
-              "type": "continue_conversation"
-            },
-            "kind": "onAction",
-            "streaming": false
-          }
-        ]
-      }
-    },
     "forms-literal-value-not-stored": {
       "verdict": "h",
       "reason": "a field's literal starting value that is shown is submitted",
@@ -214,44 +176,6 @@
                 }
               },
               "humanFriendlyMessage": "Sent",
-              "params": {},
-              "type": "continue_conversation"
-            },
-            "kind": "onAction",
-            "streaming": false
-          }
-        ]
-      }
-    },
-    "forms-secondary-and-set-only-skip-validation": {
-      "verdict": "g",
-      "reason": "an untouched form submits only its own (empty) values, never the page state",
-      "native": {
-        "step 2 events": [
-          {
-            "event": {
-              "formName": "f",
-              "formState": {},
-              "humanFriendlyMessage": "sec",
-              "params": {},
-              "type": "continue_conversation"
-            },
-            "kind": "onAction",
-            "streaming": false
-          }
-        ]
-      }
-    },
-    "forms-var-bound-field": {
-      "verdict": "g",
-      "reason": "an untouched form submits only its own (empty) values, never the page state",
-      "native": {
-        "step 3 events": [
-          {
-            "event": {
-              "formName": "f",
-              "formState": {},
-              "humanFriendlyMessage": "S",
               "params": {},
               "type": "continue_conversation"
             },

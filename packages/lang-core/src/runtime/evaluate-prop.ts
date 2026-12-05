@@ -13,7 +13,7 @@
 
 import { isASTNode } from "../parser/ast";
 import type { ElementNode } from "../parser/types";
-import { isElementNode } from "../parser/types";
+import { isElementNode, isToolDataElement } from "../parser/types";
 import { isReactiveSchema } from "../reactive";
 import type { EvaluationContext, SchemaContext } from "./evaluator";
 import { evaluate, isActionPlan, isReactiveAssign, ownSteps } from "./evaluator";
@@ -101,6 +101,9 @@ function evaluatePropValue(
   if (isElementNode(value)) {
     return callbacks.recurseElement(value as ElementNode);
   }
+
+  // Element-shaped tool data stays data; copying it would drop its mark
+  if (isToolDataElement(value)) return value;
 
   // ActionPlan — preserve as-is (deferred click-time evaluation)
   if (isActionPlan(value)) return value;

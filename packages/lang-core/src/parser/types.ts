@@ -92,10 +92,36 @@ export interface ElementNode {
   hasDynamicProps?: boolean;
 }
 
+/** Objects in tool results with `type: "element"`: data, never rendered as components. */
+const toolDataElements = new WeakSet<object>();
+
+/**
+ * Marks every object with `type: "element"` inside a tool result, so isElementNode rejects it:
+ * a tool or MCP server must not be able to inject components or actions. Returns `value`.
+ */
+export function markToolData<T>(value: T): T {
+  const seen = new Set<object>();
+  const stack: unknown[] = [value];
+  while (stack.length) {
+    const v = stack.pop();
+    if (!v || typeof v !== "object" || seen.has(v)) continue;
+    seen.add(v);
+    if ((v as Record<string, unknown>).type === "element") toolDataElements.add(v);
+    for (const item of Array.isArray(v) ? v : Object.values(v)) stack.push(item);
+  }
+  return value;
+}
+
+/** True for an element-shaped object that came from a tool result. */
+export function isToolDataElement(value: unknown): boolean {
+  return !!value && typeof value === "object" && toolDataElements.has(value);
+}
+
 export function isElementNode(value: unknown): value is ElementNode {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const node = value as Record<string, unknown>;
   return (
+    !toolDataElements.has(node) &&
     node.type === "element" &&
     typeof node.typeName === "string" &&
     typeof node.props === "object" &&

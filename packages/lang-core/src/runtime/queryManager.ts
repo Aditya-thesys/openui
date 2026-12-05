@@ -2,7 +2,7 @@
 // Query Manager — reactive data fetching for openui-lang
 // ─────────────────────────────────────────────────────────────────────────────
 
-import type { OpenUIError, QueryStatementInfo } from "../parser/types";
+import { markToolData, type OpenUIError, type QueryStatementInfo } from "../parser/types";
 import { evaluate, type EvaluationContext } from "./evaluator";
 import { McpToolError } from "./mcp";
 import { ToolNotFoundError } from "./toolProvider";
@@ -264,7 +264,7 @@ export function createQueryManager(toolProvider: ToolProvider | null): QueryMana
         return;
       }
 
-      entry.data = data ?? null;
+      entry.data = markToolData(data ?? null);
       entry.failed = false;
       current.everFetched = true;
       for (const q of queries.values()) if (q.cacheKey === fetchKey) q.error = undefined;
@@ -563,7 +563,7 @@ export function createQueryManager(toolProvider: ToolProvider | null): QueryMana
     try {
       const data = await toolProvider.callTool(m.toolName, evaluatedArgs);
       if (disposed || gen !== generation) return false;
-      m.result = { status: "success", data };
+      m.result = { status: "success", data: markToolData(data) };
       m.error = undefined;
       success = true;
     } catch (err) {

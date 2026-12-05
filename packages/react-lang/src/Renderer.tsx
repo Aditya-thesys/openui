@@ -156,12 +156,8 @@ function renderDeep(value: unknown): React.ReactNode {
     return value.map((v, i) => <Fragment key={i}>{renderDeep(v)}</Fragment>);
   }
 
-  if (typeof value === "object" && value !== null) {
-    const obj = value as Record<string, unknown>;
-    if (obj.type === "element") {
-      return <RenderNode node={obj as unknown as ElementNode} />;
-    }
-  }
+  // Only real elements: tool data shaped like an element renders nothing
+  if (isElementNode(value)) return <RenderNode node={value} />;
 
   return null;
 }

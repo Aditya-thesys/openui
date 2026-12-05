@@ -8,31 +8,34 @@ import org.gradle.api.Project;
 import org.gradle.api.file.Directory;
 import org.gradle.api.file.RegularFile;
 import org.gradle.api.provider.Provider;
-import org.gradle.api.tasks.SourceSetContainer;
 
 /**
- * {@code plugins { id("com.openui") }}:
+ * {@code plugins { id("io.github.thesysdev.openui") }}:
  * <ul>
- *   <li>adds the runtime, {@code com.openui:openui:<this plugin's version>} (the group and version it was
+ *   <li>adds the runtime, {@code io.github.thesysdev:openui-compose:<this plugin's version>} (the group and version it was
  *   built with, {@link OpenUIBuildInfo}), to {@code implementation};</li>
  *   <li>applies KSP ({@code com.google.devtools.ksp}) unless the module applies it itself (then the
- *   app's KSP version is used), and adds the processor {@code com.openui:openui-ksp:<this plugin's version>}
+ *   app's KSP version is used), and adds the processor {@code io.github.thesysdev:openui-ksp:<this plugin's version>}
  *   to {@code ksp} and {@code kspTest}, with the Kotlin lexer it needs at the app's Kotlin version;</li>
  *   <li>names the module object openui-ksp generates ({@code AppOpenUI} for {@code :app}, or
  *   {@code openui { moduleName = "Flights" }} for {@code FlightsOpenUI}; a test compilation's is
  *   {@code AppTestOpenUI}), telling each KSP task which compilation it runs for;</li>
  *   <li>registers {@code openuiExportSpec}, which writes the spec of the module's
- *   library ({@code openui { library = "AppLibrary" }}) (Kotlin/JVM: the main classes; Android: the variant
- *   {@code openui { variant = "..." }}, default the first debug variant).</li>
+ *   library ({@code openui { library = "AppLibrary" }}) from the variant {@code openui { variant = "..." }},
+ *   default the first debug variant.</li>
  * </ul>
- * The module must also apply the Compose compiler plugin ({@code org.jetbrains.kotlin.plugin.compose});
- * the build fails with a message saying so when it is missing.
+ * The runtime is an Android library, so the module must be an Android app or library module, and it must
+ * also apply the Compose compiler plugin ({@code org.jetbrains.kotlin.plugin.compose}); the build fails with
+ * a message saying so when either is missing.
  */
 public class OpenUIPlugin implements Plugin<Project> {
     /** The Kotlin version used for the lexer when the Kotlin Gradle plugin's version cannot be read. */
     static final String FALLBACK_KOTLIN = "2.4.21";
     static final String TASK = "openuiExportSpec";
     static final String COMPOSE_PLUGIN = "org.jetbrains.kotlin.plugin.compose";
+    /** The Android Gradle plugin ids of the modules the runtime (an Android library) can be added to. */
+    static final String[] ANDROID_PLUGINS = {"com.android.application", "com.android.library",
+        "com.android.dynamic-feature", "com.android.test", "com.android.kotlin.multiplatform.library"};
 
     @Override
     public void apply(Project project) {
@@ -43,7 +46,7 @@ public class OpenUIPlugin implements Plugin<Project> {
             project.getPluginManager().apply("com.google.devtools.ksp");
         project.getConfigurations().configureEach(c -> {
             if (c.getName().equals("implementation")) {
-                c.getDependencies().add(project.getDependencies().create(OpenUIBuildInfo.GROUP + ":openui:" + OpenUIBuildInfo.VERSION));
+                c.getDependencies().add(project.getDependencies().create(OpenUIBuildInfo.GROUP + ":openui-compose:" + OpenUIBuildInfo.VERSION));
                 return;
             }
             if (!c.getName().equals("ksp") && !c.getName().equals("kspTest")) return;
@@ -65,25 +68,20 @@ public class OpenUIPlugin implements Plugin<Project> {
                 t.getKspConfig().getProcessorOptions().put("openui.compilation", compilationKind(t.getName())));
         });
 
-        project.getPluginManager().withPlugin("org.jetbrains.kotlin.jvm", p -> {
-            SourceSetContainer sets = project.getExtensions().getByType(SourceSetContainer.class);
-            project.getTasks().register(TASK, OpenUIExportSpecTask.class, t -> {
-                describe(t);
-                t.getClasspath().from(sets.getByName("main").getRuntimeClasspath());
-                t.getKspResources().set(project.getLayout().getBuildDirectory().dir("generated/ksp/main/resources"));
-                t.getSpecFile().set(specFile(project, ext));
-                t.dependsOn("classes");
-            });
-        });
-
         // In its own class: this one must load in builds without the Android Gradle plugin.
         project.getPluginManager().withPlugin("com.android.base", p -> OpenUIAndroid.configure(project, ext));
 
-        // OpenUI components are composables: without the Compose compiler the module fails later with
-        // errors that do not name the cause.
+        // The runtime is an Android library (an AAR): in a non-Android module its dependency fails to
+        // resolve later with a variant mismatch that does not name the cause. OpenUI components are
+        // composables: without the Compose compiler the module fails later with errors that do not name it.
         project.afterEvaluate(pr -> {
+            boolean android = false;
+            for (String id : ANDROID_PLUGINS) android |= pr.getPluginManager().hasPlugin(id);
+            if (!android)
+                throw new GradleException("OpenUI's Compose runtime is an Android library; apply " + OpenUIBuildInfo.PLUGIN_ID + " to an Android app or library module ("
+                    + pr.getPath() + " applies no Android Gradle plugin).");
             if (!pr.getPluginManager().hasPlugin(COMPOSE_PLUGIN))
-                throw new GradleException("The com.openui plugin needs the Compose compiler plugin in " + pr.getPath()
+                throw new GradleException("The " + OpenUIBuildInfo.PLUGIN_ID + " plugin needs the Compose compiler plugin in " + pr.getPath()
                     + ": add id(\"" + COMPOSE_PLUGIN + "\") to its plugins { } block, at your Kotlin version.");
         });
     }

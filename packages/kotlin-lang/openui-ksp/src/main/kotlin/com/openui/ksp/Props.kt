@@ -89,7 +89,7 @@ internal fun OpenUIProcessor.componentProp(p: KSValueParameter, owner: String, d
 
 /** The types [specialProp] reads: actions, bindings, children, one child, rules. */
 private val SPECIAL_PROP_TYPES = setOf(
-    "$PKG.OpenUIActionPlan", "com.openui.lang.ActionPlan", "$PKG.OpenUIBinding", "$PKG.OpenUIChildren", "$PKG.OpenUIChild", "$PKG.OpenUIRules",
+    "$PKG.OpenUIActionPlan", "com.openui.lang.OpenUIActionPlanValue", "$PKG.OpenUIBinding", "$PKG.OpenUIChildren", "$PKG.OpenUIChild", "$PKG.OpenUIRules",
 )
 
 /** The prop of [p] whose type [qn] is one of [SPECIAL_PROP_TYPES], or null with an error reported at [p]. */
@@ -103,7 +103,7 @@ private fun OpenUIProcessor.specialProp(
             if (!nullDefault(p)) return null
             return Prop(kn, n, "OpenUIProp.of(\"$n\", OpenUIPropType.Action$desc)", listOf("val $k = $CTX.actionPlan(\"$n\")"), listOf("$k = $k"))
         }
-        "com.openui.lang.ActionPlan" -> {
+        "com.openui.lang.OpenUIActionPlanValue" -> {
             log.error("OpenUI: $what: take an action as `$n: OpenUIActionPlan? = null` (call it, or pass it to LocalOpenUITrigger).", p); return null
         }
         "$PKG.OpenUIBinding" -> return bindingProp(p, t, owner, desc, codecs)
@@ -260,10 +260,22 @@ private fun OpenUIProcessor.cursorReader(m: TypeModel, codecs: Codecs): String =
         is TypeModel.ListOf -> head +
             "    val items = (v as? OpenUIArray)?.items ?: run { k.skip(v); return null }\n" +
             "    val out = ArrayList<${m.item.kotlin}>(items.size)\n" +
-            "    for (x in items) ${if (m.item.holdsComponents) "${cursorReader(m.item, codecs)}($CTX, x, k)" else codecs.read(m.item, "x")}?.let { out.add(it) }\n" +
+            (if (m.item.holdsComponents && !m.item.takesArray) {
+                // react-lang renderDeep: a nested array (`[list]` with `list` an @Each) is its items in place.
+                "    k.readFlattened(items, out) { x -> ${cursorReader(m.item, codecs)}($CTX, x, k) }\n"
+            } else {
+                "    for (x in items) ${if (m.item.holdsComponents) "${cursorReader(m.item, codecs)}($CTX, x, k)" else codecs.read(m.item, "x")}?.let { out.add(it) }\n"
+            }) +
             "    return ${m.wrap("out")}\n}\n"
         else -> error("no cursor reader for $m")
     }
+}
+
+/** An array can be a value of this type: a list, any value, or a union with one of them. */
+private val TypeModel.takesArray: Boolean get() = when (this) {
+    is TypeModel.ListOf, TypeModel.AnyValue -> true
+    is TypeModel.Union -> leaves.any { it.takesArray }
+    else -> false
 }
 
 /**

@@ -27,7 +27,7 @@ class DevxProcessorTest {
         import com.openui.compose.OpenUIBinding
         import com.openui.compose.OpenUIChildren
         import com.openui.compose.OpenUIRules
-        import com.openui.compose.OpenUIValue
+        import com.openui.lang.OpenUIValue
         import kotlinx.serialization.SerialName
 
         enum class Tone { calm, @SerialName("LOUD") Loud, `extra-loud` }
@@ -252,6 +252,30 @@ class DevxProcessorTest {
     }
 
     @Test
+    fun anExportedLibraryWhoseTypeNeedsTheModuleObjectIsWrittenAtTheEnd() {
+        // The val's type is inferred from a call on the generated AppOpenUI, so it resolves only after the
+        // first round; its declaration is no longer valid in finish() (KSP2: "PSI has changed since creation").
+        for (library in listOf(
+            "OpenUILibrary(AppOpenUI, root = CardComponent)",
+            "OpenUILibrary(root = CardComponent, components = listOf(CardComponent)).extend(AppOpenUI)",
+        )) {
+            val run = process("""
+                package e
+
+                import androidx.compose.runtime.Composable
+                import com.openui.annotations.OpenUIComponent
+                import com.openui.compose.OpenUILibrary
+
+                @OpenUIComponent @Composable fun Card(title: String) {}
+
+                val AppLibrary = $library
+            """, mapOf("openui.library" to "AppLibrary", "openui.moduleName" to "App"))
+            assertEquals(emptyList(), run.errors, library)
+            assertEquals("e.InputKt.AppLibrary\n", run.generated["exported-library.txt"], library)
+        }
+    }
+
+    @Test
     fun everyParameterOpenUICannotFillIsAnErrorNamingTheFix() {
         val run = process("""
             package r
@@ -262,7 +286,7 @@ class DevxProcessorTest {
             import com.openui.annotations.OpenUIFunction
             import com.openui.annotations.OpenUITool
             import com.openui.compose.OpenUIActionPlan
-            import com.openui.compose.OpenUIActionPlanValue
+            import com.openui.lang.OpenUIActionPlanValue
             import com.openui.compose.OpenUIBinding
             import com.openui.compose.OpenUIChild
 
@@ -619,7 +643,7 @@ class DevxProcessorTest {
         assertTrue(("public object AppOpenUI : com.openui.compose.OpenUIModule(\n    components = listOf(\n        m.SeriesModel,\n        m.TabItemModel,\n" +
             "        m.TextContentComponent,\n        m.LineChartComponent,\n        m.TabsComponent,\n        m.CardComponent,\n    ),\n") in module, module)
         assertTrue("    actions = listOf(\n        m.CopyAction,\n    )," in module, module)
-        // Without the option (no com.openui plugin) there is none.
+        // Without the option (no io.github.thesysdev.openui plugin) there is none.
         assertTrue(process(kinds).generated.keys.none { it.endsWith("OpenUI.kt") })
     }
 
@@ -783,7 +807,7 @@ class DevxProcessorTest {
             import com.openui.annotations.OpenUIName
             import com.openui.compose.OpenUIBinding
             import com.openui.compose.OpenUIRules
-            import com.openui.compose.OpenUIValue
+            import com.openui.lang.OpenUIValue
 
             @OpenUIName("Node") sealed interface Node { @JvmInline value class Any(val v: OpenUIValue) : Node }
             @OpenUIName("Color") sealed interface Color { @JvmInline value class V(val v: String) : Color }

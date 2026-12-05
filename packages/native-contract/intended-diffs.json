@@ -160,6 +160,25 @@
         "step 1 Text#1 props.text": null
       }
     },
+    "edit-form-renamed": {
+      "verdict": "l",
+      "reason": "a renamed form's old stored values are dropped: the press sends the new form's empty values (g)",
+      "native": {
+        "step 4 events": [
+          {
+            "event": {
+              "formName": "contact2",
+              "formState": {},
+              "humanFriendlyMessage": "S",
+              "params": {},
+              "type": "continue_conversation"
+            },
+            "kind": "onAction",
+            "streaming": false
+          }
+        ]
+      }
+    },
     "forms-literal-value-not-stored": {
       "verdict": "h",
       "reason": "a field's literal starting value that is shown is submitted",
@@ -365,6 +384,32 @@
           {
             "$component": "Badge",
             "props": {}
+          }
+        ]
+      }
+    },
+    "tools-each-in-typed-list": {
+      "verdict": "typed (keep native)",
+      "reason": "a typed list of components (Item[]) holds components only: a nested array in it (an @Each) is read as its items in place, so items lists a, x, y in one list; it draws the same",
+      "native": {
+        "step 1 List#1 props.items": [
+          {
+            "$component": "Item",
+            "props": {
+              "label": "a"
+            }
+          },
+          {
+            "$component": "Item",
+            "props": {
+              "label": "x"
+            }
+          },
+          {
+            "$component": "Item",
+            "props": {
+              "label": "y"
+            }
           }
         ]
       }

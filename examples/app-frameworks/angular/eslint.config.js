@@ -16,6 +16,8 @@ export default tseslint.config(
     rules: {
       // OpenUI components use the "openui" prefix, the chat shell "app".
       "@angular-eslint/component-selector": "off",
+      // server/tool-loop.ts drops tool_calls with a rest destructure.
+      "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true }],
     },
   },
   {
@@ -28,6 +30,8 @@ export default tseslint.config(
         fetch: "readonly",
         URL: "readonly",
         AbortController: "readonly",
+        ReadableStream: "readonly",
+        TextEncoder: "readonly",
       },
     },
   },

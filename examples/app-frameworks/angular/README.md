@@ -1,10 +1,10 @@
 # OpenUI + Angular
 
-A chat app where the model answers with live Angular components (cards, stats, tables, charts and forms) that render while the response streams in. Built with [`@openuidev/angular-lang`](../../../packages/angular-lang/), [spartan/ui](https://spartan.ng) on Tailwind CSS v4, and the [AI SDK](https://ai-sdk.dev) (`@ai-sdk/angular` `Chat`) behind a small Node server.
+A chat app where the model answers with live Angular components (cards, stats, tables, charts and forms) that render while the response streams in. Built with [`@openuidev/angular-lang`](../../../packages/angular-lang/), [spartan/ui](https://spartan.ng) on Tailwind CSS v4, and a small Node server.
 
 ## How it works
 
-1. `server/index.mjs` generates the system prompt from the component library and streams the answer with the AI SDK at `POST /api/chat`.
+1. `POST /api/chat` (`server/index.mjs`) sends the thread to OpenUI Cloud with the component library as the managed prompt, runs the app tools, and streams the answer (see [Backend](#backend)).
 2. The model writes OpenUI Lang, `root = Stack(...)` first.
 3. `<openui-renderer>` parses the stream and renders the components as each line arrives.
 4. Buttons send follow-up turns. A form's primary button validates the fields first, then sends the form values with the message.
@@ -32,23 +32,20 @@ Open [http://localhost:4200](http://localhost:4200). `pnpm dev` runs the API on 
 
 ## Environment
 
-| Variable          | Description                                                                                           |
-| :---------------- | :---------------------------------------------------------------------------------------------------- |
-| `THESYS_API_KEY`  | OpenUI Cloud key. When set, the app uses OpenUI Cloud (default model `google/gemini-3.6-flash-free`). |
-| `OPENAI_API_KEY`  | Used when `THESYS_API_KEY` is empty: any OpenAI-compatible provider (default model `gpt-5.4-mini`).   |
-| `OPENAI_BASE_URL` | Optional base URL for that provider.                                                                  |
-| `OPENUI_MODEL`    | Optional: override the model.                                                                         |
-
-Get an OpenUI Cloud key at [console.thesys.dev/keys](https://console.thesys.dev/keys), or run `pnpm generate:apiKey`.
+| Variable         | Description                                                                                               |
+| :--------------- | :-------------------------------------------------------------------------------------------------------- |
+| `THESYS_API_KEY` | OpenUI Cloud key ([console.thesys.dev/keys](https://console.thesys.dev/keys), or `pnpm generate:apiKey`). |
 
 ## Project structure
 
 ```
-server/index.mjs          # POST /api/chat; `pnpm start` also serves dist
+server/
+├── index.mjs             # POST /api/chat (OpenUI Cloud Completions proxy + app tools); `pnpm start` also serves dist
+└── *.ts                  # env, cloud prompt, app tools and the tool loop
 src/styles.css            # Tailwind + spartan/ui theme (follows the system light/dark setting)
 src/app/
 ├── app.ts                # The chat: messages, thinking indicator, errors, auto-scroll
-├── shell/                # Composer and the action handler
+├── shell/                # Composer, the action handler and the SSE reader
 └── openui/
     ├── components/       # One <name>.schema.ts (zod props) + <name>.ts (Angular view) per component
     ├── component-specs.ts# Every spec in prompt order (read by the server)
@@ -56,6 +53,17 @@ src/app/
     └── prompt-options.ts # Preamble, rules and examples of the system prompt
 libs/ui/                  # spartan/ui helm components (@spartan-ng/helm/*)
 ```
+
+## Backend
+
+`server/index.mjs` works like the React examples (`examples/design-systems/shadcn`):
+
+1. It calls OpenUI Cloud's Chat Completions API (`https://api.thesys.dev/v1/embed`) through the `openai` SDK with `THESYS_API_KEY` and the model `google/gemini-3.6-flash-free` (`server/env.ts`).
+2. The system prompt is Cloud's managed prompt block: `generateSystemPrompt({ cloud: true, library, promptOptions })` in `server/cloud-prompt.ts`.
+3. The app's mock tools (`get_weather`, `get_stock_price`, `search_web` in `server/app-tools.ts`) run on the server in `runChatToolLoop` (`server/tool-loop.ts`) until the model answers.
+4. Only the answer text streams back, as Chat Completions SSE: `data: <chunk>` frames, then `data: [DONE]`. If the run fails before the first chunk (a rejected key, a rate limit), the route answers with that HTTP status and `{ "error": "..." }` instead.
+
+The page posts the thread as `{ messages: [{ role, content }] }` and reads the stream with `streamChat` (`src/app/shell/stream.ts`).
 
 ## Add a component
 

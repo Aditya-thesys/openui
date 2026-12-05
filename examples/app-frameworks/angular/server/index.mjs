@@ -1,83 +1,90 @@
 // POST /api/chat streams the answer; with --static it also serves the production build.
 // Plain Node needs Angular's JIT compiler before @openuidev/angular-lang loads.
 import "@angular/compiler";
-import { createOpenAI } from "@ai-sdk/openai";
-import { createLibrary, defineComponent, generateSystemPrompt } from "@openuidev/angular-lang";
-import {
-  convertToModelMessages,
-  pipeUIMessageStreamToResponse,
-  smoothStream,
-  streamText,
-  toUIMessageStream,
-} from "ai";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, resolve } from "node:path";
-import { componentSpecs } from "../src/app/openui/component-specs.ts";
-import { promptOptions } from "../src/app/openui/prompt-options.ts";
+import OpenAI from "openai";
+import { appToolDeclarations, appToolExecutors } from "./app-tools.ts";
+import { cloudInstructions } from "./cloud-prompt.ts";
+import { DEFAULT_MODEL, requiredEnv } from "./env.ts";
+import { runChatToolLoop } from "./tool-loop.ts";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 
-// The server only needs the component specs (no views) to generate the prompt.
-const library = createLibrary({
-  root: "Stack",
-  components: componentSpecs.map((spec) => defineComponent({ ...spec, component: null })),
-});
-const systemPrompt = generateSystemPrompt({ library: library.toSpec(), promptOptions });
-
-function createModel() {
-  const env = process.env;
-  if (env.THESYS_API_KEY) {
-    const provider = createOpenAI({
-      apiKey: env.THESYS_API_KEY,
-      baseURL: "https://api.thesys.dev/v1/embed",
-      // OpenUI Cloud only flushes deltas without `stream_options`.
-      fetch: (url, init) => {
-        const body = JSON.parse(init.body);
-        delete body.stream_options;
-        return fetch(url, { ...init, body: JSON.stringify(body) });
-      },
-    });
-    return provider.chat(env.OPENUI_MODEL || "google/gemini-3.6-flash-free");
-  }
-  if (env.OPENAI_API_KEY) {
-    const provider = createOpenAI({
-      apiKey: env.OPENAI_API_KEY,
-      baseURL: env.OPENAI_BASE_URL || undefined,
-    });
-    return provider.chat(env.OPENUI_MODEL || "gpt-5.4-mini");
-  }
-  return null;
+function sendJson(res, status, body) {
+  res.writeHead(status, { "Content-Type": "application/json" });
+  res.end(JSON.stringify(body));
 }
 
-const errorMessage = (error) => (error instanceof Error ? error.message : String(error));
-
 async function handleChat(req, res) {
-  const model = createModel();
-  if (!model) {
-    res.writeHead(500, { "Content-Type": "application/json" });
-    return res.end(JSON.stringify({ error: "Set THESYS_API_KEY or OPENAI_API_KEY in .env." }));
+  let raw = "";
+  for await (const chunk of req) raw += chunk;
+  const { messages } = JSON.parse(raw);
+
+  if (!Array.isArray(messages) || messages.length === 0) {
+    return sendJson(res, 400, {
+      error: { message: "messages must be a non-empty ChatCompletionMessageParam[]" },
+    });
   }
-  let body = "";
-  for await (const chunk of req) body += chunk;
-  const { messages } = JSON.parse(body);
+
+  const client = new OpenAI({
+    baseURL: "https://api.thesys.dev/v1/embed",
+    apiKey: requiredEnv("THESYS_API_KEY"),
+  });
+
   // Stop the model when the browser stops reading (the Stop button).
   const abort = new AbortController();
   res.on("close", () => abort.abort());
 
-  const result = streamText({
-    model,
-    instructions: systemPrompt,
-    messages: await convertToModelMessages(messages),
-    experimental_transform: smoothStream({ chunking: "line" }),
-    abortSignal: abort.signal,
-    onError: ({ error }) => console.error("[chat]", errorMessage(error)),
+  // Resolves on the first chunk, or with the error if the run fails before any output,
+  // so a rejected key or rate limit returns as an HTTP error the chat can show.
+  let settle;
+  const started = new Promise((resolve) => (settle = resolve));
+
+  const encoder = new TextEncoder();
+  const body = new ReadableStream({
+    async start(controller) {
+      const enqueue = (chunk) => {
+        settle();
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify(chunk)}\n\n`));
+      };
+      try {
+        await runChatToolLoop({
+          client,
+          model: DEFAULT_MODEL,
+          messages: [{ role: "system", content: cloudInstructions() }, ...messages],
+          tools: appToolDeclarations,
+          executors: appToolExecutors,
+          enqueue,
+          signal: abort.signal,
+        });
+      } catch (err) {
+        settle(err);
+        enqueue({ error: err instanceof Error ? err.message : String(err) });
+      } finally {
+        settle();
+        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+        controller.close();
+      }
+    },
   });
-  await pipeUIMessageStreamToResponse({
-    response: res,
-    stream: toUIMessageStream({ stream: result.stream, onError: errorMessage }),
+
+  const error = await started;
+  if (error) {
+    return sendJson(res, error.status ?? 500, {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+
+  res.writeHead(200, {
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-cache, no-transform",
+    Connection: "keep-alive",
   });
+  for await (const chunk of body) res.write(chunk);
+  res.end();
 }
 
 const dist = resolve("dist/openui-angular/browser");
@@ -109,7 +116,6 @@ createServer((req, res) => {
   handle(req, res).catch((error) => {
     console.error(error);
     if (res.headersSent) return res.end();
-    res.writeHead(500, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ error: errorMessage(error) }));
+    sendJson(res, 500, { error: error instanceof Error ? error.message : String(error) });
   });
 }).listen(port, "127.0.0.1", () => console.log(`Listening on http://127.0.0.1:${port}`));

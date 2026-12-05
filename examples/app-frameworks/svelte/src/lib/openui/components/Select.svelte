@@ -3,12 +3,12 @@
   import * as Select from "$lib/components/ui/select";
   import type { SelectProps } from "../schemas";
   import FieldShell from "./FieldShell.svelte";
-  import { useFormField } from "./form-field.svelte";
+  import { createFormField } from "./form-field.svelte";
 
   let { props }: ComponentRenderProps<SelectProps> = $props();
 
   const id = $props.id();
-  const field = useFormField(() => props);
+  const field = createFormField(() => props);
   const value = $derived((field.value as string | undefined) ?? "");
 </script>
 
@@ -21,7 +21,7 @@
       bind:value={
         () => value,
         (next) => {
-          field.setValue(next);
+          field.value = next;
           field.validate(next);
         }
       }

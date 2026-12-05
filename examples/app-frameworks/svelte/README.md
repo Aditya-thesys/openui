@@ -93,7 +93,7 @@ src/
 ## Add a component
 
 1. Add its props schema to `src/lib/openui/schemas.ts`. The key order is the argument order in OpenUI Lang.
-2. Create the renderer in `src/lib/openui/components/`, typed with `ComponentRenderProps<YourProps>`. Render children with `{@render renderNode(props.children)}`; read and write values with `useStateField`.
+2. Create the renderer in `src/lib/openui/components/`, typed with `ComponentRenderProps<YourProps>`. Render children with `{@render renderNode(props.children)}`; read and write values with `createStateField` (`bind:value={field.value}` binds an input).
 3. Register it in `src/lib/openui/library.ts` with `defineComponent({ name, props, description, component })`, and add it to the children of the containers that may hold it.
 
 The system prompt is generated from the library, so the model sees the new component on the next request. To build on a library instead of editing it, use `library.extend({ components: { add: [MyComponent] } })`.

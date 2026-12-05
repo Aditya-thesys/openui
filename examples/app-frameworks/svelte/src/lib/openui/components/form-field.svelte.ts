@@ -1,8 +1,8 @@
 import {
+  createStateField,
   getFormValidation,
   getIsStreaming,
   parseStructuredRules,
-  useStateField,
 } from "@openuidev/svelte-lang";
 import type { z } from "zod";
 import type { rulesSchema } from "../schemas";
@@ -10,12 +10,15 @@ import type { rulesSchema } from "../schemas";
 /**
  * Shared state for Input, Select and Textarea: the value lives in the OpenUI store (never local
  * state), the rules register with the enclosing Form once streaming ends, and the field's error
- * comes from the Form's validation.
+ * comes from the Form's validation. Assigning `value` stores it and clears the error, so an
+ * input binds with `bind:value={field.value}`.
  */
-export function useFormField(props: () => { name: string; rules?: z.infer<typeof rulesSchema> }) {
+export function createFormField(
+  props: () => { name: string; rules?: z.infer<typeof rulesSchema> },
+) {
   const isStreaming = getIsStreaming();
   const validation = getFormValidation();
-  const field = useStateField(() => props().name);
+  const field = createStateField<string>(() => props().name);
   const rules = $derived(parseStructuredRules(props().rules));
 
   $effect(() => {
@@ -32,6 +35,10 @@ export function useFormField(props: () => { name: string; rules?: z.infer<typeof
     get value() {
       return field.value;
     },
+    set value(next: string) {
+      field.value = next;
+      if (rules.length) validation?.clearFieldError(field.name);
+    },
     get disabled() {
       return isStreaming();
     },
@@ -40,10 +47,6 @@ export function useFormField(props: () => { name: string; rules?: z.infer<typeof
     },
     get error() {
       return validation?.errors[field.name];
-    },
-    setValue(next: unknown) {
-      field.setValue(next);
-      if (rules.length) validation?.clearFieldError(field.name);
     },
     clearError() {
       validation?.clearFieldError(field.name);

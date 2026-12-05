@@ -844,6 +844,7 @@ object Bucket : ContractBucket {
     "functions-optional-param" to { OpenUILibrary(root = UTextComponent, components = listOf(UTextComponent), functions = listOf(UGreetFunction), actions = listOf()) },
     "functions-builtins" to { OpenUILibrary(root = UStackComponent, components = listOf(UTextComponent, UStackComponent), functions = listOf(), actions = listOf()) },
     "tools-query-basic" to { OpenUILibrary(root = UStackComponent, components = listOf(UTextComponent, UItemComponent, UStackComponent), functions = listOf(), actions = listOf()) },
+    "tools-each-in-typed-list" to { OpenUILibrary(root = UListComponent, components = listOf(UItemComponent, UListComponent), functions = listOf(), actions = listOf()) },
     "tools-no-provider" to { OpenUILibrary(root = UTextComponent, components = listOf(UTextComponent), functions = listOf(), actions = listOf()) },
     "tools-not-found" to { OpenUILibrary(root = UTextComponent, components = listOf(UTextComponent), functions = listOf(), actions = listOf()) },
     "tools-error" to { OpenUILibrary(root = UTextComponent, components = listOf(UTextComponent), functions = listOf(), actions = listOf()) },

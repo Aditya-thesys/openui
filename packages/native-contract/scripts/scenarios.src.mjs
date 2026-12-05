@@ -1017,6 +1017,14 @@ const TOOLS = [
     observe: "One toolCall {from, to}; first render n=0, after n=2 with Items.",
   },
   {
+    id: "tools-each-in-typed-list",
+    title: "@Each over a query result inside a typed children list",
+    components: [Item, comp("List", [p("items", arr(ref("Item")))])],
+    tools: { rows: { returns: { rows: [{ label: "x" }, { label: "y" }] } } },
+    program: prog(`q = Query("rows", {}, {rows: []})\nlist = @Each(q.rows, "r", Item(r.label))\nroot = List([Item("a"), list])`),
+    observe: "The @Each array nested in items draws in place (react renderDeep): a, then a x y once the query answers.",
+  },
+  {
     id: "tools-no-provider",
     title: "Query with no tool provider",
     components: [Text],

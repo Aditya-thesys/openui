@@ -369,6 +369,32 @@
         ]
       }
     },
+    "tools-each-in-typed-list": {
+      "verdict": "typed (keep native)",
+      "reason": "a typed list of components (Item[]) holds components only: a nested array in it (an @Each) is read as its items in place, so items lists a, x, y in one list; it draws the same",
+      "native": {
+        "step 1 List#1 props.items": [
+          {
+            "$component": "Item",
+            "props": {
+              "label": "a"
+            }
+          },
+          {
+            "$component": "Item",
+            "props": {
+              "label": "x"
+            }
+          },
+          {
+            "$component": "Item",
+            "props": {
+              "label": "y"
+            }
+          }
+        ]
+      }
+    },
     "tools-not-run-while-streaming": {
       "verdict": "typed (keep native)",
       "reason": "a required prop that reads null (the query is not run while streaming) drops the component",

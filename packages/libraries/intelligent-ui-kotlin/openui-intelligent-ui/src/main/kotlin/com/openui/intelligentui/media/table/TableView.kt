@@ -41,7 +41,7 @@ internal fun TableView(model: TableData, modifier: Modifier = Modifier) {
     if (model.columns.isEmpty()) return
     val theme = IntelligentUITheme.current
     val body = theme.typography.textSm.copy(color = IntelligentUITheme.contentColor)
-    val header = body.copy(fontWeight = theme.typography.semibold)
+    val header = theme.typography.textSm.copy(color = theme.colors.muted)
     val measurer = rememberTextMeasurer(cacheSize = 0)
     // A streamed table is a new model on every chunk, a row longer each time. The width of a cell's
     // text is kept by its words, so a chunk measures only the cells it brought.
@@ -66,7 +66,6 @@ internal fun TableView(model: TableData, modifier: Modifier = Modifier) {
     val policy = remember(textWidths, columns, viewport) { TablePolicy(textWidths, columns, viewport) }
     Layout(
         content = {
-            Box(Modifier.layoutId(TableSlot.HeaderBackground).background(theme.colors.surface))
             model.columns.forEach { spec ->
                 Box(Modifier.layoutId(TableSlot.Text)) {
                     BasicText(spec.title, Modifier.semantics { heading() }, header, softWrap = false)
@@ -74,6 +73,8 @@ internal fun TableView(model: TableData, modifier: Modifier = Modifier) {
             }
             model.rows.forEachIndexed { index, row ->
                 Box(Modifier.layoutId(TableSlot.Separator).background(theme.colors.border))
+                // Half the surface wash, as upstream's subtle highlight.
+                if (index % 2 == 1) Box(Modifier.layoutId(TableSlot.Stripe).background(theme.colors.surface.let { it.copy(alpha = it.alpha / 2) }))
                 TableRowView(index, TableRowCells(row), body)
             }
         },
@@ -93,7 +94,7 @@ internal fun TableView(model: TableData, modifier: Modifier = Modifier) {
 }
 
 /** What a child of the table's layout is. */
-private enum class TableSlot { HeaderBackground, Separator, Text, Component }
+private enum class TableSlot { Stripe, Separator, Text, Component }
 
 /** The width the table has to fill as last measured, in px ([Constraints.Infinity] for none). */
 private class TableViewport { var width: Int = Constraints.Infinity }
@@ -105,7 +106,8 @@ private data class TableRowCells(val cells: List<TableCell>)
 private data class TableColumns(val columns: List<TableColumn>)
 
 /**
- * The table's grid: a header row on the surface colour, then the body rows, a 1dp line above each.
+ * The table's grid: a header row, then the body rows, a 1dp line above each and every second one
+ * on the surface colour.
  * A column is as wide as its widest text or component plus the cell's insets, and the columns share
  * any width left equally; a cell sits at the start of its column (a number column at the end),
  * centred in its row. At most 640dp wide the table is compact: smaller insets and rows.
@@ -151,18 +153,19 @@ private class TablePolicy(
         val heights = rows.mapIndexed { row, cellsOfRow ->
             (cellsOfRow.maxOfOrNull { it.height } ?: 0) + 2 * if (row == 0) headerPadding else bodyPadding
         }
-        val headerHeight = heights.firstOrNull() ?: 0
-        val background = measurables.firstOrNull { it.layoutId == TableSlot.HeaderBackground }?.measure(Constraints.fixed(width, headerHeight))
+        // The stripe of the second, fourth, ... body row (rows 2, 4, ... of the grid).
+        val stripes = measurables.filter { it.layoutId == TableSlot.Stripe }
+            .mapIndexed { i, it -> it.measure(Constraints.fixed(width, heights.getOrElse(2 * i + 2) { 0 })) }
         val separators = measurables.filter { it.layoutId == TableSlot.Separator }.map { it.measure(Constraints.fixed(width, line)) }
         val height = heights.sum() + separators.size * line
 
         return layout(width, height) {
-            background?.placeRelative(0, 0)
             var y = 0
             rows.forEachIndexed { row, cellsOfRow ->
                 if (row > 0) {
                     separators.getOrNull(row - 1)?.placeRelative(0, y)
                     y += line
+                    if (row % 2 == 0) stripes.getOrNull(row / 2 - 1)?.placeRelative(0, y)
                 }
                 cellsOfRow.forEachIndexed { column, cell ->
                     val x = if (columns.columns[column].rightAligned) edges[column + 1] - inset - cell.width else edges[column] + inset

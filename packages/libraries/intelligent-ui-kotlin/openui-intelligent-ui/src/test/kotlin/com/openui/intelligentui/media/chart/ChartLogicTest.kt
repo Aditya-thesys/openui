@@ -137,10 +137,53 @@ internal class ChartLogicTest {
     }
 
     @Test
+    fun anAxisEndsNearItsDataWithAboutSixTicks() {
+        // The domain is rounded to a tenth of its span; the ticks are fewer and rounder, so the last
+        // one can sit below the domain's end.
+        val temperature = niceChartScale(0.0, 27.0)
+        assertEquals(28.0, temperature.maximum)
+        assertEquals(listOf(0.0, 5.0, 10.0, 15.0, 20.0, 25.0), temperature.tickValues)
+        assertEquals(listOf(0.0, 100.0, 200.0, 300.0, 400.0, 500.0), niceChartScale(0.0, 500.0).tickValues)
+        val energy = niceChartScale(0.0, 90.0)
+        assertEquals(90.0, energy.maximum)
+        assertEquals(listOf(0.0, 20.0, 40.0, 60.0, 80.0), energy.tickValues)
+        assertEquals(listOf(50.0, 55.0, 60.0, 65.0, 70.0, 75.0, 80.0, 85.0, 90.0), niceChartScale(50.0, 88.0).tickValues)
+        assertEquals(6, yTickCount(260f))
+        assertEquals(2, yTickCount(0f))
+    }
+
+    @Test
+    fun aStackIsRoundedAtItsOuterEndsOnly() {
+        val stacked = chart(ChartKind.bar, """[{"x":"A","a":2,"b":-3,"c":4}]""", stacked = true).geometry(100f, 200f) as CartesianGeometry
+        assertEquals(listOf(0, -1, 1), stacked.bars.map { it.roundedEnd })
+        val grouped = chart(ChartKind.bar, """[{"x":"A","a":2,"b":-3}]""").geometry(200f, 100f) as CartesianGeometry
+        assertEquals(listOf(1, -1), grouped.bars.map { it.roundedEnd })
+    }
+
+    @Test
+    fun aSmoothCurveNeverOvershootsItsPoints() {
+        // Flat where the line turns, and a straight line through two points.
+        val turn = monotoneSlopes(listOf(ChartPoint(0f, 0f), ChartPoint(10f, 10f), ChartPoint(20f, 0f)))
+        assertEquals(0f, turn[1])
+        assertEquals(listOf(1f, 1f), monotoneSlopes(listOf(ChartPoint(0f, 0f), ChartPoint(10f, 10f))).toList())
+        val rising = monotoneSlopes(listOf(ChartPoint(0f, 0f), ChartPoint(10f, 1f), ChartPoint(20f, 10f), ChartPoint(30f, 11f)))
+        assertTrue(rising.all { it >= 0f }, rising.toList().toString())
+    }
+
+    @Test
+    fun aDonutHasAThinBandAroundASmallHole() {
+        val donut = chart(ChartKind.donut, """[{"k":"a","v":1},{"k":"b","v":1}]""").geometry(200f, 200f) as PolarGeometry
+        assertEquals(donut.outerRadius * 0.9f, donut.bandRadius)
+        assertEquals(donut.bandRadius * 0.28f, donut.innerRadius)
+        val pie = chart(ChartKind.pie, """[{"k":"a","v":1},{"k":"b","v":1}]""").geometry(200f, 200f) as PolarGeometry
+        assertEquals(0f, pie.bandRadius)
+    }
+
+    @Test
     fun niceTicksAndFormatsCoverSmallAndLargeValues() {
         val axis = niceChartScale(-3.0, 6.0)
-        assertEquals(listOf(-5.0, 0.0, 5.0, 10.0), axis.tickValues)
-        assertEquals(listOf(90f, 60f, 30f, 0f), axis.ticks(90f, invert = true).map { it.position })
+        assertEquals(listOf(-2.0, 0.0, 2.0, 4.0, 6.0), axis.tickValues)
+        assertEquals(listOf(80f, 60f, 40f, 20f, 0f), axis.ticks(90f, invert = true).map { it.position })
         assertTrue(niceChartScale(-Double.MAX_VALUE, Double.MAX_VALUE).fraction(0.0).isFinite())
         assertTrue(niceChartScale(1e-310, 3e-310).fraction(2e-310).isFinite())
         assertEquals("99,999.125", formatChartValue(99_999.125))

@@ -10,6 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import com.openui.annotations.OpenUIComponent
 import com.openui.annotations.OpenUIName
@@ -44,8 +46,13 @@ public fun OIUInput(
     val numeric = type == OIUInputType.number
     // A number field shows what is typed ("1." or "-") until it parses.
     var draft by rememberSaveable { mutableStateOf<String?>(null) }
-    OIUField(label, modifier, required = rules.marksRequired(), error = field.error) {
+    // The field is 192dp wide unless its container stretches it; straight in a Form it fills the form.
+    // With a label or an error it is the column around the box that takes the width; a bare box takes it itself.
+    val sized = if (LocalOIUFormField.current) modifier.fillMaxWidth() else modifier.width(OIUFieldBoxDefaults.Width)
+    val bare = label.isNullOrEmpty() && field.error.isNullOrEmpty()
+    OIUField(label, sized, required = rules.marksRequired(), error = field.error) {
         OIUTextFieldBox(
+            modifier = if (bare) sized else Modifier,
             value = draft ?: field.value.text,
             onValueChange = { text ->
                 if (!numeric) {

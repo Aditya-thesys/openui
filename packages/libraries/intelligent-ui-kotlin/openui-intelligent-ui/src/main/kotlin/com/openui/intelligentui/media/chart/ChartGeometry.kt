@@ -5,6 +5,7 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.hypot
+import kotlin.math.sign
 
 internal data class ChartPoint(val x: Float, val y: Float)
 internal data class ChartRect(val left: Float, val top: Float, val right: Float, val bottom: Float)
@@ -25,6 +26,8 @@ internal data class ChartBar(
     val seriesIndex: Int,
     val start: Double,
     val end: Double,
+    /** The end of the bar that is rounded: 1 its top, -1 its bottom, 0 neither (a segment inside a stack). */
+    val roundedEnd: Int = 0,
 )
 
 internal data class ChartCurve(
@@ -127,22 +130,28 @@ private fun ChartData.cartesianGeometry(plot: ChartPlot, hidden: Set<String>): C
     }
     val scale = scaleInUnits(
         bands.minOfOrNull { minOf(0.0, it.bottom, it.top) } ?: 0.0,
-        bands.maxOfOrNull { maxOf(0.0, it.bottom, it.top) } ?: 0.0, unit)
+        bands.maxOfOrNull { maxOf(0.0, it.bottom, it.top) } ?: 0.0, unit, yTickCount(plot.height))
     fun y(value: Double): Float = ((1 - scale.fractionInUnits(value)) * plot.height).toFloat()
     val centers = rows.map { (categoryIndex.getValue(it.label) + 0.5) * slot }
     val bySeries = bands.groupBy { it.series }
     val ranks = visible.withIndex().associate { (rank, series) -> series to rank }
     val orderedBars = if (stacked) visible.flatMap { bySeries[it].orEmpty() } else bands
+    // A stack is rounded at its outer ends only: the last drawn segment above zero and the last below.
+    val drawn = bands.filter { it.top != it.bottom }
+    fun outer(band: StackBand): Boolean = !stacked || drawn.none {
+        it.row == band.row && if (band.bottom >= 0 && band.top > 0) it.top > band.top else it.bottom < band.bottom
+    }
     val bars = if (kind == ChartKind.bar) orderedBars.filter { it.top != it.bottom }.map { band ->
         val groups = if (stacked) 1 else visible.size
         val spacing = slot * 0.8 / groups
-        val width = minOf(if (stacked) 28.0 else 16.0, spacing * 0.95)
+        val width = minOf(16.0, spacing * 0.95)
         val shift = if (stacked) 0.0 else (ranks.getValue(band.series) - (groups - 1) / 2.0) * spacing
         val left = centers[band.row] + shift - width / 2
         val y0 = y(band.bottom)
         val y1 = y(band.top)
         ChartBar(ChartRect(left.toFloat(), minOf(y0, y1), (left + width).toFloat(), maxOf(y0, y1)),
-            legend[band.series].colorIndex, band.row, band.series, band.bottom * unit, band.top * unit)
+            legend[band.series].colorIndex, band.row, band.series, band.bottom * unit, band.top * unit,
+            if (!outer(band)) 0 else if (minOf(band.bottom, band.top) < 0) -1 else 1)
     } else emptyList()
     val curves = if (kind == ChartKind.line || kind == ChartKind.area) visible.map { series ->
         val samples = bySeries[series].orEmpty()
@@ -167,10 +176,12 @@ private fun ChartData.scatterGeometry(
     val finite = rows.withIndex().filter { it.value.x.isFinite() }
     val visible = legend.indices.filter { !legend[it].hidden }.distinctBy { seriesKeys[it] }
     val fallback = seriesKeys.isEmpty() || finite.isEmpty() || rows.any { it.x == Double.NEGATIVE_INFINITY }
-    val xScale = if (fallback) niceChartScale(0.0, 100.0)
-        else niceChartScale(finite.minOf { it.value.x }, finite.maxOf { it.value.x })
-    val yScale = if (fallback) niceChartScale(0.0, 100.0) else niceChartScale(
-        rows.minOf { it.values.min() }, rows.maxOf { it.values.max() })
+    val xCount = xTickCount(plot.width)
+    val yCount = yTickCount(plot.height)
+    val xScale = if (fallback) niceChartScale(0.0, 100.0, xCount)
+        else niceChartScale(finite.minOf { it.value.x }, finite.maxOf { it.value.x }, xCount)
+    val yScale = if (fallback) niceChartScale(0.0, 100.0, yCount) else niceChartScale(
+        rows.minOf { it.values.min() }, rows.maxOf { it.values.max() }, yCount)
     val targets = visible.flatMap { series ->
         finite.map { (index, row) ->
             val value = row.values[series]
@@ -188,6 +199,35 @@ private fun ChartData.scatterGeometry(
     }.values.sortedWith(paintOrder)
     return CartesianGeometry(plot, legend, xScale.ticks(plot.width), yScale.ticks(plot.height, invert = true),
         yScale, xScale, emptyList(), emptyList(), painted, emptyList(), targets, false)
+}
+
+/**
+ * The slope of a smooth curve at each of [points], for a cubic through them that never overshoots a
+ * point between its neighbours (a monotone cubic in x, the curve of upstream's line and area charts).
+ * A segment from point i to i + 1 has its control points a third of the way along x, on these slopes.
+ */
+internal fun monotoneSlopes(points: List<ChartPoint>): FloatArray {
+    val n = points.size
+    val slopes = FloatArray(n)
+    if (n < 3) {
+        if (n == 2 && points[1].x != points[0].x) slopes.fill((points[1].y - points[0].y) / (points[1].x - points[0].x))
+        return slopes
+    }
+    fun secant(i: Int): Float {
+        val h = points[i + 1].x - points[i].x
+        return if (h == 0f) 0f else (points[i + 1].y - points[i].y) / h
+    }
+    for (i in 1 until n - 1) {
+        val h0 = points[i].x - points[i - 1].x
+        val h1 = points[i + 1].x - points[i].x
+        val s0 = secant(i - 1)
+        val s1 = secant(i)
+        val p = if (h0 + h1 == 0f) 0f else (s0 * h1 + s1 * h0) / (h0 + h1)
+        slopes[i] = (sign(s0) + sign(s1)) * minOf(abs(s0), abs(s1), 0.5f * abs(p))
+    }
+    slopes[0] = (3 * secant(0) - slopes[1]) / 2
+    slopes[n - 1] = (3 * secant(n - 2) - slopes[n - 2]) / 2
+    return slopes
 }
 
 /** Maps a displayed series to the wrapper's repeated six-color palette. */

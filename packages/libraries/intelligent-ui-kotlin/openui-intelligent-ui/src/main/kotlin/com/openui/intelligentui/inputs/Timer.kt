@@ -10,6 +10,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.openui.annotations.OpenUIComponent
@@ -53,15 +55,16 @@ public fun OIUTimer(
 
     val theme = IntelligentUITheme.current
     val colors = theme.colors
+    // As wide as its clock and buttons; a container that stretches it puts the buttons at its end.
     FlowRow(
-        modifier.fillMaxWidth().border(1.dp, colors.border, RoundedCornerShape(theme.radii.lg))
+        modifier.border(1.dp, colors.border, RoundedCornerShape(theme.radii.lg))
             .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+        horizontalArrangement = TimerArrangement,
         verticalArrangement = Arrangement.spacedBy(12.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
-            Modifier.weight(1f).semantics(mergeDescendants = true) {
+            Modifier.semantics(mergeDescendants = true) {
                 if (label.isNullOrEmpty()) contentDescription = "Timer"
             },
             verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -104,6 +107,13 @@ public fun OIUTimer(
             )
         }
     }
+}
+
+/** The clock at the start of the line and the buttons at its end, at least 12dp apart (CSS space-between with a gap). */
+private object TimerArrangement : Arrangement.Horizontal {
+    override val spacing = 12.dp
+    override fun Density.arrange(totalSize: Int, sizes: IntArray, layoutDirection: LayoutDirection, outPositions: IntArray) =
+        with(Arrangement.SpaceBetween) { arrange(totalSize, sizes, layoutDirection, outPositions) }
 }
 
 private fun timerSeconds(value: Double): Double =

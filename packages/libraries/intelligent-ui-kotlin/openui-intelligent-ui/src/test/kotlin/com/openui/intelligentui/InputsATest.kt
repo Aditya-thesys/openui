@@ -180,7 +180,7 @@ class InputsATest {
             """.trimIndent(),
         )
         val t = texts()
-        assertTrue(t.contains("Email *") && t.contains("Your tip *"), "a required field in a form is marked: $t")
+        assertTrue(t.contains("Email*") && t.contains("Your tip*"), "a required field in a form is marked: $t")
         assertTrue(t.contains("Outside"), "outside a form there is no mark: $t")
         // Focus, then leave: the field's rules are checked.
         val (email, tip) = textFields()
@@ -274,7 +274,7 @@ class InputsATest {
             root = Col([Form([RadioGroup("", ["Relaxed", "Packed"], "Pace", "pills", {required: true}), Button("Plan my trip", @ToAssistant("Tailor my trip"))])])
             """.trimIndent(),
         )
-        assertTrue(texts().contains("Pace *"), texts().toString())
+        assertTrue(texts().contains("Pace*"), texts().toString())
         click("Plan my trip")
         assertTrue(actions.isEmpty())
         assertTrue(texts().contains("This field is required"), texts().toString())

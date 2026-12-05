@@ -13,11 +13,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.openui.compose.LocalOpenUIStatementId
@@ -51,11 +48,8 @@ internal fun OIUField(
     val theme = IntelligentUITheme.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(theme.spacing.inner)) {
         if (!label.isNullOrEmpty()) {
-            val text = buildAnnotatedString {
-                append(label)
-                if (required) withStyle(SpanStyle(color = theme.colors.danger)) { append(" *") }
-            }
-            BasicText(text, style = oiuFieldLabelStyle())
+            // The required mark follows the label in its own colour, as upstream's does.
+            BasicText(if (required) "$label*" else label, style = oiuFieldLabelStyle())
         }
         content()
         OIUFieldError(error)

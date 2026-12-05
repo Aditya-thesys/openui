@@ -60,6 +60,9 @@ internal object OIUFieldBoxDefaults {
 
     /** react-components' body text: 16 at weight 440, 24 line height. */
     val LineHeight: Float = 24f
+
+    /** The width of a one-line field in a container that does not stretch it (a browser's default text input). */
+    val Width: Dp = 192.dp
 }
 
 /** The text a field shows: 16/24 at weight 440 (react-components' input font). */

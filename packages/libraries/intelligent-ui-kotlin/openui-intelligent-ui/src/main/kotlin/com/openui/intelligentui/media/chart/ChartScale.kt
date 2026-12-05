@@ -12,6 +12,7 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.pow
+import kotlin.math.sqrt
 
 internal data class ChartTick(val position: Float, val label: String, val value: Double? = null)
 
@@ -36,18 +37,39 @@ internal data class ChartScale(
     }
 }
 
-/** Builds a domain with roughly [tickCount] ticks at multiples of 1, 2, or 5 times powers of ten. */
-internal fun niceChartScale(minimum: Double, maximum: Double, tickCount: Int = 5): ChartScale {
+/**
+ * A numeric axis as upstream's charts build one (d3's linear scale): the domain is widened to a round
+ * step of about a tenth of its span, and ticks sit at multiples of 1, 2 or 5 times a power of ten,
+ * about [tickCount] of them. The domain's end is therefore not always a tick.
+ */
+internal fun niceChartScale(minimum: Double, maximum: Double, tickCount: Int = 6): ChartScale {
     val unit = chartUnit(maxOf(abs(minimum), abs(maximum)))
     return scaleInUnits(minimum / unit, maximum / unit, unit, tickCount)
 }
+
+/** About one y tick for every 40 units of plot height, and one x tick for every 60 of width, as upstream. */
+internal fun yTickCount(height: Float): Int = maxOf(2, (height / 40).toInt())
+internal fun xTickCount(width: Float): Int = maxOf(2, (width / 60).toInt())
 
 internal fun chartUnit(peak: Double): Double = when {
     !peak.isFinite() || peak == 0.0 || peak in 1e-100..1e100 -> 1.0
     else -> 10.0.pow(floor(log10(peak)).coerceAtLeast(-323.0))
 }
 
-internal fun scaleInUnits(minimum: Double, maximum: Double, unit: Double, count: Int = 5): ChartScale {
+/** The step between about [count] ticks over [span]: 1, 2, 5 or 10 times a power of ten. */
+private fun tickStep(span: Double, count: Int): Double {
+    val rough = span / maxOf(1, count)
+    val power = 10.0.pow(floor(log10(rough)))
+    val error = rough / power
+    return power * when {
+        error >= sqrt(50.0) -> 10
+        error >= sqrt(10.0) -> 5
+        error >= sqrt(2.0) -> 2
+        else -> 1
+    }
+}
+
+internal fun scaleInUnits(minimum: Double, maximum: Double, unit: Double, count: Int = 6): ChartScale {
     var low = minimum.takeIf { it.isFinite() } ?: 0.0
     var high = maximum.takeIf { it.isFinite() } ?: 100.0
     if (low >= high) {
@@ -55,21 +77,21 @@ internal fun scaleInUnits(minimum: Double, maximum: Double, unit: Double, count:
         low -= margin
         high = low + 2 * margin
     }
-    val rough = (high - low) / (count.coerceIn(2, 20) - 1)
-    val power = 10.0.pow(floor(log10(rough)))
-    val step = when {
-        rough <= power -> power
-        rough <= power * 2 -> power * 2
-        rough <= power * 5 -> power * 5
-        else -> power * 10
+    val exact = ChartScale(low * unit, high * unit, listOf(low * unit, high * unit), low, high, unit)
+    // Widen the domain to a round step, again until the step no longer changes.
+    var previous = 0.0
+    for (pass in 0 until 10) {
+        val step = tickStep(high - low, 10)
+        if (!step.isFinite() || step <= 0) return exact
+        if (step == previous) break
+        low = floor(low / step) * step
+        high = ceil(high / step) * step
+        previous = step
     }
-    val first = floor(low / step)
-    val last = ceil(high / step)
-    if (!step.isFinite() || step <= 0 || abs(first) >= 1e15 || abs(last) >= 1e15) {
-        return ChartScale(low * unit, high * unit, listOf(low * unit, high * unit), low, high, unit)
-    }
-    low = first * step
-    high = last * step
+    val step = tickStep(high - low, count.coerceIn(2, 20))
+    val first = ceil(low / step - 1e-9)
+    val last = floor(high / step + 1e-9)
+    if (!step.isFinite() || step <= 0 || !low.isFinite() || !high.isFinite() || abs(first) >= 1e15 || abs(last) >= 1e15) return exact
     val ticks = (first.toLong()..last.toLong()).mapNotNull { index ->
         val value = index * step * unit
         if (!value.isFinite()) null

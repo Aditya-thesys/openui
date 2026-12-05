@@ -51,7 +51,7 @@ public fun OIUImage(
     BoxWithConstraints(modifier) {
         Box(
             Modifier.width(if (constraints.hasBoundedWidth) maxWidth else 240.dp)
-                .aspectRatio(imageRatio(aspectRatio))
+                .aspectRatio(if (LocalOIURowPhoto.current) 4f / 3f else imageRatio(aspectRatio))
                 .clip(shape)
                 .background(theme.colors.photoEmpty)
                 .semantics {

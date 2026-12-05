@@ -34,6 +34,8 @@ internal data class PolarGeometry(
     val sectors: List<ChartSector>,
     override val legend: List<ChartLegendEntry>,
     private val inset: Double,
+    /** A donut's coloured band runs from here to [outerRadius], over muted sectors; 0 for a pie. */
+    val bandRadius: Float = 0f,
 ) : ChartGeometry {
     override fun hit(point: ChartPoint): ChartHit? {
         val x = point.x.toDouble() - center.x
@@ -75,7 +77,9 @@ internal fun ChartData.polarGeometry(plot: ChartPlot, hidden: Set<String>): Pola
             formatChartValue(if (total > 0) slice.value / total else 0.0, ChartFormat.percent))
     }
     val outer = minOf(plot.width, plot.height) * 0.45f
-    val inner = if (kind == ChartKind.donut) outer * 0.252f else 0f
+    // A donut is a thin band in the slice colours (the outer tenth) over muted sectors, with a small hole.
+    val band = if (kind == ChartKind.donut) outer * 0.9f else 0f
+    val inner = band * 0.28f
     val pad = if (kind == ChartKind.donut && visible.isNotEmpty()) minOf(turn / visible.size, PI / 360) else 0.0
     val inset = sin(pad / 2) * outer
     val positiveTotal = visible.sumOf { maxOf(0.0, it.value) }
@@ -109,5 +113,5 @@ internal fun ChartData.polarGeometry(plot: ChartPlot, hidden: Set<String>): Pola
             if (fullCircle) ChartPoint(0f, 0f) else ChartPoint((sin(middle) * 8).toFloat(), (-cos(middle) * 8).toFloat()),
             ChartHit(slice.rowIndex, 0, "${slice.label}\n$value"))
     }
-    return PolarGeometry(ChartPoint(plot.width / 2, plot.height / 2), outer, inner, sectors, legend, inset)
+    return PolarGeometry(ChartPoint(plot.width / 2, plot.height / 2), outer, inner, sectors, legend, inset, band)
 }

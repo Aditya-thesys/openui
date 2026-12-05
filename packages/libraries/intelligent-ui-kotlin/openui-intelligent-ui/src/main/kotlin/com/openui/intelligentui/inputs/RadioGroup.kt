@@ -197,7 +197,9 @@ private fun RadioCards(items: List<OIUOptionItem>, chosen: String, enabled: Bool
                                 .option(selected, enabled, shape, null) { pick(item.value) }
                                 .then(if (selected) Modifier.background(colors.pressed, shape) else Modifier)
                                 .border(if (selected) 2.dp else 1.dp, if (selected) colors.ink else colors.border, shape)
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                                // 14 by 16 inside a 1dp border, which Compose draws over the padding.
+                                .padding(horizontal = 17.dp, vertical = 15.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             BasicText(item.label, style = pillText(15, 22, weight = 560).copy(color = colors.ink))
                             item.description?.let { BasicText(it, style = pillText(14, 21).copy(color = colors.muted)) }

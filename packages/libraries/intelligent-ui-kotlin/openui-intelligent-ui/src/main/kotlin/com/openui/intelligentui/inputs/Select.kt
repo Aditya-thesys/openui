@@ -185,7 +185,7 @@ internal fun OIUInputPopupTrigger(
             }),
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        LucideIcon("chevron-down", size = 16.dp, tint = colors.muted,
+        LucideIcon("chevron-down", size = 16.dp, tint = if (enabled) colors.ink else colors.faint,
             modifier = Modifier.rotate(if (open) 180f else 0f))
     }
 }

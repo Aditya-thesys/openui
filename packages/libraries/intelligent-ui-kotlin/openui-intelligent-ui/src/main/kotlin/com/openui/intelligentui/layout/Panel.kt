@@ -45,6 +45,12 @@ internal val LocalOIUInsideCard = compositionLocalOf { false }
 /** True for the items of a Grid or a Carousel: a flow container there sizes its type as a card does. */
 internal val LocalOIUCell = compositionLocalOf { false }
 
+/** True for a photo beside text in a Row (an Image, or the only child of a Box there): it is drawn 4:3. */
+internal val LocalOIURowPhoto = compositionLocalOf { false }
+
+/** True for the direct children of a Form: a field there fills the form's width (a Col or Row inside decides again). */
+internal val LocalOIUFormField = compositionLocalOf { false }
+
 /** True for the first Row of a Card: its small title and the text after it read as the card's title and subtitle. */
 internal val LocalOIUOpeningRow = compositionLocalOf { false }
 
@@ -82,6 +88,11 @@ internal class OIUPanelChild(val node: OIUNode) {
     /** A Title at size sm or md (md is its default). */
     val isSmallTitle: Boolean get() = type == "Title" && string("size").let { it == null || it == "sm" || it == "md" }
 
+    /** A Box whose only child is an Image: in a Row it is sized as the photo is. */
+    val isPhotoBox: Boolean get() = type == "Box" &&
+        ((props?.get("children") as? OpenUIArray)?.let { listOf(OIUNode.Any(it)) } ?: emptyList())
+            .flattened().singleOrNull()?.typeName == "Image"
+
     /** The component names among this child's own children. */
     fun childTypes(): List<String> =
         ((props?.get("children") as? OpenUIArray)?.let { listOf(OIUNode.Any(it)) } ?: emptyList())
@@ -96,14 +107,15 @@ internal enum class OIUFlexRole {
     Rigid,
     /** Fills a column's width whatever its alignment: Divider, Card, Image. */
     Full,
-    /** A photo beside text in a row: a third of the row, 120 to 200dp. */
+    /** A photo beside text in a row (an Image, or a Box holding only one): a third of the row, 120 to 200dp. */
     Photo,
 }
 
-private val RIGID = setOf("Badge", "Icon", "IconButton", "Button", "Popover", "Checkbox", "Timer")
+private val RIGID = setOf("Badge", "Icon", "IconButton", "Button", "Popover", "Checkbox")
 
 internal fun OIUPanelChild.role(row: Boolean): OIUFlexRole = when {
     type == "Image" -> if (row) OIUFlexRole.Photo else OIUFlexRole.Full
+    row && isPhotoBox -> OIUFlexRole.Photo
     type in RIGID -> OIUFlexRole.Rigid
     !row && (type == "Divider" || type == "Card") -> OIUFlexRole.Full
     else -> OIUFlexRole.Flexible
@@ -172,6 +184,8 @@ internal fun OIUPanel(children: List<OIUNode>, spec: OIUPanelSpec, modifier: Mod
     // slot's locals and skips the child's render call, which keeps the view it drew.
     val current = rememberUpdatedState(placed)
     val opening = rememberUpdatedState(openingRow)
+    // A Box that is a row's photo passes that on to the Image it holds.
+    val photoBox = rememberUpdatedState(LocalOIURowPhoto.current && !spec.row)
     val contents: List<@Composable () -> Unit> = remember(OIUSameValues(children), repeated) {
         if (repeated) {
             listOf { OIUNodes(children) }
@@ -185,6 +199,9 @@ internal fun OIUPanel(children: List<OIUNode>, spec: OIUPanelSpec, modifier: Mod
                             LocalOIUCardText provides now?.text,
                             LocalOIUOpeningRow provides (opening.value || now?.opensCard == true),
                             LocalOIUCell provides false,
+                            LocalOIUFormField provides false,
+                            LocalOIURowPhoto provides (now?.role == OIUFlexRole.Photo ||
+                                photoBox.value && current.value.size == 1 && now?.child?.type == "Image"),
                         ) { OIUPlace(i) { OIUNodeItem(node) } }
                     }
                 }
@@ -279,6 +296,8 @@ private class OIUFlexEntry(val measurable: Measurable, val placed: OIUPlacedChil
     val data: OIUFlexChild? = measurable.layoutId as? OIUFlexChild
     val grow: Float get() = data?.grow ?: 0f
     val role: OIUFlexRole get() = when {
+        // A row's photo is sized by the row, whatever width its Box asks for.
+        placed?.role == OIUFlexRole.Photo -> OIUFlexRole.Photo
         data?.fixedWidth == true -> OIUFlexRole.Rigid
         else -> placed?.role ?: OIUFlexRole.Flexible
     }

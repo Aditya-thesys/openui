@@ -15,8 +15,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -27,13 +29,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -132,9 +139,9 @@ internal fun ChartView(model: ChartData, modifier: Modifier = Modifier) {
                             when (geometry) {
                                 is CartesianGeometry -> {
                                     val category = hit?.let { model.categories.indexOf(model.rows[it.rowIndex].label) }
-                                    drawCartesian(geometry, palette, theme.colors.border, hit, category)
+                                    drawCartesian(geometry, palette, theme.colors.border, theme.colors.canvas, hit, category)
                                 }
-                                is PolarGeometry -> drawPolar(geometry, palette, hit)
+                                is PolarGeometry -> drawPolar(geometry, palette, theme.colors.surface, hit)
                             }
                         }
                         if (geometry is CartesianGeometry && axisLabels != null) {
@@ -156,10 +163,9 @@ internal fun ChartView(model: ChartData, modifier: Modifier = Modifier) {
                 }
             }
         }
+        val toggle = { key: String -> hidden = model.toggleLegend(key, hidden) }
         val legend = @Composable {
-            ChartLegend(geometry.legend, palette) { key ->
-                hidden = model.toggleLegend(key, hidden)
-            }
+            if (polar) ChartShareLegend(geometry.legend, palette, toggle) else ChartLegend(geometry.legend, palette, toggle)
         }
         if (polar && maxWidth >= 400.dp) {
             Row(horizontalArrangement = Arrangement.spacedBy(theme.spacing.group), verticalAlignment = Alignment.CenterVertically) {
@@ -187,11 +193,40 @@ private fun ChartLegend(entries: List<ChartLegendEntry>, palette: List<Color>, t
                 horizontalArrangement = Arrangement.spacedBy(theme.spacing.tight),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(8.dp).background(if (entry.hidden) color.copy(alpha = 0.3f) else color, RoundedCornerShape(theme.radii.sm)))
+                ChartLegendMark(color, entry.hidden)
                 BasicText(
-                    listOfNotNull(entry.label, entry.value).joinToString(" "),
+                    entry.label,
                     style = theme.typography.caption.copy(color = if (entry.hidden) theme.colors.muted else theme.colors.ink),
                 )
+            }
+        }
+    }
+}
+
+/** A legend's colour mark: a small rounded square, faded for a series that is turned off. */
+@Composable
+private fun ChartLegendMark(color: Color, hidden: Boolean) {
+    Box(Modifier.size(10.dp).background(if (hidden) color.copy(alpha = 0.3f) else color, RoundedCornerShape(2.dp)))
+}
+
+/** The legend of a pie or donut: one row for each slice, its share in a column of its own at the end. */
+@Composable
+private fun ChartShareLegend(entries: List<ChartLegendEntry>, palette: List<Color>, toggle: (String) -> Unit) {
+    val theme = IntelligentUITheme.current
+    Column(Modifier.fillMaxWidth()) {
+        entries.forEach { entry ->
+            val ink = if (entry.hidden) theme.colors.muted else theme.colors.ink
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 32.dp)
+                    .toggleable(!entry.hidden, role = Role.Checkbox, onValueChange = { toggle(entry.key) })
+                    .padding(horizontal = theme.spacing.inner, vertical = theme.spacing.tight),
+                horizontalArrangement = Arrangement.spacedBy(theme.spacing.inner),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) { ChartLegendMark(palette[entry.colorIndex], entry.hidden) }
+                BasicText(entry.label, Modifier.weight(1f), style = theme.typography.textSm.copy(color = ink),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                entry.value?.let { BasicText(it, style = theme.typography.textSm.copy(color = ink), maxLines = 1) }
             }
         }
     }
@@ -201,12 +236,22 @@ private fun DrawScope.drawCartesian(
     geometry: CartesianGeometry,
     palette: List<Color>,
     grid: Color,
+    canvas: Color,
     hit: ChartHit?,
     activeCategory: Int?,
 ) {
     val (width, height) = geometry.plot
     if (width <= 0 || height <= 0) return
-    geometry.yTicks.forEach { drawLine(grid, Offset(0f, it.position), Offset(width, it.position), 1f) }
+    // Grid lines are dashed; the zero line is solid when the axis runs below zero.
+    val dashes = PathEffect.dashPathEffect(floatArrayOf(3f, 3f))
+    val belowZero = geometry.yScale.minimum < 0
+    geometry.yTicks.forEach {
+        drawLine(grid, Offset(0f, it.position), Offset(width, it.position), 1f,
+            pathEffect = dashes.takeUnless { _ -> belowZero && it.value == 0.0 })
+    }
+    if (geometry.xScale != null) geometry.xTicks.forEach {
+        drawLine(grid, Offset(it.position, 0f), Offset(it.position, height), 1f, pathEffect = dashes)
+    }
     val activeTick = activeCategory?.let { geometry.xTicks.getOrNull(it) }
     activeTick?.let {
         val band = width / geometry.xTicks.size
@@ -216,34 +261,59 @@ private fun DrawScope.drawCartesian(
     }
     for (bar in geometry.bars) {
         val bounds = bar.bounds
-        val color = palette[bar.colorIndex]
-        drawRect(
-            if (hit == null || hit.rowIndex == bar.rowIndex) color else color.copy(alpha = 0.45f),
-            Offset(bounds.left, bounds.top),
-            Size(bounds.right - bounds.left, bounds.bottom - bounds.top),
-        )
+        val color = palette[bar.colorIndex].let { if (hit == null || hit.rowIndex == bar.rowIndex) it else it.copy(alpha = 0.45f) }
+        val rect = Rect(bounds.left, bounds.top, bounds.right, bounds.bottom)
+        // The outer end of a bar is rounded, by no more than half its width or height.
+        val corner = CornerRadius(minOf(4f, rect.width / 2, rect.height / 2))
+        when (bar.roundedEnd) {
+            0 -> drawRect(color, rect.topLeft, rect.size)
+            else -> drawPath(Path().apply {
+                addRoundRect(if (bar.roundedEnd > 0) RoundRect(rect, topLeft = corner, topRight = corner)
+                    else RoundRect(rect, bottomLeft = corner, bottomRight = corner))
+            }, color)
+        }
     }
     for (curve in geometry.curves) {
         val first = curve.points.firstOrNull() ?: continue
         val path = Path().apply {
             moveTo(first.x, first.y)
-            curve.points.drop(1).forEach { lineTo(it.x, it.y) }
+            smoothTo(curve.points)
         }
         val color = palette[curve.colorIndex]
         if (curve.baseline.isNotEmpty()) {
+            val base = curve.baseline.asReversed()
             val area = Path().apply {
                 addPath(path)
-                curve.baseline.asReversed().forEach { lineTo(it.x, it.y) }
+                lineTo(base.first().x, base.first().y)
+                smoothTo(base)
                 close()
             }
-            drawPath(area, color.copy(alpha = 0.25f))
+            // The fill fades from the series colour at the top of the area to nothing at its foot.
+            val bounds = area.getBounds()
+            drawPath(area, Brush.verticalGradient(
+                0.05f to color.copy(alpha = 0.6f), 0.95f to color.copy(alpha = 0f), startY = bounds.top, endY = bounds.bottom))
         }
         drawPath(path, color, style = Stroke(width = 2f))
         val active = activeTick?.let { tick -> curve.points.firstOrNull { it.x == tick.position } }
         (active ?: curve.points.singleOrNull())?.let { drawCircle(color, 4f, Offset(it.x, it.y)) }
     }
     for (dot in geometry.dots) {
-        drawCircle(palette[dot.colorIndex], if (dot.hit == hit) 6f else 4f, Offset(dot.position.x, dot.position.y))
+        val center = Offset(dot.position.x, dot.position.y)
+        val radius = if (dot.hit == hit) 6f else 4f
+        drawCircle(palette[dot.colorIndex], radius, center)
+        // A ring in the canvas colour keeps neighbouring dots apart.
+        drawCircle(canvas, radius, center, style = Stroke(1.5f))
+    }
+}
+
+/** Continues the path, which is at the first of [points], through the rest as a smooth curve ([monotoneSlopes]). */
+private fun Path.smoothTo(points: List<ChartPoint>) {
+    val slopes = monotoneSlopes(points)
+    for (i in 1 until points.size) {
+        val from = points[i - 1]
+        val to = points[i]
+        val third = (to.x - from.x) / 3
+        cubicTo(from.x + third, from.y + third * slopes[i - 1], to.x - third, to.y - third * slopes[i], to.x, to.y)
     }
 }
 
@@ -289,18 +359,27 @@ private fun DrawScope.drawAxes(geometry: CartesianGeometry, labels: ChartAxisLab
     }
 }
 
-private fun DrawScope.drawPolar(geometry: PolarGeometry, palette: List<Color>, hit: ChartHit?) {
+private fun DrawScope.drawPolar(geometry: PolarGeometry, palette: List<Color>, track: Color, hit: ChartHit?) {
     val (x, y) = geometry.center
     val outer = geometry.outerRadius
     val inner = geometry.innerRadius
+    val band = geometry.bandRadius
     for (sector in geometry.sectors) {
         val active = hit == sector.hit
-        val cx = x + if (active) sector.hoverOffset.x else 0f
-        val cy = y + if (active) sector.hoverOffset.y else 0f
+        val center = Offset(x + if (active) sector.hoverOffset.x else 0f, y + if (active) sector.hoverOffset.y else 0f)
+        val (cx, cy) = center
         val color = palette[sector.colorIndex].let { if (hit == null || active) it else it.copy(alpha = 0.55f) }
+        // A pie paints the whole sector in its colour. A donut paints it muted, and its colour on the outer band only.
+        val bandStroke = Stroke(outer - band)
         if (sector.outerArc.sweepDegrees >= 360f) {
-            if (inner == 0f) drawCircle(color, outer, Offset(cx, cy))
-            else drawCircle(color, (outer + inner) / 2, Offset(cx, cy), style = Stroke(outer - inner))
+            when {
+                inner == 0f -> drawCircle(color, outer, center)
+                band == 0f -> drawCircle(color, (outer + inner) / 2, center, style = Stroke(outer - inner))
+                else -> {
+                    drawCircle(track, (band + inner) / 2, center, style = Stroke(band - inner))
+                    drawCircle(color, (outer + band) / 2, center, style = bandStroke)
+                }
+            }
         } else {
             val path = Path().apply {
                 arcTo(Rect(cx - outer, cy - outer, cx + outer, cy + outer), sector.outerArc.startDegrees,
@@ -314,7 +393,10 @@ private fun DrawScope.drawPolar(geometry: PolarGeometry, palette: List<Color>, h
                 }
                 close()
             }
-            drawPath(path, color)
+            if (band == 0f) drawPath(path, color) else {
+                drawPath(path, track)
+                clipPath(path) { drawCircle(color, (outer + band) / 2, center, style = bandStroke) }
+            }
         }
     }
 }

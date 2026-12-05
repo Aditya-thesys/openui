@@ -7,6 +7,7 @@ package com.openui.intelligentui
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -42,7 +43,7 @@ public fun OIUForm(children: List<OIUNode>, modifier: Modifier = Modifier) {
         FormMeasurePolicy(spacing.fieldGap, if (closing) spacing.actionGap - spacing.fieldGap else 0.dp)
     }
     OpenUIForm(name) {
-        Layout(content = { OIUNodes(children) }, modifier = modifier.fillMaxWidth(), measurePolicy = policy)
+        Layout(content = { CompositionLocalProvider(LocalOIUFormField provides true) { OIUNodes(children) } }, modifier = modifier.fillMaxWidth(), measurePolicy = policy)
     }
 }
 

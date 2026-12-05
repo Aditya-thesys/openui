@@ -63,15 +63,14 @@ let nextFieldId = 0;
  */
 abstract class FieldBase<P extends { name: string; label: string; rules?: unknown }> {
   abstract readonly props: () => P;
-  private readonly stateField = injectStateField();
   protected readonly validation = injectFormValidation();
   protected readonly formName = injectFormName();
   protected readonly isStreaming = injectIsStreaming();
   protected readonly id = `openui-field-${nextFieldId++}`;
   protected readonly errorId = `${this.id}-error`;
 
-  // Writing field().value stores it, so an input binds with [(ngModel)]="field().value"
-  protected readonly field = computed(() => this.stateField<string>(this.props().name ?? ""));
+  // field.value is a writable signal over the store, so an input binds with [(ngModel)]="field.value"
+  protected readonly field = injectStateField<string>(() => ({ name: this.props().name ?? "" }));
   protected readonly rules = computed(() => parseStructuredRules(this.props().rules));
   protected readonly required = computed(() =>
     this.rules().some((rule) => rule.type === "required"),
@@ -84,7 +83,7 @@ abstract class FieldBase<P extends { name: string; label: string; rules?: unknow
       const rules = this.rules();
       const validation = this.validation;
       if (this.isStreaming() || !name || !rules.length || !validation) return;
-      validation.registerField(name, rules, () => this.field().value);
+      validation.registerField(name, rules, () => this.field.value());
       onCleanup(() => validation.unregisterField(name));
     });
   }
@@ -117,7 +116,7 @@ abstract class FieldBase<P extends { name: string; label: string; rules?: unknow
         [name]="props().name"
         [type]="props().type || 'text'"
         [placeholder]="props().placeholder ?? ''"
-        [(ngModel)]="field().value"
+        [(ngModel)]="field.value"
         (ngModelChange)="clearError()"
         [disabled]="isStreaming()"
         [attr.aria-invalid]="error() ? true : null"
@@ -153,7 +152,7 @@ export class InputView extends FieldBase<InputProps> {
         [id]="id"
         [name]="props().name"
         [placeholder]="props().placeholder ?? ''"
-        [(ngModel)]="field().value"
+        [(ngModel)]="field.value"
         (ngModelChange)="clearError()"
         [disabled]="isStreaming()"
         [attr.aria-invalid]="error() ? true : null"
@@ -184,7 +183,7 @@ export class TextareaView extends FieldBase<TextareaProps> {
         }
       </label>
       <hlm-select
-        [(ngModel)]="field().value"
+        [(ngModel)]="field.value"
         (ngModelChange)="validate($event)"
         [disabled]="isStreaming()"
       >

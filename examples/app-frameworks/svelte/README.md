@@ -78,7 +78,7 @@ The page posts the thread as `{ messages: [{ role, content }] }` and reads the s
    <section><h3>{props.title}</h3>{@render renderNode(props.children)}</section>
    ```
 
-   Read the streaming state and fire actions through `const ui = getOpenUIContext()` (`ui.isStreaming`, `ui.triggerAction(label, ui.formName, props.action)`). A field keeps its value with `createStateField(() => props.name)` and binds it with `bind:value={field.value}`.
+   Read the streaming state and fire actions through `const ui = getOpenUIContext()` (`ui.isStreaming`, `ui.triggerAction`), and the enclosing form's name with `getFormName()`. A field keeps its value with `createStateField(() => props.name)` and binds it with `bind:value={field.value}`.
 2. Register it in `src/lib/openui/library.ts`: `import YourComponent, { schema as YourComponentSchema } from "./components/YourComponent.svelte"` and `defineComponent({ name, props: YourComponentSchema, description, component: YourComponent })`. Add its schema to the children of the containers that may hold it (Stack, Card, Row).
 
 The server builds the system prompt from the library, so the model sees the new component on the next request. To build on a library instead of editing it, use `library.extend({ components: { add: [MyComponent] } })`.

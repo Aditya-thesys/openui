@@ -12,6 +12,7 @@
 <script lang="ts">
   import {
     ACTION_STEPS,
+    getFormName,
     getFormValidation,
     getOpenUIContext,
     type ActionPlan,
@@ -22,6 +23,7 @@
   let { props }: ComponentRenderProps<typeof schema> = $props();
 
   const ui = getOpenUIContext();
+  const formName = getFormName();
   const validation = getFormValidation();
 
   const variants = { primary: "default", secondary: "secondary", outline: "outline" } as const;
@@ -43,7 +45,7 @@
         );
       if (needsValidation && !validation.validateForm()) return;
     }
-    ui.triggerAction(props.label, ui.formName, props.action);
+    ui.triggerAction(props.label, formName, props.action);
   }
 </script>
 
